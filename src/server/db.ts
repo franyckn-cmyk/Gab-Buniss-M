@@ -971,10 +971,10 @@ export async function dbCreateBusiness(
         id: user.id,
         email: user.email.toLowerCase().trim(),
         name: user.email.split('@')[0] || 'Propriétaire',
-        role: user.role === 'admin' ? 'admin' : 'business_owner',
+        role: 'business_owner',
         status: 'active'
       },
-      { onConflict: 'id' }
+      { onConflict: 'id', ignoreDuplicates: true }
     );
     const retryRpc = await client.rpc('create_business_with_owner', {
       p_business: sanitizedPayload,
@@ -1869,6 +1869,10 @@ export async function dbUpdateUserRole(
     );
   }
 
+  if (!adminUser.id || !String(adminUser.id).trim()) {
+    throw new ForbiddenError('Action refusée : identifiant administrateur appelant requis.');
+  }
+
   const cleanTargetId = String(targetId || '').trim();
   if (!cleanTargetId) {
     throw new ValidationError('Identifiant utilisateur cible obligatoire.');
@@ -1880,12 +1884,22 @@ export async function dbUpdateUserRole(
       ? String(adminRole).trim()
       : undefined;
 
-  const requestsSuperAdmin = rawRole === 'super_admin' || rawAdminRole === 'super_admin';
+  const requestsAdminOrSuperAdmin =
+    rawRole === 'admin' ||
+    rawRole === 'super_admin' ||
+    rawAdminRole === 'admin' ||
+    rawAdminRole === 'super_admin';
 
-  // Contrôle strict immédiat : un simple admin ne peut jamais attribuer le rôle super_admin
-  if (requestsSuperAdmin && !callerIsSuperAdmin) {
+  // Contrôle strict immédiat : un non-super_admin ne peut jamais attribuer admin/super_admin ni modifier son propre rôle
+  if (requestsAdminOrSuperAdmin && !callerIsSuperAdmin) {
     throw new ForbiddenError(
-      'Action refusée : seul un Super Administrateur peut attribuer le rôle Super Administrateur.'
+      'Action refusée : seul un Super Administrateur peut attribuer ou modifier un rôle Administrateur ou Super Administrateur.'
+    );
+  }
+
+  if (cleanTargetId === String(adminUser.id).trim() && !callerIsSuperAdmin) {
+    throw new ForbiddenError(
+      'Action refusée : vous ne pouvez pas modifier votre propre rôle. Seul un Super Administrateur est habilité.'
     );
   }
 
@@ -1919,7 +1933,48 @@ export async function dbUpdateUserRole(
 
   const client = clientOverride ?? getAuthoritativeClient();
 
-  // 1. Vérifier le profil cible en base (rôle actuel & statut)
+  // 1. Vérification autoritaire obligatoire de l'appelant en base sur public.profiles
+  const { data: callerProfile, error: callerErr } = await client
+    .from('profiles')
+    .select('id, role, admin_role, status')
+    .eq('id', String(adminUser.id).trim())
+    .maybeSingle();
+
+  if (callerErr) {
+    handleDbError(callerErr, 'Vérification des privilèges de l’administrateur appelant');
+  }
+  if (!callerProfile) {
+    throw new ForbiddenError(
+      'Action refusée : profil de l’administrateur appelant introuvable dans public.profiles.'
+    );
+  }
+  if (callerProfile.status && callerProfile.status !== 'active') {
+    throw new ForbiddenError('Action refusée : votre compte administrateur est suspendu.');
+  }
+  const dbCallerIsAdmin = callerProfile.role === 'admin' || callerProfile.role === 'super_admin';
+  if (!dbCallerIsAdmin || callerProfile.admin_role === 'moderator') {
+    throw new ForbiddenError('Action refusée : privilèges administrateur insuffisants en base.');
+  }
+
+  const effectiveCallerIsSuperAdmin = isProfileSuperAdmin(callerProfile);
+  if (callerIsSuperAdmin && !effectiveCallerIsSuperAdmin) {
+    invalidateCachedTokensForUser(String(adminUser.id).trim());
+  }
+
+  const targetWillBeAdminOrSuper =
+    normalizedRole === 'admin' ||
+    normalizedAdminRole === 'admin' ||
+    normalizedAdminRole === 'super_admin';
+  const targetWillBeSuperAdmin = normalizedRole === 'admin' && normalizedAdminRole === 'super_admin';
+  const isSelfModification = cleanTargetId === String(adminUser.id).trim();
+
+  if ((targetWillBeAdminOrSuper || isSelfModification) && !effectiveCallerIsSuperAdmin) {
+    throw new ForbiddenError(
+      'Action refusée : seul un Super Administrateur vérifié peut attribuer un rôle Administrateur/Super Administrateur ou modifier son propre rôle.'
+    );
+  }
+
+  // 2. Vérifier le profil cible en base (rôle actuel & statut)
   const { data: targetProfile, error: targetErr } = await client
     .from('profiles')
     .select('id, email, name, role, admin_role, status')
@@ -1933,38 +1988,17 @@ export async function dbUpdateUserRole(
     return null;
   }
 
-  // 2. Vérification autoritaire de l'appelant en base s'il existe dans public.profiles
-  let effectiveCallerIsSuperAdmin = callerIsSuperAdmin;
-  if (adminUser.id) {
-    const { data: callerProfile, error: callerErr } = await client
-      .from('profiles')
-      .select('id, role, admin_role, status')
-      .eq('id', adminUser.id)
-      .maybeSingle();
-
-    if (callerErr) {
-      handleDbError(callerErr, 'Vérification des privilèges de l’administrateur appelant');
-    }
-
-    if (callerProfile) {
-      if (callerProfile.status && callerProfile.status !== 'active') {
-        throw new ForbiddenError('Action refusée : votre compte administrateur est suspendu.');
-      }
-      const dbCallerIsAdmin = callerProfile.role === 'admin' || callerProfile.role === 'super_admin';
-      if (!dbCallerIsAdmin || callerProfile.admin_role === 'moderator') {
-        throw new ForbiddenError('Action refusée : privilèges administrateur insuffisants.');
-      }
-      effectiveCallerIsSuperAdmin = isProfileSuperAdmin(callerProfile);
-    }
-  }
-
   const targetIsCurrentlySuperAdmin = isProfileSuperAdmin(targetProfile);
-  const targetWillBeSuperAdmin = normalizedRole === 'admin' && normalizedAdminRole === 'super_admin';
+  const targetIsCurrentlyAdminOrSuper =
+    targetProfile.role === 'admin' ||
+    targetProfile.role === 'super_admin' ||
+    targetProfile.admin_role === 'admin' ||
+    targetProfile.admin_role === 'super_admin';
 
-  // 3. Rejet strict HTTP 403 si le rôle actuel ou demandé est super_admin et que l'appelant n'est pas super_admin
-  if ((targetIsCurrentlySuperAdmin || targetWillBeSuperAdmin) && !effectiveCallerIsSuperAdmin) {
+  // 3. Rejet strict HTTP 403 si le compte ciblé est déjà admin/super_admin (ou si la requête touche admin/super_admin) et l'appelant n'est pas super_admin
+  if ((targetIsCurrentlyAdminOrSuper || targetWillBeAdminOrSuper) && !effectiveCallerIsSuperAdmin) {
     throw new ForbiddenError(
-      'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.'
+      'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer un rôle Administrateur ou Super Administrateur.'
     );
   }
 

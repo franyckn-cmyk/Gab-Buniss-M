@@ -1473,7 +1473,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>
                   {isCallerModerator
                     ? 'Votre rôle Modérateur permet uniquement la consultation des comptes. La modification des rôles est réservée aux administrateurs habilités.'
-                    : 'Protection RBAC active : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.'}
+                    : 'Protection RBAC active : seul un Super Administrateur peut attribuer, modifier ou révoquer les rôles Administrateur et Super Administrateur (y compris sur votre propre compte).'}
                 </span>
               </div>
             )}
@@ -1495,11 +1495,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {usersList.map(u => {
                       const isTargetSuperAdmin =
                         (u.role === 'admin' && u.adminRole === 'super_admin') || u.role === 'super_admin';
+                      const isTargetAdminOrSuper =
+                        isTargetSuperAdmin || u.role === 'admin' || u.adminRole === 'admin';
+                      const isOwnProfile = Boolean(currentUser?.id && u.id === currentUser.id);
                       const isLastActiveSuperAdmin =
                         isTargetSuperAdmin &&
                         (u.status ?? 'active') === 'active' &&
                         activeSuperAdminsCount <= 1;
-                      const isProtectedFromCaller = !isCallerSuperAdmin && isTargetSuperAdmin;
+                      const isProtectedFromCaller =
+                        !isCallerSuperAdmin && (isTargetAdminOrSuper || isOwnProfile);
                       const isSelectDisabled = isCallerModerator || isProtectedFromCaller || isLastActiveSuperAdmin;
 
                       return (
@@ -1547,7 +1551,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 title="Action réservée exclusivement au Super Administrateur"
                               >
                                 <Lock className="w-3 h-3" />
-                                <span>Super Admin (Verrouillé)</span>
+                                <span>
+                                  {isTargetSuperAdmin
+                                    ? 'Super Admin (Verrouillé)'
+                                    : isTargetAdminOrSuper
+                                    ? 'Admin (Verrouillé)'
+                                    : 'Profil verrouillé'}
+                                </span>
                               </span>
                             ) : (
                               <div className="inline-flex flex-col items-end gap-1">
@@ -1573,13 +1583,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     isSelectDisabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                                   }`}
                                 >
-                                  {(isCallerSuperAdmin || isTargetSuperAdmin) && (
-                                    <option value="super_admin" disabled={!isCallerSuperAdmin}>
-                                      Super Administrateur
-                                    </option>
+                                  {isCallerSuperAdmin && (
+                                    <>
+                                      <option value="super_admin">Super Administrateur</option>
+                                      <option value="admin">Administrateur</option>
+                                      <option value="moderator">Modérateur</option>
+                                    </>
                                   )}
-                                  <option value="admin">Administrateur</option>
-                                  <option value="moderator">Modérateur</option>
                                   <option value="business_owner">Propriétaire Pro</option>
                                   <option value="visitor">Visiteur</option>
                                 </select>

@@ -49,12 +49,29 @@ export function createUpdateUserRoleHandler(deps: RoleUpdateHandlerDeps = {}) {
     }
 
     const callerIsSuperAdmin = admin.adminRole === 'super_admin';
-    const requestsSuperAdmin = role === 'super_admin' || adminRole === 'super_admin';
+    const rawRole = String(role || '').trim();
+    const rawAdminRole =
+      adminRole !== undefined && adminRole !== null && String(adminRole).trim() !== ''
+        ? String(adminRole).trim()
+        : undefined;
+    const requestsAdminOrSuperAdmin =
+      rawRole === 'admin' ||
+      rawRole === 'super_admin' ||
+      rawAdminRole === 'admin' ||
+      rawAdminRole === 'super_admin';
 
-    if (requestsSuperAdmin && !callerIsSuperAdmin) {
+    if (requestsAdminOrSuperAdmin && !callerIsSuperAdmin) {
       res.status(403).json({
         error:
-          'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.'
+          'Action refusée : seul un Super Administrateur peut attribuer ou modifier un rôle Administrateur ou Super Administrateur.'
+      });
+      return;
+    }
+
+    if (admin.id && targetId && admin.id === targetId && !callerIsSuperAdmin) {
+      res.status(403).json({
+        error:
+          'Action refusée : vous ne pouvez pas modifier votre propre rôle. Seul un Super Administrateur est habilité à effectuer cette opération.'
       });
       return;
     }
