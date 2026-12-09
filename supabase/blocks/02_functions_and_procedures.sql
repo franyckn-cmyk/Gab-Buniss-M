@@ -37,6 +37,26 @@ $$;
 REVOKE ALL ON FUNCTION public.is_super_admin() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_super_admin() TO authenticated, anon, service_role;
 
+-- Helper 2B: Vérifie si l'utilisateur appelant est administrateur habilité à gérer les utilisateurs (super_admin ou admin, hors modérateur)
+CREATE OR REPLACE FUNCTION public.is_admin_manager()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid()
+      AND role = 'admin'
+      AND status = 'active'
+      AND COALESCE(admin_role, 'admin') IN ('super_admin', 'admin')
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin_manager() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin_manager() TO authenticated, anon, service_role;
+
 -- Helper 3: Vérifie si l'utilisateur est propriétaire autorisé de cette entreprise
 CREATE OR REPLACE FUNCTION public.is_business_owner(p_business_id TEXT)
 RETURNS BOOLEAN
@@ -721,25 +741,113 @@ $$;
 REVOKE ALL ON FUNCTION public.moderate_review(TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.moderate_review(TEXT, TEXT) TO authenticated, service_role;
 
--- Trigger A: Protection des rôles de profils
--- Permet la promotion UNIQUEMENT si admin, service_role ou bootstrap_in_progress
+-- Trigger A: Protection stricte des rôles et du dernier Super Administrateur actif
+-- 1. Seul un Super Administrateur (ou service_role / bootstrap_super_admin) peut attribuer, modifier ou révoquer le rôle super_admin
+-- 2. Un utilisateur standard ou modérateur ne peut modifier aucun rôle ni statut
+-- 3. Empêche la rétrogradation, suspension ou suppression du dernier super_admin actif
 CREATE OR REPLACE FUNCTION public.protect_profile_roles()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_is_service_or_bootstrap BOOLEAN;
+  v_is_caller_super_admin BOOLEAN;
+  v_is_caller_admin_manager BOOLEAN;
+  v_old_is_super BOOLEAN;
+  v_new_is_super BOOLEAN;
+  v_touches_super BOOLEAN;
+  v_remaining_super_admins INTEGER;
+  v_lock_key BIGINT := 84466488339912046;
 BEGIN
-  IF NOT (
-    public.is_admin() OR 
-    auth.role() = 'service_role' OR 
+  v_is_service_or_bootstrap := (
+    auth.role() = 'service_role' OR
     current_setting('request.jwt.claim.role', true) = 'service_role' OR
     current_setting('app.bootstrap_in_progress', true) = 'true'
-  ) THEN
+  );
+  v_is_caller_super_admin := public.is_super_admin();
+  v_is_caller_admin_manager := public.is_admin_manager();
+
+  IF TG_OP = 'DELETE' THEN
+    v_old_is_super := (OLD.role = 'admin' AND OLD.admin_role = 'super_admin');
+    IF v_old_is_super THEN
+      IF NOT (v_is_caller_super_admin OR v_is_service_or_bootstrap) THEN
+        RAISE EXCEPTION 'Action refusée : seul un Super Administrateur peut supprimer un compte Super Administrateur.';
+      END IF;
+
+      IF OLD.status = 'active' THEN
+        PERFORM pg_advisory_xact_lock(v_lock_key);
+        SELECT COUNT(*) INTO v_remaining_super_admins
+        FROM public.profiles
+        WHERE id <> OLD.id
+          AND role = 'admin'
+          AND admin_role = 'super_admin'
+          AND status = 'active';
+
+        IF v_remaining_super_admins = 0 THEN
+          RAISE EXCEPTION 'Opération interdite : impossible de supprimer le dernier Super Administrateur actif de la plateforme.';
+        END IF;
+      END IF;
+    END IF;
+    RETURN OLD;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    v_new_is_super := (NEW.role = 'admin' AND NEW.admin_role = 'super_admin') OR (NEW.admin_role = 'super_admin');
+    IF v_new_is_super AND NOT (v_is_caller_super_admin OR v_is_service_or_bootstrap) THEN
+      RAISE EXCEPTION 'Action refusée : seul un Super Administrateur peut attribuer le rôle Super Administrateur.';
+    END IF;
+    IF NEW.role <> 'admin' THEN
+      NEW.admin_role := NULL;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- TG_OP = 'UPDATE'
+  v_old_is_super := (OLD.role = 'admin' AND OLD.admin_role = 'super_admin');
+  v_new_is_super := (NEW.role = 'admin' AND NEW.admin_role = 'super_admin');
+  v_touches_super := v_old_is_super OR v_new_is_super OR (NEW.admin_role = 'super_admin');
+
+  IF NOT (v_is_caller_admin_manager OR v_is_service_or_bootstrap) THEN
+    IF v_touches_super AND (
+      NEW.role IS DISTINCT FROM OLD.role OR
+      NEW.admin_role IS DISTINCT FROM OLD.admin_role OR
+      NEW.status IS DISTINCT FROM OLD.status
+    ) THEN
+      RAISE EXCEPTION 'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.';
+    END IF;
     NEW.role := OLD.role;
     NEW.admin_role := OLD.admin_role;
     NEW.status := OLD.status;
+  ELSE
+    IF v_touches_super AND NOT (v_is_caller_super_admin OR v_is_service_or_bootstrap) THEN
+      RAISE EXCEPTION 'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.';
+    END IF;
+
+    IF v_old_is_super AND OLD.status = 'active' AND (
+      NEW.role <> 'admin' OR
+      COALESCE(NEW.admin_role, '') <> 'super_admin' OR
+      NEW.status <> 'active'
+    ) THEN
+      PERFORM pg_advisory_xact_lock(v_lock_key);
+      SELECT COUNT(*) INTO v_remaining_super_admins
+      FROM public.profiles
+      WHERE id <> OLD.id
+        AND role = 'admin'
+        AND admin_role = 'super_admin'
+        AND status = 'active';
+
+      IF v_remaining_super_admins = 0 THEN
+        RAISE EXCEPTION 'Opération interdite : impossible de rétrograder, suspendre ou supprimer le dernier Super Administrateur actif de la plateforme.';
+      END IF;
+    END IF;
   END IF;
+
+  IF NEW.role <> 'admin' THEN
+    NEW.admin_role := NULL;
+  END IF;
+
   NEW.updated_at := NOW();
   RETURN NEW;
 END;

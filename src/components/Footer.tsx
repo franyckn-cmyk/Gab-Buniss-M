@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({
   setActiveTab
 }) => {
   return (
-    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
+    <footer className="bg-slate-900 dark:bg-slate-950 text-slate-300 border-t border-slate-800 dark:border-slate-800/80 transition-colors duration-200">
       {/* Top flag bar */}
       <div className="h-1.5 w-full flex">
         <div className="h-full w-1/3 bg-[#009e60]"></div>

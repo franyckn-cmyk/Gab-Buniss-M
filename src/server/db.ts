@@ -1,4 +1,4 @@
-import { getSupabaseServer, isServerSupabaseConfigured } from './supabaseServer.ts';
+import { getSupabaseServer, isServerSupabaseConfigured, invalidateCachedTokensForUser } from './supabaseServer.ts';
 import type { 
   Business, 
   Agency, 
@@ -19,11 +19,57 @@ import {
 
 export class DatabaseError extends Error {
   code?: string;
-  constructor(message: string, code?: string) {
+  statusCode?: number;
+  constructor(message: string, code?: string, statusCode?: number) {
     super(message);
     this.name = 'DatabaseError';
     this.code = code;
+    this.statusCode = statusCode;
   }
+}
+
+export class ForbiddenError extends DatabaseError {
+  constructor(message: string) {
+    super(message, 'FORBIDDEN', 403);
+    this.name = 'ForbiddenError';
+  }
+}
+
+export class ConflictError extends DatabaseError {
+  constructor(message: string) {
+    super(message, 'CONFLICT', 409);
+    this.name = 'ConflictError';
+  }
+}
+
+export class ValidationError extends DatabaseError {
+  constructor(message: string) {
+    super(message, 'VALIDATION_ERROR', 400);
+    this.name = 'ValidationError';
+  }
+}
+
+export function isHtmlUpstreamError(err: any): boolean {
+  const msg = typeof err === 'string' ? err : err?.message || String(err || '');
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes('<!doctype html') ||
+    lower.includes('<html') ||
+    lower.includes('cf-error') ||
+    lower.includes('cloudflare.com/5xx-error-landing') ||
+    lower.includes('errorcode_52')
+  );
+}
+
+export function sanitizeDbErrorMessage(err: any): string {
+  const rawMsg = typeof err === 'string' ? err : err?.message || String(err || '');
+  if (!rawMsg) return 'Erreur inconnue de base de données';
+  if (isHtmlUpstreamError(rawMsg)) {
+    const cfMatch = rawMsg.match(/errorcode_(\d{3})/i) || rawMsg.match(/Error\s+(\d{3})/i);
+    const statusHint = cfMatch?.[1] ? ` (HTTP ${cfMatch[1]})` : '';
+    return `Service Supabase temporairement inaccessible${statusHint}. Veuillez réessayer dans quelques instants.`;
+  }
+  return rawMsg.length > 500 ? `${rawMsg.slice(0, 500)}...` : rawMsg;
 }
 
 export function isTableMissingError(err: any): boolean {
@@ -50,12 +96,18 @@ function getAuthoritativeClient() {
 
 function handleDbError(err: any, contextMsg: string): never {
   const code = err?.code || '';
-  const msg = err?.message || String(err);
+  const msg = sanitizeDbErrorMessage(err);
   if (isTableMissingError(err)) {
     throw new DatabaseError(
       `Table PostgreSQL manquante lors de « ${contextMsg} ». Veuillez exécuter supabase/schema.sql dans l’éditeur SQL de votre projet Supabase. Détails: ${msg}`,
       code
     );
+  }
+  if (msg.includes('Action refusée')) {
+    throw new ForbiddenError(msg);
+  }
+  if (msg.includes('Opération interdite') && msg.includes('dernier Super Administrateur')) {
+    throw new ConflictError(msg);
   }
   throw new DatabaseError(`${contextMsg} : ${msg}`, code);
 }
@@ -1786,22 +1838,182 @@ export async function dbGetUsers(user: { role: string }): Promise<UserAccount[]>
   }));
 }
 
+export interface RoleUpdateResult {
+  id: string;
+  role: 'visitor' | 'business_owner' | 'admin';
+  adminRole?: AdminRole;
+  previousRole?: string;
+  previousAdminRole?: string | null;
+}
+
+function isProfileSuperAdmin(profile: { role?: string | null; admin_role?: string | null }): boolean {
+  return (profile.role === 'admin' && profile.admin_role === 'super_admin') || profile.role === 'super_admin';
+}
+
 export async function dbUpdateUserRole(
-  targetId: string, 
-  role: string, 
-  adminRole: AdminRole | undefined, 
-  adminUser: { id: string; role: string }
-): Promise<boolean> {
-  if (adminUser.role !== 'admin') throw new DatabaseError('Action réservée aux administrateurs.');
-  const client = getAuthoritativeClient();
-  const { error } = await client.from('profiles').update({
-    role,
-    admin_role: adminRole || null,
-    updated_at: new Date().toISOString()
-  }).eq('id', targetId);
+  targetId: string,
+  role: string,
+  adminRole: AdminRole | string | undefined,
+  adminUser: { id: string; role: string; adminRole?: AdminRole | string },
+  clientOverride?: any
+): Promise<RoleUpdateResult | null> {
+  const callerIsSuperAdmin =
+    (adminUser.role === 'admin' && adminUser.adminRole === 'super_admin') ||
+    adminUser.role === 'super_admin';
+  const callerIsAdmin = adminUser.role === 'admin' || adminUser.role === 'super_admin';
+  const callerIsModerator = adminUser.role === 'admin' && adminUser.adminRole === 'moderator';
+
+  if (!callerIsAdmin || callerIsModerator) {
+    throw new ForbiddenError(
+      'Action refusée : droits d’administrateur requis pour modifier les rôles utilisateurs.'
+    );
+  }
+
+  const cleanTargetId = String(targetId || '').trim();
+  if (!cleanTargetId) {
+    throw new ValidationError('Identifiant utilisateur cible obligatoire.');
+  }
+
+  const rawRole = String(role || '').trim();
+  const rawAdminRole =
+    adminRole !== undefined && adminRole !== null && String(adminRole).trim() !== ''
+      ? String(adminRole).trim()
+      : undefined;
+
+  const requestsSuperAdmin = rawRole === 'super_admin' || rawAdminRole === 'super_admin';
+
+  // Contrôle strict immédiat : un simple admin ne peut jamais attribuer le rôle super_admin
+  if (requestsSuperAdmin && !callerIsSuperAdmin) {
+    throw new ForbiddenError(
+      'Action refusée : seul un Super Administrateur peut attribuer le rôle Super Administrateur.'
+    );
+  }
+
+  let normalizedRole: 'visitor' | 'business_owner' | 'admin';
+  let normalizedAdminRole: AdminRole | undefined;
+
+  if (rawRole === 'super_admin') {
+    normalizedRole = 'admin';
+    normalizedAdminRole = 'super_admin';
+  } else if (rawRole === 'admin') {
+    normalizedRole = 'admin';
+    if (rawAdminRole) {
+      if (!['super_admin', 'admin', 'moderator'].includes(rawAdminRole)) {
+        throw new ValidationError(`Sous-rôle administrateur invalide (${rawAdminRole}).`);
+      }
+      normalizedAdminRole = rawAdminRole as AdminRole;
+    } else {
+      normalizedAdminRole = 'admin';
+    }
+  } else if (rawRole === 'business_owner' || rawRole === 'visitor') {
+    if (rawAdminRole) {
+      throw new ValidationError(
+        'Un compte visiteur ou propriétaire ne peut pas recevoir de sous-rôle administrateur.'
+      );
+    }
+    normalizedRole = rawRole;
+    normalizedAdminRole = undefined;
+  } else {
+    throw new ValidationError(`Rôle utilisateur invalide (${rawRole || 'vide'}).`);
+  }
+
+  const client = clientOverride ?? getAuthoritativeClient();
+
+  // 1. Vérifier le profil cible en base (rôle actuel & statut)
+  const { data: targetProfile, error: targetErr } = await client
+    .from('profiles')
+    .select('id, email, name, role, admin_role, status')
+    .eq('id', cleanTargetId)
+    .maybeSingle();
+
+  if (targetErr) {
+    handleDbError(targetErr, 'Recherche du profil utilisateur cible');
+  }
+  if (!targetProfile) {
+    return null;
+  }
+
+  // 2. Vérification autoritaire de l'appelant en base s'il existe dans public.profiles
+  let effectiveCallerIsSuperAdmin = callerIsSuperAdmin;
+  if (adminUser.id) {
+    const { data: callerProfile, error: callerErr } = await client
+      .from('profiles')
+      .select('id, role, admin_role, status')
+      .eq('id', adminUser.id)
+      .maybeSingle();
+
+    if (callerErr) {
+      handleDbError(callerErr, 'Vérification des privilèges de l’administrateur appelant');
+    }
+
+    if (callerProfile) {
+      if (callerProfile.status && callerProfile.status !== 'active') {
+        throw new ForbiddenError('Action refusée : votre compte administrateur est suspendu.');
+      }
+      const dbCallerIsAdmin = callerProfile.role === 'admin' || callerProfile.role === 'super_admin';
+      if (!dbCallerIsAdmin || callerProfile.admin_role === 'moderator') {
+        throw new ForbiddenError('Action refusée : privilèges administrateur insuffisants.');
+      }
+      effectiveCallerIsSuperAdmin = isProfileSuperAdmin(callerProfile);
+    }
+  }
+
+  const targetIsCurrentlySuperAdmin = isProfileSuperAdmin(targetProfile);
+  const targetWillBeSuperAdmin = normalizedRole === 'admin' && normalizedAdminRole === 'super_admin';
+
+  // 3. Rejet strict HTTP 403 si le rôle actuel ou demandé est super_admin et que l'appelant n'est pas super_admin
+  if ((targetIsCurrentlySuperAdmin || targetWillBeSuperAdmin) && !effectiveCallerIsSuperAdmin) {
+    throw new ForbiddenError(
+      'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.'
+    );
+  }
+
+  // 4. Protection contre la rétrogradation ou suppression du dernier Super Administrateur actif
+  const targetIsActive = !targetProfile.status || targetProfile.status === 'active';
+  if (targetIsCurrentlySuperAdmin && targetIsActive && !targetWillBeSuperAdmin) {
+    const { data: activeSuperAdmins, error: countErr } = await client
+      .from('profiles')
+      .select('id, status')
+      .eq('role', 'admin')
+      .eq('admin_role', 'super_admin')
+      .eq('status', 'active');
+
+    if (countErr) {
+      handleDbError(countErr, 'Vérification du nombre de Super Administrateurs actifs');
+    }
+
+    const remainingActiveSuperAdmins = (activeSuperAdmins || []).filter(
+      (p: any) => p.id !== cleanTargetId
+    );
+    if (remainingActiveSuperAdmins.length === 0) {
+      throw new ConflictError(
+        'Opération interdite : impossible de rétrograder ou supprimer le dernier Super Administrateur actif afin d’éviter tout verrouillage de la plateforme.'
+      );
+    }
+  }
+
+  // 5. Mise à jour autorisée en base
+  const { error } = await client
+    .from('profiles')
+    .update({
+      role: normalizedRole,
+      admin_role: normalizedAdminRole || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', cleanTargetId);
 
   if (error) {
     handleDbError(error, 'Mise à jour du rôle utilisateur');
   }
-  return true;
+
+  invalidateCachedTokensForUser(cleanTargetId);
+
+  return {
+    id: cleanTargetId,
+    role: normalizedRole,
+    adminRole: normalizedAdminRole,
+    previousRole: targetProfile.role,
+    previousAdminRole: targetProfile.admin_role || null
+  };
 }
+

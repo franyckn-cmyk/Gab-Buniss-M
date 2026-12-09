@@ -128,9 +128,9 @@ export async function verifySupabaseToken(token: string): Promise<CachedUser | n
     let resolvedAdminRole: 'super_admin' | 'admin' | 'moderator' | undefined = undefined;
 
     if (profile) {
-      if (profile.role === 'admin') {
+      if (profile.role === 'admin' || profile.role === 'super_admin') {
         resolvedRole = 'admin';
-        resolvedAdminRole = profile.admin_role || 'admin';
+        resolvedAdminRole = profile.role === 'super_admin' ? 'super_admin' : (profile.admin_role || 'admin');
       } else if (profile.role === 'owner' || profile.role === 'business_owner') {
         resolvedRole = 'business_owner';
       } else {
@@ -159,10 +159,27 @@ export async function verifySupabaseToken(token: string): Promise<CachedUser | n
 
     tokenCache.set(token, { user: verifiedUser, cachedAt: Date.now() });
     return verifiedUser;
-  } catch (err) {
-    console.error('Error verifying Supabase token on server:', err);
+  } catch (err: any) {
+    console.error('Error verifying Supabase token on server:', sanitizeUpstreamMessage(err));
     return null;
   }
+}
+
+function sanitizeUpstreamMessage(err: any): string {
+  const rawMsg = typeof err === 'string' ? err : err?.message || String(err || '');
+  const lower = rawMsg.toLowerCase();
+  if (
+    lower.includes('<!doctype html') ||
+    lower.includes('<html') ||
+    lower.includes('cf-error') ||
+    lower.includes('cloudflare.com/5xx-error-landing') ||
+    lower.includes('errorcode_52')
+  ) {
+    const cfMatch = rawMsg.match(/errorcode_(\d{3})/i) || rawMsg.match(/Error\s+(\d{3})/i);
+    const statusHint = cfMatch?.[1] ? ` (HTTP ${cfMatch[1]})` : '';
+    return `Service Supabase temporairement inaccessible${statusHint}.`;
+  }
+  return rawMsg.length > 500 ? `${rawMsg.slice(0, 500)}...` : rawMsg;
 }
 
 /**
@@ -170,6 +187,18 @@ export async function verifySupabaseToken(token: string): Promise<CachedUser | n
  */
 export function invalidateCachedToken(token: string) {
   tokenCache.delete(token);
+}
+
+/**
+ * Invalidate all cached sessions belonging to a specific user (e.g. after a role change)
+ */
+export function invalidateCachedTokensForUser(userId: string) {
+  if (!userId) return;
+  for (const [token, entry] of tokenCache.entries()) {
+    if (entry.user.id === userId) {
+      tokenCache.delete(token);
+    }
+  }
 }
 
 /**
@@ -220,10 +249,10 @@ export async function checkSupabaseHealth() {
       if (!error) {
         secretKeyOk = true;
       } else {
-        secretKeyError = error.message;
+        secretKeyError = sanitizeUpstreamMessage(error);
       }
     } catch (e: any) {
-      secretKeyError = e.message || String(e);
+      secretKeyError = sanitizeUpstreamMessage(e);
     }
   } else {
     secretKeyError = 'Aucune clé secrète configurée (SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY manquante)';
@@ -241,15 +270,15 @@ export async function checkSupabaseHealth() {
         if (!restErr || restErr.code === 'PGRST205' || restErr.code === '42P01' || restErr.message?.includes('schema cache')) {
           publishableKeyOk = true;
         } else if (restErr.message?.toLowerCase().includes('api key') || restErr.message?.toLowerCase().includes('jwt')) {
-          publishableKeyError = restErr.message;
+          publishableKeyError = sanitizeUpstreamMessage(restErr);
         } else {
           publishableKeyOk = true;
         }
       } else {
-        publishableKeyError = error.message;
+        publishableKeyError = sanitizeUpstreamMessage(error);
       }
     } catch (e: any) {
-      publishableKeyError = e.message || String(e);
+      publishableKeyError = sanitizeUpstreamMessage(e);
     }
   } else {
     publishableKeyError = 'Aucune clé publique configurée (VITE_SUPABASE_PUBLISHABLE_KEY ou VITE_SUPABASE_ANON_KEY manquante)';

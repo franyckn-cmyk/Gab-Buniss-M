@@ -18,7 +18,7 @@ CREATE TRIGGER on_review_changed
 -- Triggers de protection des colonnes, modération des avis et immuabilité audit
 DROP TRIGGER IF EXISTS trg_protect_profile_roles ON public.profiles;
 CREATE TRIGGER trg_protect_profile_roles
-  BEFORE UPDATE ON public.profiles
+  BEFORE INSERT OR UPDATE OR DELETE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.protect_profile_roles();
 
 DROP TRIGGER IF EXISTS trg_protect_business_insert ON public.businesses;

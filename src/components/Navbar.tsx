@@ -17,7 +17,9 @@ import {
   ChevronDown,
   Lock,
   LogOut,
-  UserCheck
+  UserCheck,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { UserAccount } from '../types';
 
@@ -31,6 +33,8 @@ interface NavbarProps {
   onOpenAuthModal: (role?: 'business_owner' | 'admin') => void;
   onLogout: () => void;
   comparisonCount: number;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -42,7 +46,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenRegisterModal,
   onOpenAuthModal,
   onLogout,
-  comparisonCount
+  comparisonCount,
+  theme,
+  onToggleTheme
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -57,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
       {/* Gabon Flag Ribbon */}
       <div className="h-1.5 w-full flex">
         <div className="h-full w-1/3 bg-[#009e60]" title="Vert - Forêts du Gabon"></div>
@@ -78,14 +84,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-lg tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  GABON<span className="text-emerald-600 ml-1">BUSINESS MAP</span>
+                <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                  GABON<span className="text-emerald-600 dark:text-emerald-400 ml-1">BUSINESS MAP</span>
                 </span>
-                <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-200/60 uppercase">
+                <span className="bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/70 uppercase">
                   Officiel
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 hidden sm:block">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
                 Annuaire & Cartographie des Entreprises au Gabon
               </p>
             </div>
@@ -102,11 +108,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setActiveTab(link.id)}
                   className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg transition-all ${
                     isActive
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/70 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/80'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`} />
                   {link.label}
                 </button>
               );
@@ -118,8 +124,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setActiveTab('comparator')}
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg transition-all ${
                   activeTab === 'comparator'
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                    : 'text-blue-600 hover:bg-blue-50'
+                    ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                    : 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50'
                 }`}
               >
                 <Scale className="w-4 h-4" />
@@ -132,11 +138,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Theme Toggle Button */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
+              title={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-amber-200 transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             {/* Assistant IA CTA */}
             <button
               onClick={onOpenAiAssistant}
-              className="relative inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 bg-gradient-to-r from-amber-100 via-amber-200 to-yellow-100 hover:from-amber-200 hover:to-yellow-200 rounded-lg border border-amber-300 shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="relative inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 bg-gradient-to-r from-amber-100 via-amber-200 to-yellow-100 hover:from-amber-200 hover:to-yellow-200 dark:from-amber-400/90 dark:via-amber-300 dark:to-yellow-300 dark:hover:from-amber-300 dark:hover:to-yellow-200 rounded-lg border border-amber-300 dark:border-amber-400 shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Poser une question à l'Assistant IA du Gabon"
             >
               <Sparkles className="w-4 h-4 text-amber-700 animate-pulse" />
@@ -161,10 +178,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {currentUser.role === 'visitor' ? (
               <button
                 onClick={() => onOpenAuthModal('business_owner')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors shadow-2xs"
                 title="Connexion Espace Pro"
               >
-                <Lock className="w-3.5 h-3.5 text-slate-500" />
+                <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span className="hidden md:inline">Espace Pro</span>
                 <span className="md:hidden">Connexion</span>
               </button>
@@ -175,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeTab === 'admin_dashboard'
                       ? 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'
+                      : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/90 border border-rose-200 dark:border-rose-800/70'
                   }`}
                   title="Accéder au panneau d'administration"
                 >
@@ -184,7 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={onLogout}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                   title="Se déconnecter de la session Administrateur"
                 >
                   <LogOut className="w-4 h-4" />
@@ -197,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeTab === 'pro_dashboard'
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200'
+                      : 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/90 border border-blue-200 dark:border-blue-800/70'
                   }`}
                   title="Accéder au tableau de bord professionnel"
                 >
@@ -206,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={onLogout}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                   title="Se déconnecter du compte Entreprise"
                 >
                   <LogOut className="w-4 h-4" />
@@ -217,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -227,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden py-3 border-t border-slate-200 space-y-1">
+          <div className="lg:hidden py-3 border-t border-slate-200 dark:border-slate-800 space-y-1">
             {navLinks.map(link => {
               const Icon = link.icon;
               const isActive = activeTab === link.id;
@@ -240,11 +257,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-lg ${
                     isActive
-                      ? 'bg-emerald-50 text-emerald-700 font-bold'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 font-bold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`} />
                   {link.label}
                 </button>
               );
@@ -256,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setActiveTab('comparator');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold rounded-lg text-blue-700 bg-blue-50"
+                className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold rounded-lg text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60"
               >
                 <div className="flex items-center gap-3">
                   <Scale className="w-4 h-4" />
@@ -273,10 +290,30 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onOpenRegisterModal();
                 setMobileMenuOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-lg"
+              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 rounded-lg"
             >
-              <PlusCircle className="w-4 h-4 text-emerald-600" />
+              <PlusCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Référencer mon entreprise (+ GPS)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onToggleTheme();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-lg transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-slate-600" />
+                )}
+                <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
+              </div>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                {theme === 'dark' ? 'Activé' : 'Désactivé'}
+              </span>
             </button>
 
             {currentUser.role === 'visitor' ? (
@@ -285,9 +322,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onOpenAuthModal('business_owner');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg"
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg"
               >
-                <Lock className="w-4 h-4 text-slate-600" />
+                <Lock className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                 <span>Connexion Espace Pro</span>
               </button>
             ) : (
@@ -296,9 +333,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onLogout();
                   setMobileMenuOpen(false);
                 }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg"
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/90 rounded-lg"
               >
-                <LogOut className="w-4 h-4 text-rose-600" />
+                <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                 <span>Se déconnecter ({currentUser.name})</span>
               </button>
             )}

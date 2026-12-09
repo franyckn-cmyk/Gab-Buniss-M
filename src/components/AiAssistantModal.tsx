@@ -112,9 +112,9 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div 
-        className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -147,7 +147,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
         </div>
 
         {/* Message Thread */}
-        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50">
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50 dark:bg-slate-950">
           {messages.map(msg => (
             <div
               key={msg.id}
@@ -164,11 +164,11 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                   className={`p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                     msg.sender === 'user'
                       ? 'bg-emerald-600 text-white rounded-tr-xs shadow-xs'
-                      : 'bg-white text-slate-800 rounded-tl-xs border border-slate-200/80 shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-tl-xs border border-slate-200/80 dark:border-slate-800 shadow-xs'
                   }`}
                 >
                   <p className="whitespace-pre-line">{msg.text}</p>
-                  <span className={`text-[10px] mt-1.5 block ${msg.sender === 'user' ? 'text-emerald-100 text-right' : 'text-slate-400'}`}>
+                  <span className={`text-[10px] mt-1.5 block ${msg.sender === 'user' ? 'text-emerald-100 text-right' : 'text-slate-400 dark:text-slate-500'}`}>
                     {msg.timestamp}
                   </span>
                 </div>
@@ -176,47 +176,47 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                 {/* Matched Companies Quick Cards */}
                 {msg.matchedBusinesses && msg.matchedBusinesses.length > 0 && (
                   <div className="space-y-2 pt-1 w-full">
-                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       Fiches associées sur Gabon Business Map :
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {msg.matchedBusinesses.map(b => (
                         <div
                           key={b.id}
-                          className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs hover:border-emerald-300 transition-colors"
+                          className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors"
                         >
                           <div className="flex items-center gap-2 mb-1.5">
                             {(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) ? (
                               <img
                                 src={(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) || ''}
                                 alt=""
-                                className="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0"
+                                className="w-8 h-8 rounded-lg object-cover border border-slate-100 dark:border-slate-700 shrink-0"
                                 onError={(e: any) => {
                                   e.target.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=100';
                                 }}
                               />
                             ) : (
-                              <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center border border-slate-100 shrink-0">
+                              <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
                                 {(b.name || 'G').slice(0, 2).toUpperCase()}
                               </div>
                             )}
                             <div className="min-w-0 flex-1">
-                              <h4 className="font-bold text-xs text-slate-900 truncate">
+                              <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate">
                                 {b.name}
                               </h4>
-                              <p className="text-[10px] text-slate-500 truncate">
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                                 📍 {b.location.city} • {b.location.province}
                               </p>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
+                          <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
                             <button
                               onClick={() => {
                                 onSelectBusiness(b);
                                 onClose();
                               }}
-                              className="py-1 px-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded text-center transition-colors flex items-center justify-center gap-1"
+                              className="py-1 px-2 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 rounded text-center transition-colors flex items-center justify-center gap-1"
                             >
                               <span>Voir fiche</span>
                               <ExternalLink className="w-2.5 h-2.5" />
@@ -227,7 +227,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                                 onLocateBusinessOnMap(b);
                                 onClose();
                               }}
-                              className="py-1 px-2 text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded text-center transition-colors flex items-center justify-center gap-1"
+                              className="py-1 px-2 text-[10px] font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-950/90 rounded text-center transition-colors flex items-center justify-center gap-1"
                             >
                               <MapPin className="w-2.5 h-2.5" />
                               <span>Sur la carte</span>
@@ -241,7 +241,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
               </div>
 
               {msg.sender === 'user' && (
-                <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 mt-1">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-700 text-white flex items-center justify-center shrink-0 mt-1">
                   <User className="w-4 h-4" />
                 </div>
               )}
@@ -253,8 +253,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 animate-pulse">
                 <Bot className="w-4 h-4" />
               </div>
-              <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-500 flex items-center gap-2 shadow-xs">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 shadow-xs">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
                 <span>Recherche dans la base des entreprises gabonaises...</span>
               </div>
             </div>
@@ -262,15 +262,15 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
         </div>
 
         {/* Quick Suggestion Pills */}
-        <div className="p-2.5 bg-white border-t border-slate-200 overflow-x-auto scrollbar-none flex items-center gap-2 shrink-0">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">
+        <div className="p-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-none flex items-center gap-2 shrink-0">
+          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider shrink-0">
             Idées :
           </span>
           {quickQuestions.map((q, idx) => (
             <button
               key={idx}
               onClick={() => handleSendMessage(q)}
-              className="text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 px-3 py-1 rounded-full whitespace-nowrap transition-colors shrink-0"
+              className="text-xs bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-800 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-300 px-3 py-1 rounded-full whitespace-nowrap transition-colors shrink-0"
             >
               {q}
             </button>
@@ -278,7 +278,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 bg-white border-t border-slate-200 shrink-0">
+        <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
           <form
             onSubmit={e => {
               e.preventDefault();
@@ -292,7 +292,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
               onChange={e => setInput(e.target.value)}
               placeholder="Posez votre question (ex: Quels restaurants au bord de mer à Libreville ?)..."
               disabled={isLoading}
-              className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-900"
+              className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             <button
               type="submit"

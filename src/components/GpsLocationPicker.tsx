@@ -274,10 +274,10 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
     <div className={`space-y-3 ${className}`}>
       {/* Barre d'information & boutons de raccourci */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
-          <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-semibold">
+          <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Localisation sur la carte :</span>
-          <span className="text-[11px] font-normal text-slate-500 hidden sm:inline">
+          <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 hidden sm:inline">
             Cliquez sur la carte ou déplacez le repère pour ajuster la position exacte.
           </span>
         </div>
@@ -287,7 +287,7 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
             type="button"
             onClick={handleDetectPosition}
             disabled={isLocating}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 border border-emerald-200 dark:border-emerald-800/70 rounded-lg transition-colors cursor-pointer"
             title="Utiliser la position GPS de votre appareil"
           >
             <Crosshair className={`w-3 h-3 ${isLocating ? 'animate-spin' : ''}`} />
@@ -298,10 +298,10 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
             <button
               type="button"
               onClick={handleCenterOnProvince}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
               title="Recentrer sur le chef-lieu de la province"
             >
-              <Compass className="w-3 h-3 text-slate-500" />
+              <Compass className="w-3 h-3 text-slate-500 dark:text-slate-400" />
               <span>Province</span>
             </button>
           )}
@@ -309,34 +309,34 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
           <button
             type="button"
             onClick={handleCenterOnLibreville}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
             title="Recentrer sur Libreville (siège national)"
           >
-            <Navigation className="w-3 h-3 text-slate-500" />
+            <Navigation className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             <span>Libreville</span>
           </button>
         </div>
       </div>
 
       {locateError && (
-        <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+        <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-lg">
           {locateError}
         </div>
       )}
 
       {/* Conteneur de la mini-carte interactive */}
-      <div className="relative rounded-xl border border-slate-300 overflow-hidden shadow-inner bg-slate-100">
+      <div className="relative rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner bg-slate-100 dark:bg-slate-950">
         <div ref={mapContainerRef} className={`w-full ${heightClassName}`} />
-        <div className="absolute bottom-2 left-2 z-[400] bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg shadow-sm border border-slate-200 text-[10px] text-slate-700 font-mono">
-          Lat: <span className="font-bold text-emerald-700">{currentLat.toFixed(6)}</span> | Lng:{' '}
-          <span className="font-bold text-emerald-700">{currentLng.toFixed(6)}</span>
+        <div className="absolute bottom-2 left-2 z-[400] bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs px-2.5 py-1 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 text-[10px] text-slate-700 dark:text-slate-300 font-mono">
+          Lat: <span className="font-bold text-emerald-700 dark:text-emerald-400">{currentLat.toFixed(6)}</span> | Lng:{' '}
+          <span className="font-bold text-emerald-700 dark:text-emerald-400">{currentLng.toFixed(6)}</span>
         </div>
       </div>
 
       {/* Champs de saisie manuelle et sélecteur de précision */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
         <div>
-          <label className="block text-[10px] font-bold text-slate-600 mb-1">
+          <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
             Latitude GPS (Degrés décimaux)
           </label>
           <input
@@ -344,13 +344,13 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
             step="0.000001"
             value={currentLat}
             onChange={(e) => handleManualCoordChange(parseFloat(e.target.value) || 0, currentLng)}
-            className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
             placeholder="0.390100"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-600 mb-1">
+          <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
             Longitude GPS (Degrés décimaux)
           </label>
           <input
@@ -358,14 +358,14 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
             step="0.000001"
             value={currentLng}
             onChange={(e) => handleManualCoordChange(currentLat, parseFloat(e.target.value) || 0)}
-            className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-mono focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
             placeholder="9.453600"
           />
         </div>
 
         {showPrecisionSelector && (
           <div>
-            <label className="block text-[10px] font-bold text-slate-600 mb-1">
+            <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
               Précision du repérage
             </label>
             <select
@@ -375,7 +375,7 @@ export const GpsLocationPicker: React.FC<GpsLocationPickerProps> = ({
                 setPrecision(nextPrec);
                 emitChange(currentLat, currentLng, nextPrec);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-bold text-emerald-700 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+              className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-emerald-700 dark:text-emerald-400 focus:outline-hidden focus:ring-1 focus:ring-emerald-500 cursor-pointer"
             >
               <option value="exact">GPS Exact (repère physique précis)</option>
               <option value="approximate">GPS Approximatif (zone quartier)</option>

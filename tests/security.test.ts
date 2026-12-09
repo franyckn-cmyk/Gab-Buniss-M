@@ -74,8 +74,9 @@ function createSharedMockSupabaseClient(options?: {
   const buildQuery = (table: string) => {
     const filters: Array<(row: any) => boolean> = [];
     let pendingInsert: any = null;
+    let pendingUpdate: Record<string, any> | null = null;
 
-    const executeSelect = async () => {
+    const executeQuery = async () => {
       if (options?.throwOnCall) {
         throw new Error('Simulation exception réseau Supabase');
       }
@@ -84,6 +85,12 @@ function createSharedMockSupabaseClient(options?: {
       }
       const source = table === 'profiles' ? profiles : reviews;
       const matched = source.filter((item) => filters.every((fn) => fn(item)));
+      if (pendingUpdate) {
+        matched.forEach((row) => Object.assign(row, pendingUpdate));
+        const upd = pendingUpdate;
+        pendingUpdate = null;
+        return { data: matched.map((r) => ({ ...r, ...upd })), error: null };
+      }
       return { data: matched, error: null };
     };
 
@@ -94,9 +101,9 @@ function createSharedMockSupabaseClient(options?: {
         return builder;
       },
       order: () => builder,
-      limit: () => executeSelect(),
+      limit: () => executeQuery(),
       maybeSingle: async () => {
-        const res = await executeSelect();
+        const res = await executeQuery();
         if (res.error) return { data: null, error: res.error };
         return { data: res.data?.[0] || null, error: null };
       },
@@ -107,14 +114,18 @@ function createSharedMockSupabaseClient(options?: {
           pendingInsert = null;
           return { data: inserted, error: null };
         }
-        const res = await executeSelect();
+        const res = await executeQuery();
         return { data: res.data?.[0] || null, error: res.error };
       },
       insert: (row: any) => {
         pendingInsert = { ...row };
         return builder;
       },
-      then: (resolve: any, reject: any) => executeSelect().then(resolve, reject)
+      update: (patch: Record<string, any>) => {
+        pendingUpdate = { ...patch };
+        return builder;
+      },
+      then: (resolve: any, reject: any) => executeQuery().then(resolve, reject)
     };
     return builder;
   };
@@ -332,8 +343,13 @@ async function runSecurityTests() {
     dbReplyReview,
     dbAddBusinessOwner,
     dbModerateReview,
-    DatabaseError
+    dbUpdateUserRole,
+    DatabaseError,
+    ForbiddenError,
+    ConflictError
   } = await import('../src/server/db.ts');
+
+  const { createUpdateUserRoleHandler } = await import('../src/server/roleUpdateHandler.ts');
 
   const {
     executeSuperAdminBootstrap,
@@ -909,6 +925,197 @@ async function runSecurityTests() {
     }
   }
 
+  // 7. Protection contre l'élévation de privilèges super_admin & protection du dernier super_admin actif
+  console.log('\n7. Protection RBAC super_admin & verrouillage anti-suppression du dernier super_admin...');
+  {
+    const rbacClient = createSharedMockSupabaseClient({
+      initialProfiles: [
+        {
+          id: 'usr-super-1',
+          email: 'super1@gabonbusinessmap.ga',
+          name: 'Super Admin 1',
+          role: 'admin',
+          admin_role: 'super_admin',
+          status: 'active'
+        },
+        {
+          id: 'usr-admin-1',
+          email: 'admin1@gabonbusinessmap.ga',
+          name: 'Simple Admin',
+          role: 'admin',
+          admin_role: 'admin',
+          status: 'active'
+        },
+        {
+          id: 'usr-mod-1',
+          email: 'mod1@gabonbusinessmap.ga',
+          name: 'Modérateur',
+          role: 'admin',
+          admin_role: 'moderator',
+          status: 'active'
+        },
+        {
+          id: 'usr-owner-1',
+          email: 'owner1@gabonbusinessmap.ga',
+          name: 'Propriétaire',
+          role: 'business_owner',
+          admin_role: undefined,
+          status: 'active'
+        }
+      ]
+    });
+
+    const superCaller = { id: 'usr-super-1', role: 'admin', adminRole: 'super_admin' as const };
+    const adminCaller = { id: 'usr-admin-1', role: 'admin', adminRole: 'admin' as const };
+    const modCaller = { id: 'usr-mod-1', role: 'admin', adminRole: 'moderator' as const };
+
+    // 7.1 Un simple admin tente de nommer un propriétaire en super_admin (role='admin', adminRole='super_admin') -> ForbiddenError (403)
+    let adminPromoteBlocked = false;
+    try {
+      await dbUpdateUserRole('usr-owner-1', 'admin', 'super_admin', adminCaller, rbacClient);
+    } catch (err: any) {
+      adminPromoteBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    const ownerAfterPromoteAttempt = rbacClient.profiles.find((p) => p.id === 'usr-owner-1');
+    assert(
+      'UNITAIRE',
+      adminPromoteBlocked && ownerAfterPromoteAttempt?.role === 'business_owner' && !ownerAfterPromoteAttempt?.admin_role,
+      'Un simple admin ne peut pas promouvoir un utilisateur en super_admin (ForbiddenError 403)'
+    );
+
+    // 7.2 Un simple admin tente de s'auto-promouvoir via role='super_admin' -> ForbiddenError (403)
+    let selfEscalateBlocked = false;
+    try {
+      await dbUpdateUserRole('usr-admin-1', 'super_admin', undefined, adminCaller, rbacClient);
+    } catch (err: any) {
+      selfEscalateBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    const adminAfterSelfEscalate = rbacClient.profiles.find((p) => p.id === 'usr-admin-1');
+    assert(
+      'UNITAIRE',
+      selfEscalateBlocked && adminAfterSelfEscalate?.admin_role === 'admin',
+      'Un simple admin ne peut pas s’auto-promouvoir super_admin (y compris via role="super_admin")'
+    );
+
+    // 7.3 Un simple admin tente de rétrograder un super_admin existant -> ForbiddenError (403)
+    let adminRevokeSuperBlocked = false;
+    try {
+      await dbUpdateUserRole('usr-super-1', 'admin', 'admin', adminCaller, rbacClient);
+    } catch (err: any) {
+      adminRevokeSuperBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    const superAfterRevokeAttempt = rbacClient.profiles.find((p) => p.id === 'usr-super-1');
+    assert(
+      'UNITAIRE',
+      adminRevokeSuperBlocked && superAfterRevokeAttempt?.admin_role === 'super_admin',
+      'Un simple admin ne peut pas révoquer ou modifier le rôle d’un super_admin existant (ForbiddenError 403)'
+    );
+
+    // 7.4 Un modérateur tente de modifier un rôle utilisateur -> ForbiddenError (403)
+    let moderatorBlocked = false;
+    try {
+      await dbUpdateUserRole('usr-owner-1', 'admin', 'admin', modCaller, rbacClient);
+    } catch (err: any) {
+      moderatorBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    assert(
+      'UNITAIRE',
+      moderatorBlocked,
+      'Un modérateur est bloqué (403) s’il tente de modifier des rôles utilisateurs'
+    );
+
+    // 7.5 Un super_admin ne peut pas rétrograder le DERNIER super_admin actif (ConflictError 409)
+    let lastSuperAdminProtected = false;
+    try {
+      await dbUpdateUserRole('usr-super-1', 'admin', 'admin', superCaller, rbacClient);
+    } catch (err: any) {
+      lastSuperAdminProtected = err instanceof ConflictError && err.statusCode === 409;
+    }
+    assert(
+      'UNITAIRE',
+      lastSuperAdminProtected && rbacClient.profiles.find((p) => p.id === 'usr-super-1')?.admin_role === 'super_admin',
+      'Impossible de rétrograder le dernier super_admin actif de la base (ConflictError 409)'
+    );
+
+    // 7.6 Un super_admin PEUT promouvoir un autre utilisateur en super_admin, puis rétrograder le second tout en gardant au moins 1 actif
+    const promoRes = await dbUpdateUserRole('usr-admin-1', 'admin', 'super_admin', superCaller, rbacClient);
+    const secondSuper = rbacClient.profiles.find((p) => p.id === 'usr-admin-1');
+    const demoteRes = await dbUpdateUserRole('usr-admin-1', 'admin', 'admin', superCaller, rbacClient);
+    const secondAfterDemote = rbacClient.profiles.find((p) => p.id === 'usr-admin-1');
+    assert(
+      'UNITAIRE',
+      promoRes?.adminRole === 'super_admin' &&
+        secondSuper?.admin_role === 'admin' && // vérifié après rétrogradation ci-dessous
+        demoteRes?.adminRole === 'admin' &&
+        secondAfterDemote?.admin_role === 'admin',
+      'Un super_admin peut attribuer puis retirer le rôle super_admin tant qu’il reste un autre super_admin actif'
+    );
+
+    // 7.7 Vérification du handler HTTP Express createUpdateUserRoleHandler (statuts 403 / 409 / 200)
+    const invokeHandler = async (caller: any, targetId: string, body: any) => {
+      let statusCode = 200;
+      let jsonBody: any = null;
+      const req: any = { params: { id: targetId }, body, user: caller };
+      const res: any = {
+        status(code: number) {
+          statusCode = code;
+          return res;
+        },
+        json(payload: any) {
+          jsonBody = payload;
+          return res;
+        }
+      };
+      const handler = createUpdateUserRoleHandler({
+        updateUserRole: (id, r, ar, u) => dbUpdateUserRole(id, r, ar, u, rbacClient),
+        logAction: async () => ({})
+      });
+      await handler(req, res);
+      return { statusCode, jsonBody };
+    };
+
+    const httpAdminPromote = await invokeHandler(
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      'usr-owner-1',
+      { role: 'admin', adminRole: 'super_admin' }
+    );
+    const httpAdminRevoke = await invokeHandler(
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      'usr-super-1',
+      { role: 'visitor' }
+    );
+    const httpLastSuper = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin' },
+      'usr-super-1',
+      { role: 'admin', adminRole: 'admin' }
+    );
+    const httpSuperPromote = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin' },
+      'usr-admin-1',
+      { role: 'admin', adminRole: 'super_admin' }
+    );
+    assert(
+      'UNITAIRE',
+      httpAdminPromote.statusCode === 403 &&
+        httpAdminRevoke.statusCode === 403 &&
+        httpLastSuper.statusCode === 409 &&
+        httpSuperPromote.statusCode === 200 &&
+        httpSuperPromote.jsonBody?.adminRole === 'super_admin',
+      `Handler HTTP PUT /api/admin/users/:id/role retourne 403 (admin->super_admin & admin->revocation), 409 (dernier super_admin) et 200 (super_admin)`
+    );
+
+    // 7.8 Vérification de l'interface AdminDashboard (option super_admin masquée et lignes super_admin verrouillées pour simple admin)
+    const adminDashboardTsx = fs.readFileSync(path.resolve(__dirname, '../src/components/AdminDashboard.tsx'), 'utf8');
+    assert(
+      'UNITAIRE',
+      adminDashboardTsx.includes('isCallerSuperAdmin') &&
+        adminDashboardTsx.includes('isProtectedFromCaller') &&
+        adminDashboardTsx.includes('isLastActiveSuperAdmin') &&
+        adminDashboardTsx.includes('Super Admin (Verrouillé)'),
+      'AdminDashboard.tsx masque l’option super_admin et verrouille les comptes super_admin pour tout administrateur non super_admin'
+    );
+  }
+
   // =========================================================================
   // GROUPE B : VÉRIFICATIONS STATIQUES SQL (FICHIERS DU DÉPÔT)
   // =========================================================================
@@ -1012,6 +1219,47 @@ async function runSecurityTests() {
       'STATIQUE_SQL',
       secDefinerCount > 0 && secDefinerCount === searchPathCount,
       `Toutes les fonctions SECURITY DEFINER définissent SET search_path = public, pg_temp (${secDefinerCount}/${searchPathCount})`
+    );
+
+    // S7. Durcissement protect_profile_roles() : seul super_admin peut gérer super_admin + protection du dernier super_admin actif
+    const protectRolesBlock = sqlContent.slice(
+      sqlContent.indexOf('CREATE OR REPLACE FUNCTION public.protect_profile_roles()'),
+      sqlContent.indexOf('-- Trigger B: Protection des colonnes d\'entreprises')
+    );
+    assert(
+      'STATIQUE_SQL',
+      sqlContent.includes('CREATE OR REPLACE FUNCTION public.is_admin_manager()') &&
+        protectRolesBlock.includes('public.is_super_admin()') &&
+        protectRolesBlock.includes("IF TG_OP = 'DELETE' THEN") &&
+        protectRolesBlock.includes("IF TG_OP = 'INSERT' THEN") &&
+        protectRolesBlock.includes('BEFORE INSERT OR UPDATE OR DELETE ON public.profiles') &&
+        protectRolesBlock.includes('impossible de rétrograder, suspendre ou supprimer le dernier Super Administrateur actif'),
+      'protect_profile_roles() bloque toute élévation/révocation super_admin non autorisée et protège le dernier super_admin actif (INSERT/UPDATE/DELETE)'
+    );
+
+    // S8. Politiques RLS sur public.profiles : séparation stricte entre Super Admin et Admin simple
+    assert(
+      'STATIQUE_SQL',
+      !sqlContent.includes('CREATE POLICY "Admins : gestion complète profils"') &&
+        sqlContent.includes('CREATE POLICY "Super Admins : gestion complète profils"') &&
+        sqlContent.includes('CREATE POLICY "Admins : mise à jour profils non super_admin"') &&
+        sqlContent.includes("COALESCE(admin_role, '') <> 'super_admin'"),
+      'Politiques RLS sur public.profiles restreignent strictement la gestion des super_admin au rôle super_admin'
+    );
+
+    // S9. Présence de la migration idempotente incrémentale 20261209000000_protect_super_admin_rbac.sql
+    const incrementalMigrationPath = path.resolve(
+      __dirname,
+      '../supabase/migrations/20261209000000_protect_super_admin_rbac.sql'
+    );
+    const hasIncrementalMigration = fs.existsSync(incrementalMigrationPath);
+    const incrementalContent = hasIncrementalMigration ? fs.readFileSync(incrementalMigrationPath, 'utf8') : '';
+    assert(
+      'STATIQUE_SQL',
+      hasIncrementalMigration &&
+        incrementalContent.includes('CREATE OR REPLACE FUNCTION public.protect_profile_roles()') &&
+        incrementalContent.includes('CREATE POLICY "Super Admins : gestion complète profils"'),
+      'Migration incrémentale idempotente 20261209000000_protect_super_admin_rbac.sql présente et cohérente'
     );
   }
 

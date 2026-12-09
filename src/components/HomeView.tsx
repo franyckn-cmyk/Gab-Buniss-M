@@ -105,16 +105,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="space-y-6">
           <div className="flex items-end justify-between">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Secteurs Économiques
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 Principales Activités au Gabon
               </h2>
             </div>
             <button
               onClick={() => onSearchSubmit({ query: '', province: 'all', category: 'all' })}
-              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline flex items-center gap-1"
             >
               <span>Voir tout l'annuaire</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   key={cat.id}
                   onClick={() => onSelectCategory(cat.id)}
-                  className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-500 hover:shadow-md transition-all text-left flex flex-col justify-between group"
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 hover:shadow-md dark:hover:shadow-black/30 transition-all text-left flex flex-col justify-between group"
                 >
                   <div 
                     className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110"
@@ -139,10 +139,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 line-clamp-1">
+                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 line-clamp-1">
                       {cat.name}
                     </h3>
-                    <span className="text-[11px] text-slate-400 font-medium">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
                       {count} entreprise(s)
                     </span>
                   </div>
@@ -195,11 +195,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="space-y-6">
           <div className="flex items-end justify-between">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 flex items-center gap-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1">
                 <Award className="w-3.5 h-3.5" />
                 Recommandations Certifiées
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 Les Entreprises les Mieux Notées du Gabon
               </h2>
             </div>
@@ -222,15 +222,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </section>
 
         {/* 5. 9 PROVINCES QUICK SELECTOR */}
-        <section className="space-y-6 bg-slate-100/70 p-6 sm:p-8 rounded-3xl border border-slate-200">
+        <section className="space-y-6 bg-slate-100/70 dark:bg-slate-900/60 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Maillage Territorial
             </span>
-            <h2 className="text-2xl font-black text-slate-900">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100">
               Découvrez les Entreprises par Province
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Cliquez sur une province pour afficher immédiatement ses commerces et entreprises phares.
             </p>
           </div>
@@ -243,7 +243,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   key={p.id}
                   onClick={() => onSelectProvince(p.id)}
-                  className="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-emerald-400 hover:shadow-md transition-all text-left flex items-center justify-between group"
+                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-md dark:hover:shadow-black/30 transition-all text-left flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
                     <span 
@@ -251,16 +251,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       style={{ backgroundColor: p.flagAccent }}
                     />
                     <div>
-                      <h3 className="font-bold text-sm text-slate-900 group-hover:text-emerald-700">
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
                         {p.name}
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">
                         Chef-lieu : {p.capital}
                       </p>
                     </div>
                   </div>
 
-                  <span className="text-xs font-bold bg-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-800 text-slate-600 px-2 py-1 rounded-lg">
+                  <span className="text-xs font-bold bg-slate-100 dark:bg-slate-800 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950/70 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-lg">
                     {countInProv} ent.
                   </span>
                 </button>
@@ -273,10 +273,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="space-y-6">
           <div className="flex items-end justify-between">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Annuaire Dynamique
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 Entreprises à Découvrir
               </h2>
             </div>

@@ -40,7 +40,8 @@ import {
   PauseCircle,
   Sliders,
   ChevronRight,
-  Navigation
+  Navigation,
+  Lock
 } from 'lucide-react';
 import { 
   Business, 
@@ -142,11 +143,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [editingBusiness, setEditingBusiness] = useState<Business | null>(null);
   const [editingAgency, setEditingAgency] = useState<{ bizId: string; agency: Agency } | null>(null);
   const [mediaModalBiz, setMediaModalBiz] = useState<Business | null>(null);
-  const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  const showNotice = (msg: string) => {
-    setActionSuccessNotice(msg);
-    setTimeout(() => setActionSuccessNotice(null), 4000);
+  const showNotice = (msg: string, type: 'success' | 'error' = 'success') => {
+    setActionNotice({ message: msg, type });
+    setTimeout(() => setActionNotice(null), 5000);
   };
 
   const getAuthHeaders = () => {
@@ -258,14 +259,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         headers: getAuthHeaders(),
         body: JSON.stringify({ role, adminRole })
       });
-      if (res.ok) {
-        const updated = await res.json();
-        setUsersList(prev => prev.map(u => u.id === userId ? { ...u, ...updated } : u));
-        showNotice(`Rôle utilisateur mis à jour avec succès.`);
-        fetchAuditLogs();
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showNotice(
+          payload.error || 'Action refusée : vous ne disposez pas des droits requis pour modifier ce rôle.',
+          'error'
+        );
+        return;
       }
+      setUsersList(prev =>
+        prev.map(u =>
+          u.id === userId
+            ? {
+                ...u,
+                role: payload.role || role,
+                adminRole: payload.adminRole !== undefined ? payload.adminRole : adminRole
+              }
+            : u
+        )
+      );
+      showNotice(payload.message || 'Rôle utilisateur mis à jour avec succès.', 'success');
+      fetchAuditLogs();
     } catch (e) {
       console.error(e);
+      showNotice('Erreur de communication lors de la mise à jour du rôle.', 'error');
     }
   };
 
@@ -397,11 +414,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-in fade-in duration-200">
       
-      {/* Action Success Toast */}
-      {actionSuccessNotice && (
-        <div className="fixed top-20 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold border border-emerald-500/50 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span>{actionSuccessNotice}</span>
+      {/* Action Notice Toast */}
+      {actionNotice && (
+        <div
+          role={actionNotice.type === 'error' ? 'alert' : 'status'}
+          className={`fixed top-20 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold border animate-in fade-in slide-in-from-top-4 ${
+            actionNotice.type === 'error' ? 'border-rose-500/70' : 'border-emerald-500/50'
+          }`}
+        >
+          {actionNotice.type === 'error' ? (
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          )}
+          <span>{actionNotice.message}</span>
         </div>
       )}
 
@@ -413,7 +439,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ShieldCheck className="w-6 h-6 text-rose-400" />
             </span>
             <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
-              Super Administrateur Principal
+              {currentUser?.adminRole === 'super_admin' || currentUser?.role === 'super_admin'
+                ? 'Super Administrateur Principal'
+                : currentUser?.adminRole === 'moderator'
+                ? 'Modérateur Plateforme'
+                : 'Administrateur Plateforme'}
             </span>
             <span className="text-xs text-slate-400 font-mono hidden sm:inline">
               Portail Officiel GBM
@@ -458,64 +488,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Quick Status KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
             Total Entreprises
           </span>
-          <div className="text-2xl font-black text-slate-900">{businesses.length}</div>
-          <span className="text-[10px] text-slate-500 font-semibold">{allAgenciesList.length} agences rattachées</span>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">{businesses.length}</div>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{allAgenciesList.length} agences rattachées</span>
         </div>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
             Publiées (Vérifiées)
           </span>
-          <div className="text-2xl font-black text-emerald-600">{verifiedCount}</div>
-          <span className="text-[10px] text-slate-500 font-semibold">
+          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{verifiedCount}</div>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
             {Math.round((verifiedCount / (businesses.length || 1)) * 100)}% de conformité
           </span>
         </div>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-amber-500 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-amber-500 dark:text-amber-400 uppercase tracking-wider block mb-1">
             En Attente Validation
           </span>
-          <div className="text-2xl font-black text-amber-600">{pendingCount}</div>
-          <span className="text-[10px] text-amber-700 font-semibold">À vérifier</span>
+          <div className="text-2xl font-black text-amber-600 dark:text-amber-400">{pendingCount}</div>
+          <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">À vérifier</span>
         </div>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-rose-500 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-rose-500 dark:text-rose-400 uppercase tracking-wider block mb-1">
             Suspendues
           </span>
-          <div className="text-2xl font-black text-rose-600">{suspendedCount}</div>
-          <span className="text-[10px] text-rose-700 font-semibold">Accès restreint</span>
+          <div className="text-2xl font-black text-rose-600 dark:text-rose-400">{suspendedCount}</div>
+          <span className="text-[10px] text-rose-700 dark:text-rose-300 font-semibold">Accès restreint</span>
         </div>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-blue-500 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-blue-500 dark:text-blue-400 uppercase tracking-wider block mb-1">
             Signalements
           </span>
-          <div className="text-2xl font-black text-blue-600">{pendingReportsCount}</div>
-          <span className="text-[10px] text-slate-500 font-semibold">Anomalies ouvertes</span>
+          <div className="text-2xl font-black text-blue-600 dark:text-blue-400">{pendingReportsCount}</div>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Anomalies ouvertes</span>
         </div>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-extrabold text-purple-600 uppercase tracking-wider block mb-1">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-[10px] font-extrabold text-purple-600 dark:text-purple-400 uppercase tracking-wider block mb-1">
             Actions d'Audit
           </span>
-          <div className="text-2xl font-black text-purple-600">{auditLogs.length}</div>
-          <span className="text-[10px] text-slate-500 font-semibold">Traçabilité 100%</span>
+          <div className="text-2xl font-black text-purple-600 dark:text-purple-400">{auditLogs.length}</div>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Traçabilité 100%</span>
         </div>
       </div>
 
       {/* Main 13 Navigation Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
           <button
             onClick={() => setActiveTab('overview')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'overview' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'overview'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -525,7 +557,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('businesses')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'businesses' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'businesses'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Building className="w-4 h-4" />
@@ -535,7 +569,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('agencies')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'agencies' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'agencies'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Navigation className="w-4 h-4" />
@@ -545,7 +581,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('categories')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'categories' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'categories'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -555,7 +593,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('provinces')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'provinces' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'provinces'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Compass className="w-4 h-4" />
@@ -565,7 +605,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('media')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'media' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'media'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <ImageIcon className="w-4 h-4" />
@@ -575,7 +617,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('reviews')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'reviews' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'reviews'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Star className="w-4 h-4" />
@@ -585,7 +629,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'users' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'users'
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -595,7 +641,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('pending')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'pending' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'pending'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <PauseCircle className="w-4 h-4" />
@@ -605,7 +653,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('reports')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'reports' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'reports'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <AlertTriangle className="w-4 h-4" />
@@ -615,7 +665,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('stats')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'stats' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'stats'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -625,7 +677,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('audit')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'audit' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'audit'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <History className="w-4 h-4" />
@@ -635,7 +689,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={() => setActiveTab('settings')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'settings' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === 'settings'
+                ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
             }`}
           >
             <Settings className="w-4 h-4" />
@@ -651,62 +707,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Quick Actions Panel */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 Actions Administratives Prioritaires
               </h3>
               <div className="space-y-2.5">
                 <button
                   onClick={() => setActiveTab('pending')}
-                  className="w-full text-left p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full text-left p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-950/80 border border-amber-200 dark:border-amber-800/60 transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <div>
-                    <span className="text-xs font-bold text-amber-900 block">Valider les fiches en attente</span>
-                    <span className="text-[11px] text-amber-700">{pendingCount} entreprise(s) en attente de vérification</span>
+                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200 block">Valider les fiches en attente</span>
+                    <span className="text-[11px] text-amber-700 dark:text-amber-300/90">{pendingCount} entreprise(s) en attente de vérification</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-amber-600" />
+                  <ChevronRight className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 </button>
 
                 <button
                   onClick={() => setActiveTab('reports')}
-                  className="w-full text-left p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full text-left p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-950/80 border border-rose-200 dark:border-rose-800/60 transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <div>
-                    <span className="text-xs font-bold text-rose-900 block">Traiter les signalements d'anomalies</span>
-                    <span className="text-[11px] text-rose-700">{pendingReportsCount} signalement(s) utilisateur</span>
+                    <span className="text-xs font-bold text-rose-900 dark:text-rose-200 block">Traiter les signalements d'anomalies</span>
+                    <span className="text-[11px] text-rose-700 dark:text-rose-300/90">{pendingReportsCount} signalement(s) utilisateur</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-rose-600" />
+                  <ChevronRight className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                 </button>
 
                 <button
                   onClick={() => setActiveTab('agencies')}
-                  className="w-full text-left p-3 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full text-left p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-950/80 border border-blue-200 dark:border-blue-800/60 transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <div>
-                    <span className="text-xs font-bold text-blue-900 block">Contrôler la précision GPS des agences</span>
-                    <span className="text-[11px] text-blue-700">{allAgenciesList.length} agences sur le territoire</span>
+                    <span className="text-xs font-bold text-blue-900 dark:text-blue-200 block">Contrôler la précision GPS des agences</span>
+                    <span className="text-[11px] text-blue-700 dark:text-blue-300/90">{allAgenciesList.length} agences sur le territoire</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-blue-600" />
+                  <ChevronRight className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 </button>
 
                 <button
                   onClick={() => setActiveTab('audit')}
-                  className="w-full text-left p-3 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full text-left p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-950/80 border border-purple-200 dark:border-purple-800/60 transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <div>
-                    <span className="text-xs font-bold text-purple-900 block">Consulter le journal de traçabilité</span>
-                    <span className="text-[11px] text-purple-700">{auditLogs.length} actions administratives consignées</span>
+                    <span className="text-xs font-bold text-purple-900 dark:text-purple-200 block">Consulter le journal de traçabilité</span>
+                    <span className="text-[11px] text-purple-700 dark:text-purple-300/90">{auditLogs.length} actions administratives consignées</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-purple-600" />
+                  <ChevronRight className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 </button>
               </div>
             </div>
 
             {/* Geographical Distribution */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <Compass className="w-4 h-4 text-blue-600" />
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 Répartition Géographique (9 Provinces)
               </h3>
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -714,12 +770,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   const count = businesses.filter(b => b.location.provinceCode === p.id).length;
                   const pct = Math.round((count / (businesses.length || 1)) * 100);
                   return (
-                    <div key={p.id} className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
+                    <div key={p.id} className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/80">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                         <span>{p.name} ({p.capital})</span>
-                        <span className="font-mono text-emerald-600">{count} entr. ({pct}%)</span>
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400">{count} entr. ({pct}%)</span>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.max(5, pct)}%` }} />
                       </div>
                     </div>
@@ -729,30 +785,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Traffic & Conversion Snapshot */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-purple-600" />
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 Conversions & Trafic Visiteurs
               </h3>
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Vues Globales</span>
-                  <span className="text-xl font-black text-slate-900">{totalViews.toLocaleString()}</span>
+                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-100 dark:border-slate-700/80 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Vues Globales</span>
+                  <span className="text-xl font-black text-slate-900 dark:text-white">{totalViews.toLocaleString()}</span>
                 </div>
-                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Appels Téléphone</span>
-                  <span className="text-xl font-black text-emerald-600">{totalCalls.toLocaleString()}</span>
+                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-100 dark:border-slate-700/80 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Appels Téléphone</span>
+                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalCalls.toLocaleString()}</span>
                 </div>
-                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Contacts WhatsApp</span>
-                  <span className="text-xl font-black text-emerald-600">{totalWhatsapp.toLocaleString()}</span>
+                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-100 dark:border-slate-700/80 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Contacts WhatsApp</span>
+                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">{totalWhatsapp.toLocaleString()}</span>
                 </div>
-                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Itinéraires GPS</span>
-                  <span className="text-xl font-black text-blue-600">{totalRoutes.toLocaleString()}</span>
+                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-100 dark:border-slate-700/80 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Itinéraires GPS</span>
+                  <span className="text-xl font-black text-blue-600 dark:text-blue-400">{totalRoutes.toLocaleString()}</span>
                 </div>
               </div>
-              <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-[11px] text-emerald-800 font-medium">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 rounded-2xl border border-emerald-100 dark:border-emerald-800/70 text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
                 ⭐ Note moyenne des entreprises sur la plateforme : <strong>4.8 / 5.0</strong> ({reviews.length} avis vérifiés).
               </div>
             </div>
@@ -766,15 +822,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'businesses' && (
         <div className="space-y-4">
           {/* Search and Filters Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative flex-1 w-full md:max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Rechercher par nom, raison sociale, ville, quartier, téléphone..."
-                className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -782,7 +838,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={selectedProvince}
                 onChange={e => setSelectedProvince(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 cursor-pointer"
+                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Toutes les provinces (9)</option>
                 {PROVINCES.map(p => (
@@ -793,7 +849,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 cursor-pointer"
+                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Tous les secteurs (12)</option>
                 {CATEGORIES.map(c => (
@@ -804,7 +860,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 cursor-pointer"
+                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Tous les statuts</option>
                 <option value="verified">Publiée (Vérifiée)</option>
@@ -816,11 +872,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Business Table */}
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3.5 px-4">Entreprise & Siège</th>
                     <th className="py-3.5 px-4">Secteur / NIF</th>
                     <th className="py-3.5 px-4">Localisation & Agences</th>
@@ -830,16 +886,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <th className="py-3.5 px-4 text-right">Actions Administrateur</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                      <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500 font-medium">
                         Aucune entreprise ne correspond aux critères de recherche.
                       </td>
                     </tr>
                   ) : (
                     filtered.map(b => (
-                      <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={b.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                         {/* Company Logo & Name */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
@@ -847,7 +903,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               <img
                                 src={b.logo}
                                 alt=""
-                                className="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-white shrink-0 shadow-2xs"
+                                className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shrink-0 shadow-2xs"
                                 onError={(e: any) => {
                                   e.target.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=100';
                                 }}
@@ -860,17 +916,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <div className="min-w-0">
                               <span 
                                 onClick={() => onSelectBusiness(b)}
-                                className="font-black text-slate-900 hover:text-emerald-700 cursor-pointer block truncate max-w-xs"
+                                className="font-black text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer block truncate max-w-xs"
                                 title="Voir la fiche publique"
                               >
                                 {b.name}
                               </span>
                               {b.legalName && b.legalName !== b.name && (
-                                <span className="text-[10px] text-slate-500 block truncate max-w-xs">
+                                <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate max-w-xs">
                                   {b.legalName}
                                 </span>
                               )}
-                              <span className="text-[10px] text-slate-400 font-mono">
+                              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                                 GPS: {b.location.coordinates.lat.toFixed(4)}, {b.location.coordinates.lng.toFixed(4)}
                               </span>
                             </div>
@@ -879,15 +935,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                         {/* Sector and NIF */}
                         <td className="py-3.5 px-4">
-                          <span className="font-bold text-slate-800 block truncate max-w-[140px]">
+                          <span className="font-bold text-slate-800 dark:text-slate-200 block truncate max-w-[140px]">
                             {b.subCategory || b.category}
                           </span>
                           {b.nif ? (
-                            <span className="text-[10px] text-emerald-700 font-mono font-bold block">
+                            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-bold block">
                               NIF: {b.nif}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-400 font-mono block">
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono block">
                               Sans NIF déclaré
                             </span>
                           )}
@@ -895,27 +951,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                         {/* Location & Branches count */}
                         <td className="py-3.5 px-4">
-                          <span className="font-bold text-slate-800 block">
+                          <span className="font-bold text-slate-800 dark:text-slate-200 block">
                             {b.location.city} ({b.location.province})
                           </span>
-                          <span className="text-[10px] text-slate-500 block truncate max-w-[150px]">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate max-w-[150px]">
                             {b.location.district || b.location.address}
                           </span>
-                          <span className="inline-block mt-0.5 text-[10px] px-2 py-0.2 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
+                          <span className="inline-block mt-0.5 text-[10px] px-2 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-800/70">
                             {b.branches?.length || 0} agence(s)
                           </span>
                         </td>
 
                         {/* Contacts */}
                         <td className="py-3.5 px-4">
-                          <span className="font-mono text-slate-800 block">
+                          <span className="font-mono text-slate-800 dark:text-slate-200 block">
                             {b.contact.phone}
                           </span>
-                          <span className="text-[10px] text-slate-500 block truncate max-w-[130px]">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate max-w-[130px]">
                             {b.contact.email}
                           </span>
                           {b.contact.whatsapp && (
-                            <span className="text-[10px] text-emerald-600 font-bold">
+                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
                               WA vérifié
                             </span>
                           )}
@@ -928,12 +984,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             onChange={(e) => handleChangeStatus(b.id, e.target.value as Business['status'])}
                             className={`text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
                               b.status === 'verified'
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70'
                                 : b.status === 'pending'
-                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/70'
                                 : b.status === 'suspended'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                                ? 'bg-rose-50 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800/70'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             <option value="verified">✅ Publiée (Vérifiée)</option>
@@ -949,8 +1005,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             onClick={() => handleToggleFeatured(b)}
                             className={`p-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                               b.featured 
-                                ? 'bg-amber-100 text-amber-800 border-amber-300' 
-                                : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-amber-600'
+                                ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800/70' 
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-amber-600 dark:hover:text-amber-400'
                             }`}
                             title="Activer / désactiver la mise en avant sur l'accueil"
                           >
@@ -966,7 +1022,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {onManageAsOwner && (
                               <button
                                 onClick={() => onManageAsOwner(b)}
-                                className="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-extrabold text-[11px] transition-colors border border-blue-200 flex items-center gap-1 cursor-pointer shadow-2xs"
+                                className="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 dark:hover:bg-blue-600 text-blue-700 dark:text-blue-400 hover:text-white dark:hover:text-white font-extrabold text-[11px] transition-colors border border-blue-200 dark:border-blue-800/70 flex items-center gap-1 cursor-pointer shadow-2xs"
                                 title="Ouvrir l'espace Pro complet pour administrer cette entreprise sans mot de passe"
                               >
                                 <Sliders className="w-3.5 h-3.5" />
@@ -977,7 +1033,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {/* Quick Edit Modal Trigger */}
                             <button
                               onClick={() => setEditingBusiness(b)}
-                              className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                               title="Modifier toutes les informations de la fiche"
                             >
                               <Edit className="w-4 h-4" />
@@ -986,7 +1042,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {/* Preview Sheet */}
                             <button
                               onClick={() => onSelectBusiness(b)}
-                              className="p-1.5 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                               title="Visualiser l'aperçu de la fiche publique"
                             >
                               <Eye className="w-4 h-4" />
@@ -995,7 +1051,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {/* Media Quick Modal */}
                             <button
                               onClick={() => setMediaModalBiz(b)}
-                              className="p-1.5 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                               title="Gérer le logo et la couverture"
                             >
                               <ImageIcon className="w-4 h-4" />
@@ -1004,7 +1060,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {/* Delete Business */}
                             <button
                               onClick={() => onDeleteBusiness(b.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
                               title="Supprimer définitivement l'entreprise"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1026,26 +1082,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'agencies' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Réseau National des Agences et Points de Service
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Vue centralisée de toutes les agences secondaires et sièges enregistrés au Gabon. Vous pouvez inspecter et corriger les coordonnées GPS.
               </p>
             </div>
-            <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/70">
               {allAgenciesList.length} agences répertoriées
             </span>
           </div>
 
           {/* Agencies Table */}
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3 px-4">Agence</th>
                     <th className="py-3 px-4">Entreprise Parente</th>
                     <th className="py-3 px-4">Province & Ville</th>
@@ -1056,39 +1112,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {allAgenciesList.map(({ biz, agency }) => (
-                    <tr key={agency.id} className="hover:bg-slate-50 transition-colors">
+                    <tr key={agency.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-bold text-slate-900">
+                        <div className="font-bold text-slate-900 dark:text-white">
                           {agency.name}
                         </div>
                         {agency.isMainBranch && (
-                          <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-extrabold bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70">
                             ★ Siège / Principal
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-700">{biz.name}</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">{biz.name}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-bold text-slate-800">{agency.location.city}</span>
-                        <span className="text-[10px] text-slate-400 block">{agency.location.province}</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200">{agency.location.city}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block">{agency.location.province}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="text-slate-700">{agency.location.district || agency.location.address}</span>
+                        <span className="text-slate-700 dark:text-slate-300">{agency.location.district || agency.location.address}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-mono text-slate-600 block">
+                        <span className="font-mono text-slate-600 dark:text-slate-400 block">
                           {agency.location.coordinates.lat.toFixed(4)}, {agency.location.coordinates.lng.toFixed(4)}
                         </span>
                       </td>
                       <td className="py-3 px-4">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           agency.gpsPrecision === 'exact'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                         }`}>
                           {agency.gpsPrecision === 'exact' ? 'GPS Exact' : 'Approximatif'}
                         </span>
@@ -1096,8 +1152,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <td className="py-3 px-4">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           agency.status === 'open' 
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70' 
+                            : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70'
                         }`}>
                           {agency.status === 'open' ? 'Ouverte' : 'Fermée'}
                         </span>
@@ -1106,7 +1162,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setEditingAgency({ bizId: biz.id, agency })}
-                            className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors cursor-pointer"
                             title="Modifier cette agence et son positionnement GPS"
                           >
                             <Edit className="w-4 h-4" />
@@ -1127,11 +1183,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'categories' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
-            <h2 className="text-base font-black text-slate-900">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <h2 className="text-base font-black text-slate-900 dark:text-white">
               Les 12 Secteurs Stratégiques de l'Économie Gabonaise
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Nomenclature officielle de classification des entreprises sur Gabon Business Map.
             </p>
           </div>
@@ -1140,20 +1196,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {CATEGORIES.map(cat => {
               const count = businesses.filter(b => b.category === cat.id).length;
               return (
-                <div key={cat.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                <div key={cat.id} className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-2xl">{cat.icon}</span>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                       {count} entreprise(s)
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-black text-slate-900 text-sm">{cat.name}</h3>
-                    <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">{cat.description}</p>
+                    <h3 className="font-black text-slate-900 dark:text-white text-sm">{cat.name}</h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{cat.description}</p>
                   </div>
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 font-mono">
                     <span>Code: {cat.id}</span>
-                    <span className="text-emerald-600 font-bold">Actif</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">Actif</span>
                   </div>
                 </div>
               );
@@ -1167,11 +1223,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'provinces' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
-            <h2 className="text-base font-black text-slate-900">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <h2 className="text-base font-black text-slate-900 dark:text-white">
               Découpage Administratif des 9 Provinces du Gabon
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Supervision de la couverture géographique, chefs-lieux et communes desservies.
             </p>
           </div>
@@ -1181,32 +1237,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               const bizCount = businesses.filter(b => b.location.provinceCode === p.id).length;
               const agCount = allAgenciesList.filter(a => a.agency.location.provinceCode === p.id).length;
               return (
-                <div key={p.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                <div key={p.id} className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+                    <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-xl border border-emerald-200 dark:border-emerald-800/70">
                       {p.name}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">
-                      Chef-lieu : <strong className="text-slate-900">{p.capital}</strong>
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Chef-lieu : <strong className="text-slate-900 dark:text-white">{p.capital}</strong>
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">{p.description}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{p.description}</p>
 
                   <div className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700 block">Villes & Communes principales :</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300 block">Villes & Communes principales :</span>
                     <div className="flex flex-wrap gap-1">
                       {p.mainCities.map(c => (
-                        <span key={c} className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
+                        <span key={c} className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-medium">
                           {c}
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                    <span className="text-slate-700">{bizCount} entreprises</span>
-                    <span className="text-blue-600 font-mono">{agCount} agences</span>
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold">
+                    <span className="text-slate-700 dark:text-slate-300">{bizCount} entreprises</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-mono">{agCount} agences</span>
                   </div>
                 </div>
               );
@@ -1220,25 +1276,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'media' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Audit des Médias & Photos Publiées
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Inspectez, remplacez ou supprimez les logos et photos non conformes ou de mauvaise résolution.
               </p>
             </div>
-            <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
               {businesses.length} entreprises auditées
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {businesses.map(b => (
-              <div key={b.id} className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between">
+              <div key={b.id} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
                 <div>
-                  <div className="relative h-36 bg-slate-100 overflow-hidden">
+                  <div className="relative h-36 bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     {b.coverImage && b.coverImage.trim() ? (
                       <img 
                         src={b.coverImage} 
@@ -1249,11 +1305,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-300">
+                      <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
                         <Building className="w-8 h-8" />
                       </div>
                     )}
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs p-1 rounded-xl shadow-md border border-white">
+                    <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-1 rounded-xl shadow-md border border-white dark:border-slate-700">
                       {b.logo && b.logo.trim() ? (
                         <img 
                           src={b.logo} 
@@ -1272,8 +1328,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   <div className="p-4 space-y-2">
-                    <h3 className="font-black text-slate-900 text-sm truncate">{b.name}</h3>
-                    <p className="text-[11px] text-slate-500 truncate">{b.location.city} • {b.category}</p>
+                    <h3 className="font-black text-slate-900 dark:text-white text-sm truncate">{b.name}</h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{b.location.city} • {b.category}</p>
 
                     {/* Small Gallery Previews */}
                     {b.images && b.images.filter(img => Boolean(img && img.trim())).length > 1 && (
@@ -1283,7 +1339,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             key={idx} 
                             src={img} 
                             alt="" 
-                            className="w-12 h-10 object-cover rounded-lg border border-slate-200 shrink-0" 
+                            className="w-12 h-10 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0" 
                           />
                         ))}
                       </div>
@@ -1291,10 +1347,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
+                <div className="p-4 pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 flex items-center justify-between">
                   <button
                     onClick={() => setMediaModalBiz(b)}
-                    className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-2 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Modifier les images</span>
@@ -1311,16 +1367,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'reviews' && (
         <div className="space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Modération des Avis Clients
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Supprimez les avis abusifs ou inappropriés pour garantir la conformité de l'annuaire.
               </p>
             </div>
-            <span className="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+            <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800/70">
               {reviews.length} avis enregistrés
             </span>
           </div>
@@ -1329,30 +1385,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {reviews.map(r => {
               const biz = businesses.find(b => b.id === r.businessId);
               return (
-                <div key={r.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-start justify-between gap-4">
+                <div key={r.id} className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-start justify-between gap-4">
                   <div className="space-y-2 max-w-2xl">
                     <div className="flex items-center gap-2">
                       <div className="flex items-center text-amber-500">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                          <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
                         ))}
                       </div>
-                      <span className="font-black text-slate-900 text-xs">{r.authorName}</span>
-                      <span className="text-slate-400 text-[10px]">• {r.authorCity || 'Gabon'}</span>
-                      <span className="text-slate-400 text-[10px]">• {new Date(r.createdAt).toLocaleDateString('fr-FR')}</span>
+                      <span className="font-black text-slate-900 dark:text-white text-xs">{r.authorName}</span>
+                      <span className="text-slate-400 dark:text-slate-500 text-[10px]">• {r.authorCity || 'Gabon'}</span>
+                      <span className="text-slate-400 dark:text-slate-500 text-[10px]">• {new Date(r.createdAt).toLocaleDateString('fr-FR')}</span>
                     </div>
 
-                    <p className="text-xs text-slate-700 leading-relaxed italic">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed italic">
                       "{r.comment}"
                     </p>
 
-                    <div className="text-[11px] text-slate-500">
-                      Entreprise concernée : <strong className="text-slate-800">{biz?.name || r.businessId}</strong>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Entreprise concernée : <strong className="text-slate-800 dark:text-slate-200">{biz?.name || r.businessId}</strong>
                     </div>
 
                     {r.businessResponse && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">
-                        <strong className="text-slate-800 block mb-0.5">Réponse officielle de l'entreprise :</strong>
+                      <div className="p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                        <strong className="text-slate-800 dark:text-slate-200 block mb-0.5">Réponse officielle de l'entreprise :</strong>
                         {r.businessResponse.comment}
                       </div>
                     )}
@@ -1362,7 +1418,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {onDeleteReview && (
                       <button
                         onClick={() => onDeleteReview(r.id)}
-                        className="px-3 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer border border-rose-200 flex items-center gap-1"
+                        className="px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-xl transition-colors cursor-pointer border border-rose-200 dark:border-rose-800/70 flex items-center gap-1"
                         title="Supprimer cet avis"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1380,122 +1436,197 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* =========================================================================
           TAB 8: GESTION DES PROPRIÉTAIRES & UTILISATEURS (RBAC)
          ========================================================================= */}
-      {activeTab === 'users' && (
-        <div className="space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-black text-slate-900">
-                Gestion des Rôles & Comptes Utilisateurs (RBAC)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Hiérarchie des accès : Super Administrateur, Administrateur, Modérateur et Propriétaires d'entreprises.
-              </p>
-            </div>
-            <button
-              onClick={fetchUsers}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Actualiser</span>
-            </button>
-          </div>
+      {activeTab === 'users' && (() => {
+        const isCallerSuperAdmin =
+          (currentUser?.role === 'admin' && currentUser?.adminRole === 'super_admin') ||
+          currentUser?.role === 'super_admin';
+        const isCallerModerator = currentUser?.role === 'admin' && currentUser?.adminRole === 'moderator';
+        const activeSuperAdminsCount = usersList.filter(
+          usr =>
+            ((usr.role === 'admin' && usr.adminRole === 'super_admin') || usr.role === 'super_admin') &&
+            (usr.status ?? 'active') === 'active'
+        ).length;
 
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
-                  <th className="py-3 px-4">Utilisateur</th>
-                  <th className="py-3 px-4">Adresse Email</th>
-                  <th className="py-3 px-4">Rôle Principal</th>
-                  <th className="py-3 px-4">Sous-rôle Administrateur</th>
-                  <th className="py-3 px-4">Entreprises Assignées</th>
-                  <th className="py-3 px-4 text-right">Modifier Rôle</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {usersList.map(u => (
-                  <tr key={u.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{u.name}</div>
-                      <span className="text-[10px] text-slate-400 font-mono">ID: {u.id}</span>
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-700">{u.email}</td>
-                    <td className="py-3 px-4">
-                      <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                        u.role === 'admin' 
-                          ? 'bg-rose-100 text-rose-800' 
-                          : u.role === 'business_owner'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-slate-100 text-slate-700'
-                      }`}>
-                        {u.role === 'admin' ? 'Administrateur' : u.role === 'business_owner' ? 'Propriétaire Pro' : 'Visiteur'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      {u.adminRole ? (
-                        <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                          {u.adminRole === 'super_admin' ? 'Super Admin' : u.adminRole === 'moderator' ? 'Modérateur' : 'Admin'}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 text-[10px]">—</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600">
-                      {u.ownedBusinessIds?.length || 0} entreprise(s)
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <select
-                        value={u.adminRole || u.role}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === 'super_admin') handleUpdateUserRole(u.id, 'admin', 'super_admin');
-                          else if (val === 'admin') handleUpdateUserRole(u.id, 'admin', 'admin');
-                          else if (val === 'moderator') handleUpdateUserRole(u.id, 'admin', 'moderator');
-                          else if (val === 'business_owner') handleUpdateUserRole(u.id, 'business_owner', undefined);
-                          else handleUpdateUserRole(u.id, 'visitor', undefined);
-                        }}
-                        className="text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 cursor-pointer"
-                      >
-                        <option value="super_admin">Super Administrateur</option>
-                        <option value="admin">Administrateur</option>
-                        <option value="moderator">Modérateur</option>
-                        <option value="business_owner">Propriétaire Pro</option>
-                        <option value="visitor">Visiteur</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        return (
+          <div className="space-y-4">
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base font-black text-slate-900 dark:text-white">
+                  Gestion des Rôles & Comptes Utilisateurs (RBAC)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Hiérarchie des accès : Super Administrateur, Administrateur, Modérateur et Propriétaires d'entreprises.
+                </p>
+              </div>
+              <button
+                onClick={fetchUsers}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Actualiser</span>
+              </button>
+            </div>
+
+            {!isCallerSuperAdmin && (
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+                <Lock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <span>
+                  {isCallerModerator
+                    ? 'Votre rôle Modérateur permet uniquement la consultation des comptes. La modification des rôles est réservée aux administrateurs habilités.'
+                    : 'Protection RBAC active : seul un Super Administrateur peut attribuer, modifier ou révoquer le rôle Super Administrateur.'}
+                </span>
+              </div>
+            )}
+
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
+                      <th className="py-3 px-4">Utilisateur</th>
+                      <th className="py-3 px-4">Adresse Email</th>
+                      <th className="py-3 px-4">Rôle Principal</th>
+                      <th className="py-3 px-4">Sous-rôle Administrateur</th>
+                      <th className="py-3 px-4">Entreprises Assignées</th>
+                      <th className="py-3 px-4 text-right">Modifier Rôle</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {usersList.map(u => {
+                      const isTargetSuperAdmin =
+                        (u.role === 'admin' && u.adminRole === 'super_admin') || u.role === 'super_admin';
+                      const isLastActiveSuperAdmin =
+                        isTargetSuperAdmin &&
+                        (u.status ?? 'active') === 'active' &&
+                        activeSuperAdminsCount <= 1;
+                      const isProtectedFromCaller = !isCallerSuperAdmin && isTargetSuperAdmin;
+                      const isSelectDisabled = isCallerModerator || isProtectedFromCaller || isLastActiveSuperAdmin;
+
+                      return (
+                        <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white">{u.name}</div>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">ID: {u.id}</span>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">{u.email}</td>
+                          <td className="py-3 px-4">
+                            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                              u.role === 'admin' || u.role === 'super_admin'
+                                ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300' 
+                                : u.role === 'business_owner'
+                                ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            }`}>
+                              {u.role === 'admin' || u.role === 'super_admin'
+                                ? 'Administrateur'
+                                : u.role === 'business_owner'
+                                ? 'Propriétaire Pro'
+                                : 'Visiteur'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            {u.adminRole || u.role === 'super_admin' ? (
+                              <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800/70">
+                                {u.adminRole === 'super_admin' || u.role === 'super_admin'
+                                  ? 'Super Admin'
+                                  : u.adminRole === 'moderator'
+                                  ? 'Modérateur'
+                                  : 'Admin'}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400 dark:text-slate-500 text-[10px]">—</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                            {u.ownedBusinessIds?.length || 0} entreprise(s)
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            {isProtectedFromCaller ? (
+                              <span
+                                className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed"
+                                title="Action réservée exclusivement au Super Administrateur"
+                              >
+                                <Lock className="w-3 h-3" />
+                                <span>Super Admin (Verrouillé)</span>
+                              </span>
+                            ) : (
+                              <div className="inline-flex flex-col items-end gap-1">
+                                <select
+                                  value={u.adminRole || u.role}
+                                  disabled={isSelectDisabled}
+                                  title={
+                                    isLastActiveSuperAdmin
+                                      ? 'Impossible de rétrograder le dernier Super Administrateur actif'
+                                      : isCallerModerator
+                                      ? 'Modification des rôles non autorisée pour un modérateur'
+                                      : 'Modifier le rôle de cet utilisateur'
+                                  }
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (val === 'super_admin') handleUpdateUserRole(u.id, 'admin', 'super_admin');
+                                    else if (val === 'admin') handleUpdateUserRole(u.id, 'admin', 'admin');
+                                    else if (val === 'moderator') handleUpdateUserRole(u.id, 'admin', 'moderator');
+                                    else if (val === 'business_owner') handleUpdateUserRole(u.id, 'business_owner', undefined);
+                                    else handleUpdateUserRole(u.id, 'visitor', undefined);
+                                  }}
+                                  className={`text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 py-1 ${
+                                    isSelectDisabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                                  }`}
+                                >
+                                  {(isCallerSuperAdmin || isTargetSuperAdmin) && (
+                                    <option value="super_admin" disabled={!isCallerSuperAdmin}>
+                                      Super Administrateur
+                                    </option>
+                                  )}
+                                  <option value="admin">Administrateur</option>
+                                  <option value="moderator">Modérateur</option>
+                                  <option value="business_owner">Propriétaire Pro</option>
+                                  <option value="visitor">Visiteur</option>
+                                </select>
+                                {isLastActiveSuperAdmin && (
+                                  <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                    Dernier Super Admin actif protégé
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* =========================================================================
           TAB 9: PUBLICATIONS EN ATTENTE & ENTREPRISES SUSPENDUES
          ========================================================================= */}
       {activeTab === 'pending' && (
         <div className="space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
-            <h2 className="text-base font-black text-slate-900">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <h2 className="text-base font-black text-slate-900 dark:text-white">
               Traitement d'Urgence : Fiches en Attente et Entreprises Suspendues
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Validez en 1 clic les nouvelles inscriptions ou réactivez les comptes suspendus.
             </p>
           </div>
 
           <div className="space-y-3">
             {businesses.filter(b => b.status === 'pending' || b.status === 'suspended').length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 font-medium">
+              <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-medium">
                 Aucune entreprise en attente ou suspendue pour le moment.
               </div>
             ) : (
               businesses.filter(b => b.status === 'pending' || b.status === 'suspended').map(b => (
-                <div key={b.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div key={b.id} className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     {b.logo && b.logo.trim() ? (
-                      <img src={b.logo} alt="" className="w-12 h-12 rounded-xl object-cover border" />
+                      <img src={b.logo} alt="" className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
                     ) : (
                       <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                         {(b.name || 'G').slice(0, 2).toUpperCase()}
@@ -1503,21 +1634,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-black text-slate-900 text-sm">{b.name}</h4>
+                        <h4 className="font-black text-slate-900 dark:text-white text-sm">{b.name}</h4>
                         <span className={`text-[10px] font-black px-2 py-0.5 rounded ${
-                          b.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                          b.status === 'pending'
+                            ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                            : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
                         }`}>
                           {b.status === 'pending' ? 'En attente' : 'Suspendue'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500">{b.location.city} • {b.category} • {b.contact.phone}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{b.location.city} • {b.category} • {b.contact.phone}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onSelectBusiness(b)}
-                      className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
                     >
                       Examiner la fiche
                     </button>
@@ -1533,7 +1666,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {b.status !== 'suspended' && (
                       <button
                         onClick={() => handleChangeStatus(b.id, 'suspended', 'Suspension administrative')}
-                        className="px-3 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-xl transition-colors cursor-pointer border border-rose-200 dark:border-rose-800/70"
                       >
                         Suspendre
                       </button>
@@ -1551,49 +1684,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'reports' && (
         <div className="space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Signalements & Anomalies Déclarées par les Utilisateurs
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Vérifiez les erreurs d'adresse, de numéros fermés ou de suspicions de fraude.
               </p>
             </div>
-            <span className="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+            <span className="text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800/70">
               {pendingReportsCount} en attente
             </span>
           </div>
 
           <div className="space-y-3">
             {reports.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 font-medium">
+              <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-medium">
                 Aucun signalement en attente. Tout est en ordre !
               </div>
             ) : (
               reports.map(rep => (
-                <div key={rep.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-start justify-between gap-4">
+                <div key={rep.id} className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
                       <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${
-                        rep.status === 'pending' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'
+                        rep.status === 'pending'
+                          ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
+                          : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
                       }`}>
                         {rep.status === 'pending' ? 'En cours' : 'Résolu'}
                       </span>
-                      <h4 className="font-black text-slate-900 text-xs">
+                      <h4 className="font-black text-slate-900 dark:text-white text-xs">
                         Entreprise ciblée : {rep.businessName}
                       </h4>
-                      <span className="text-slate-400 text-[10px]">
+                      <span className="text-slate-400 dark:text-slate-500 text-[10px]">
                         • {new Date(rep.createdAt).toLocaleDateString('fr-FR')}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-700">
+                    <p className="text-xs text-slate-700 dark:text-slate-300">
                       <strong>Motif :</strong> {rep.reason} — <em>"{rep.details}"</em>
                     </p>
 
                     {rep.reporterEmail && (
-                      <span className="text-[10px] text-slate-500 font-mono block">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">
                         Signalé par : {rep.reporterEmail}
                       </span>
                     )}
@@ -1622,19 +1757,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'stats' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Rapports d'Activité et Statistiques de Conversion
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Données d'usage consolidées sur l'ensemble du territoire gabonais.
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExportCSV}
-                className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+                className="px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer transition-colors"
               >
                 Exporter Rapport CSV
               </button>
@@ -1643,8 +1778,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Top 5 Most Viewed */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
                 Top 5 des Entreprises les Plus Consultées
               </h3>
               <div className="space-y-2.5">
@@ -1652,9 +1787,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   .sort((a, b) => b.stats.views - a.stats.views)
                   .slice(0, 5)
                   .map((b, idx) => (
-                    <div key={b.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div key={b.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/80">
                       <div className="flex items-center gap-2.5">
-                        <span className="font-black text-xs text-slate-400 font-mono">#{idx + 1}</span>
+                        <span className="font-black text-xs text-slate-400 dark:text-slate-500 font-mono">#{idx + 1}</span>
                         {b.logo && b.logo.trim() ? (
                           <img src={b.logo} alt="" className="w-8 h-8 rounded-lg object-cover" />
                         ) : (
@@ -1663,11 +1798,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                         )}
                         <div>
-                          <span className="font-bold text-slate-900 text-xs block">{b.name}</span>
-                          <span className="text-[10px] text-slate-500">{b.location.city}</span>
+                          <span className="font-bold text-slate-900 dark:text-white text-xs block">{b.name}</span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">{b.location.city}</span>
                         </div>
                       </div>
-                      <span className="text-xs font-mono font-bold text-emerald-600">
+                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                         {b.stats.views.toLocaleString()} vues
                       </span>
                     </div>
@@ -1676,8 +1811,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Top 5 Highest Rated */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
                 Top 5 de la Satisfaction Client (Notes & Avis)
               </h3>
               <div className="space-y-2.5">
@@ -1685,9 +1820,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   .sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount)
                   .slice(0, 5)
                   .map((b, idx) => (
-                    <div key={b.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div key={b.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/80">
                       <div className="flex items-center gap-2.5">
-                        <span className="font-black text-xs text-slate-400 font-mono">#{idx + 1}</span>
+                        <span className="font-black text-xs text-slate-400 dark:text-slate-500 font-mono">#{idx + 1}</span>
                         {b.logo && b.logo.trim() ? (
                           <img src={b.logo} alt="" className="w-8 h-8 rounded-lg object-cover" />
                         ) : (
@@ -1696,11 +1831,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                         )}
                         <div>
-                          <span className="font-bold text-slate-900 text-xs block">{b.name}</span>
-                          <span className="text-[10px] text-slate-500">{b.reviewsCount} avis certifiés</span>
+                          <span className="font-bold text-slate-900 dark:text-white text-xs block">{b.name}</span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">{b.reviewsCount} avis certifiés</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs font-bold text-amber-600">
+                      <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                         <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                         <span>{b.rating.toFixed(1)}</span>
                       </div>
@@ -1717,18 +1852,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'audit' && (
         <div className="space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Journal de Traçabilité & Audit Trail
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Chaque publication, suspension, modification de coordonnées GPS ou suppression est consignée avec horodatage certifié.
               </p>
             </div>
             <button
               onClick={fetchAuditLogs}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Rafraîchir les logs</span>
@@ -1736,22 +1871,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Audit Filters */}
-          <div className="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="relative flex-1 w-full sm:max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={auditSearch}
                 onChange={e => setAuditSearch(e.target.value)}
                 placeholder="Rechercher par administrateur, cible ou motif..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <select
               value={auditFilterAction}
               onChange={e => setAuditFilterAction(e.target.value)}
-              className="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               <option value="all">Toutes les actions</option>
               <option value="publish_business">Publication d'entreprise</option>
@@ -1765,56 +1900,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Audit Logs Table */}
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
-                  <th className="py-3 px-4">Date & Heure</th>
-                  <th className="py-3 px-4">Administrateur</th>
-                  <th className="py-3 px-4">Type d'Action</th>
-                  <th className="py-3 px-4">Cible</th>
-                  <th className="py-3 px-4">Détails de l'Opération</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {auditLogs
-                  .filter(l => {
-                    if (auditFilterAction !== 'all' && l.action !== auditFilterAction) return false;
-                    if (auditSearch.trim()) {
-                      const q = auditSearch.toLowerCase();
-                      const match = 
-                        l.adminName.toLowerCase().includes(q) ||
-                        l.targetName.toLowerCase().includes(q) ||
-                        l.details.toLowerCase().includes(q);
-                      if (!match) return false;
-                    }
-                    return true;
-                  })
-                  .map(log => (
-                    <tr key={log.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
-                        {new Date(log.timestamp).toLocaleString('fr-FR')}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="font-bold text-slate-900 block">{log.adminName}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">{log.adminEmail}</span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-100 text-slate-800 uppercase tracking-wider">
-                          {log.action.replace('_', ' ')}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="font-bold text-emerald-800 block">{log.targetName}</span>
-                        <span className="text-[10px] text-slate-400 capitalize">{log.targetType}</span>
-                      </td>
-                      <td className="py-3 px-4 text-slate-600 max-w-md">
-                        {log.details}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
+                    <th className="py-3 px-4">Date & Heure</th>
+                    <th className="py-3 px-4">Administrateur</th>
+                    <th className="py-3 px-4">Type d'Action</th>
+                    <th className="py-3 px-4">Cible</th>
+                    <th className="py-3 px-4">Détails de l'Opération</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {auditLogs
+                    .filter(l => {
+                      if (auditFilterAction !== 'all' && l.action !== auditFilterAction) return false;
+                      if (auditSearch.trim()) {
+                        const q = auditSearch.toLowerCase();
+                        const match = 
+                          l.adminName.toLowerCase().includes(q) ||
+                          l.targetName.toLowerCase().includes(q) ||
+                          l.details.toLowerCase().includes(q);
+                        if (!match) return false;
+                      }
+                      return true;
+                    })
+                    .map(log => (
+                      <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {new Date(log.timestamp).toLocaleString('fr-FR')}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-bold text-slate-900 dark:text-white block">{log.adminName}</span>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{log.adminEmail}</span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                            {log.action.replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-bold text-emerald-800 dark:text-emerald-400 block">{log.targetName}</span>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 capitalize">{log.targetType}</span>
+                        </td>
+                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400 max-w-md">
+                          {log.details}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1824,59 +1961,59 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'settings' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
-            <h2 className="text-base font-black text-slate-900">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <h2 className="text-base font-black text-slate-900 dark:text-white">
               Configuration Système de Gabon Business Map
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Gérez les paramètres globaux, la maintenance et les règles d'approbation.
             </p>
           </div>
 
-          <form onSubmit={handleSaveSettings} className="p-6 bg-white rounded-3xl border border-slate-200 shadow-2xs space-y-6 max-w-3xl">
+          <form onSubmit={handleSaveSettings} className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 max-w-3xl">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Nom de la Plateforme</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Nom de la Plateforme</label>
                 <input
                   type="text"
                   value={platformSettings.siteName}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, siteName: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Email de Contact Officiel</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Email de Contact Officiel</label>
                 <input
                   type="email"
                   value={platformSettings.contactEmail}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, contactEmail: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Téléphone Support Gabon</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Téléphone Support Gabon</label>
                 <input
                   type="text"
                   value={platformSettings.contactPhone}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, contactPhone: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Max Photos par Galerie</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Max Photos par Galerie</label>
                 <input
                   type="number"
                   value={platformSettings.maxPhotosPerGallery}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, maxPhotosPerGallery: parseInt(e.target.value, 10) || 12 }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-slate-100">
+            <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1884,7 +2021,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={e => setPlatformSettings(prev => ({ ...prev, allowPublicRegistrations: e.target.checked }))}
                   className="w-4 h-4 text-emerald-600 rounded"
                 />
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Autoriser les nouvelles inscriptions publiques d'entreprises
                 </span>
               </label>
@@ -1896,7 +2033,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={e => setPlatformSettings(prev => ({ ...prev, requireAdminApproval: e.target.checked }))}
                   className="w-4 h-4 text-emerald-600 rounded"
                 />
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Modération préalable obligatoire (Validation par un administrateur avant publication)
                 </span>
               </label>
@@ -1908,16 +2045,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={e => setPlatformSettings(prev => ({ ...prev, maintenanceMode: e.target.checked }))}
                   className="w-4 h-4 text-rose-600 rounded"
                 />
-                <span className="text-xs font-bold text-rose-700">
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400">
                   Activer le Mode Maintenance (Réservé aux Super Administrateurs)
                 </span>
               </label>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
               >
                 Enregistrer la configuration
               </button>
@@ -2177,21 +2314,21 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <span className="text-[10px] font-black uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+            <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70">
               Édition Administrateur Directe
             </span>
-            <h2 className="text-lg font-black text-slate-900 mt-1">
+            <h2 className="text-lg font-black text-slate-900 dark:text-white mt-1">
               Modifier la Fiche : {business.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -2200,45 +2337,45 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Informations Générales */}
           <div className="space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <Building className="w-4 h-4 text-emerald-600" />
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               1. Informations Générales & Identification
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Nom Commercial *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Nom Commercial *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Raison Sociale Légale</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Raison Sociale Légale</label>
                 <input
                   type="text"
                   value={legalName}
                   onChange={e => setLegalName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Numéro NIF (Gabon)</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Numéro NIF (Gabon)</label>
                 <input
                   type="text"
                   value={nif}
                   onChange={e => setNif(e.target.value)}
                   placeholder="Ex: 700142A"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl font-mono"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Année de création</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Année de création</label>
                 <input
                   type="number"
                   min="1950"
@@ -2246,18 +2383,18 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={creationYear}
                   onChange={e => setCreationYear(e.target.value)}
                   placeholder="Ex: 2015"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Secteur d'Activité *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Secteur d'Activité *</label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value as BusinessCategory)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl cursor-pointer"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
                 >
                   {CATEGORIES.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -2266,39 +2403,39 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Sous-catégorie / Spécialité</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Sous-catégorie / Spécialité</label>
                 <input
                   type="text"
                   value={subCategory}
                   onChange={e => setSubCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-700 block mb-1">Description Complète</label>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Description Complète</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
           </div>
 
           {/* Section 2: Statut & Mise en avant */}
-          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
               2. Statut Administratif & Visibilité
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Statut de la Fiche</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Statut de la Fiche</label>
                 <select
                   value={status}
                   onChange={e => setStatus(e.target.value as Business['status'])}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl font-bold cursor-pointer"
+                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-bold cursor-pointer"
                 >
                   <option value="verified">Publiée (Vérifiée)</option>
                   <option value="pending">En attente de validation</option>
@@ -2315,7 +2452,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                     onChange={e => setFeatured(e.target.checked)}
                     className="w-4 h-4 text-emerald-600 rounded"
                   />
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                     Mettre en avant sur la page d'accueil (Badge VIP / Sponsorisé)
                   </span>
                 </label>
@@ -2325,85 +2462,85 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
 
           {/* Section 3: Coordonnées & Réseaux Sociaux */}
           <div className="space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-blue-600" />
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               3. Moyens de Contact & Liens Web
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Téléphone Principal *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Téléphone Principal *</label>
                 <input
                   type="text"
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Téléphone Secondaire</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Téléphone Secondaire</label>
                 <input
                   type="text"
                   value={phoneSecondary}
                   onChange={e => setPhoneSecondary(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Numéro WhatsApp</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Numéro WhatsApp</label>
                 <input
                   type="text"
                   value={whatsapp}
                   onChange={e => setWhatsapp(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Adresse E-mail *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Adresse E-mail *</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Site Web Officiel</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Site Web Officiel</label>
                 <input
                   type="url"
                   value={website}
                   onChange={e => setWebsite(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Facebook</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Facebook</label>
                 <input
                   type="text"
                   value={facebook}
                   onChange={e => setFacebook(e.target.value)}
                   placeholder="https://facebook.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Instagram / LinkedIn</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Instagram / LinkedIn</label>
                 <input
                   type="text"
                   value={instagram}
                   onChange={e => setInstagram(e.target.value)}
                   placeholder="https://instagram.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
@@ -2411,13 +2548,13 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
 
           {/* Section 4: Localisation & Coordonnées GPS */}
           <div className="space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-rose-600" />
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               4. Siège Principal & Positionnement GPS
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Province *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Province *</label>
                 <select
                   value={provinceCode}
                   onChange={e => {
@@ -2430,7 +2567,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                       setLng(Math.round(prov.coordinates.lng * 1000000) / 1000000);
                     }
                   }}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl cursor-pointer"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
                 >
                   {PROVINCES.map(p => (
                     <option key={p.id} value={p.id}>{p.name}</option>
@@ -2439,51 +2576,51 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Ville *</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Ville *</label>
                 <input
                   type="text"
                   required
                   value={city}
                   onChange={e => setCity(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Arrondissement</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Arrondissement</label>
                 <input
                   type="text"
                   value={arrondissement}
                   onChange={e => setArrondissement(e.target.value)}
                   placeholder="Ex: 1er, 3e..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1">Quartier</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Quartier</label>
                 <input
                   type="text"
                   value={district}
                   onChange={e => setDistrict(e.target.value)}
                   placeholder="Ex: Louis, Oloumi, Glass..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-700 block mb-1">Adresse Complète</label>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Adresse Complète</label>
               <input
                 type="text"
                 value={address}
                 onChange={e => setAddress(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
 
             <div className="pt-1">
-              <label className="text-[11px] font-bold text-slate-700 block mb-1.5">
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
                 Sélection interactive sur la carte (cliquez ou déplacez le repère)
               </label>
               <GpsLocationPicker
@@ -2503,20 +2640,20 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
           {/* Section 5: Services, Paiements & Commodités */}
           <div className="space-y-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-700 block mb-1">
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 Services Proposés (séparés par des virgules)
               </label>
               <input
                 type="text"
                 value={servicesStr}
                 onChange={e => setServicesStr(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1.5">Moyens de paiement</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">Moyens de paiement</label>
                 <div className="flex flex-wrap gap-1.5">
                   {ADMIN_PAYMENT_OPTIONS.map(m => {
                     const active = paymentMethods.includes(m);
@@ -2525,10 +2662,10 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                         type="button"
                         key={m}
                         onClick={() => togglePayment(m)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-600'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {active ? '✓ ' : ''}{m}
@@ -2539,7 +2676,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-700 block mb-1.5">Commodités</label>
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">Commodités</label>
                 <div className="flex flex-wrap gap-1.5">
                   {ADMIN_FACILITY_OPTIONS.map(f => {
                     const active = facilities.includes(f);
@@ -2548,10 +2685,10 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                         type="button"
                         key={f}
                         onClick={() => toggleFacility(f)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-blue-50 border-blue-300 text-blue-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-600'
+                            ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800/70 text-blue-800 dark:text-blue-300'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {active ? '✓ ' : ''}{f}
@@ -2564,20 +2701,20 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
           </div>
 
           {saveError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{saveError}</span>
             </div>
           )}
 
           {/* Action Buttons */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={onPreview}
-              className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
             >
-              <Eye className="w-4 h-4 text-blue-600" />
+              <Eye className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>Aperçu de la Fiche</span>
             </button>
 
@@ -2586,7 +2723,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={onClose}
-                className="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
               >
                 Annuler
               </button>
@@ -2662,18 +2799,21 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/70 px-2 py-0.5 rounded">
               Localisation & Coordonnées GPS
             </span>
-            <h2 className="text-base font-black text-slate-900 mt-1">
+            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1">
               Modifier l'Agence : {agency.name}
             </h2>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl">
+          <button
+            onClick={onClose}
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -2681,21 +2821,21 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Nom de l'Agence *</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Nom de l'Agence *</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Statut</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Statut</label>
               <select
                 value={status}
                 onChange={e => setStatus(e.target.value as BranchStatus)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 <option value="open">Ouverte</option>
                 <option value="temporarily_closed">Fermée temporairement</option>
@@ -2706,7 +2846,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Province *</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Province *</label>
               <select
                 value={provinceCode}
                 onChange={e => {
@@ -2719,7 +2859,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
                     setLng(Math.round(prov.coordinates.lng * 1000000) / 1000000);
                   }
                 }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 {PROVINCES.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -2727,39 +2867,39 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Ville *</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Ville *</label>
               <input
                 type="text"
                 required
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Quartier</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Quartier</label>
               <input
                 type="text"
                 value={district}
                 onChange={e => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-slate-700 block mb-1">Adresse précise</label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Adresse précise</label>
             <input
               type="text"
               value={address}
               onChange={e => setAddress(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
             />
           </div>
 
           {/* GpsLocationPicker */}
           <div>
-            <label className="text-xs font-bold text-slate-700 block mb-1.5">
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
               Positionnement géographique de l’agence (cliquez ou déplacez le repère)
             </label>
             <GpsLocationPicker
@@ -2775,17 +2915,17 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+              className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md"
+              className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-colors cursor-pointer"
             >
               Enregistrer l'Agence
             </button>
@@ -2916,54 +3056,54 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 px-2 py-0.5 rounded">
               Gestionnaire des Images (Bucket business-media)
             </span>
-            <h2 className="text-base font-black text-slate-900 mt-1">
+            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1">
               Médias : {business.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl"
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-semibold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <div className="space-y-4">
           {/* Logo */}
-          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-4">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {logo && logo.trim() ? (
-                <img src={logo} alt="" className="w-14 h-14 rounded-xl object-cover bg-white border" />
+                <img src={logo} alt="" className="w-14 h-14 rounded-xl object-cover bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
               ) : (
                 <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">
                   {(business.name || 'G').slice(0, 2).toUpperCase()}
                 </div>
               )}
               <div>
-                <span className="text-xs font-bold text-slate-800 block">Logo de l'entreprise</span>
-                <span className="text-[10px] text-slate-500">Format carré recommandé (JPG, PNG, WEBP)</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Logo de l'entreprise</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Format carré recommandé (JPG, PNG, WEBP)</span>
               </div>
             </div>
             <button
               type="button"
               disabled={uploading}
               onClick={() => logoRef.current?.click()}
-              className="px-3.5 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
             >
               {uploading ? 'Envoi...' : 'Remplacer Logo'}
             </button>
@@ -2977,25 +3117,25 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
           </div>
 
           {/* Cover */}
-          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-slate-800 block">Photo de Couverture</span>
-                <span className="text-[10px] text-slate-500">Bannière principale 16:9</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Photo de Couverture</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Bannière principale 16:9</span>
               </div>
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => coverRef.current?.click()}
-                className="px-3.5 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
               >
                 {uploading ? 'Envoi...' : 'Remplacer Couverture'}
               </button>
             </div>
             {coverImage && coverImage.trim() ? (
-              <img src={coverImage} alt="" className="w-full h-36 object-cover rounded-xl border" />
+              <img src={coverImage} alt="" className="w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-700" />
             ) : (
-              <div className="w-full h-24 rounded-xl bg-slate-200 flex items-center justify-center text-xs text-slate-500">
+              <div className="w-full h-24 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
                 Aucune couverture définie
               </div>
             )}
@@ -3011,12 +3151,12 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
           {/* Gallery */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 block">Galerie Photos ({images.length})</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Galerie Photos ({images.length})</span>
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => galleryRef.current?.click()}
-                className="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-lg cursor-pointer"
+                className="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-xs font-bold rounded-lg cursor-pointer transition-colors"
               >
                 + Téléverser photos
               </button>
@@ -3035,24 +3175,24 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
                 value={newUrl}
                 onChange={e => setNewUrl(e.target.value)}
                 placeholder="Ou coller une URL d'image..."
-                className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                className="flex-1 px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
               />
               <button
                 type="button"
                 onClick={handleAddImageUrl}
-                className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
               >
                 Ajouter
               </button>
             </div>
             <div className="grid grid-cols-4 gap-2 pt-2">
               {images.filter(img => Boolean(img && img.trim())).map((img, i) => (
-                <div key={i} className="relative group rounded-xl overflow-hidden border bg-slate-100">
+                <div key={i} className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
                   <img src={img} alt="" className="w-full h-20 object-cover" />
                   <button
                     type="button"
                     onClick={() => handleDeleteImage(i)}
-                    className="absolute top-1 right-1 p-1 bg-rose-600 text-white rounded-md opacity-90 hover:opacity-100 transition-opacity"
+                    className="absolute top-1 right-1 p-1 bg-rose-600 text-white rounded-md opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -3062,12 +3202,12 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+            className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             Annuler
           </button>
@@ -3075,7 +3215,7 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
             type="button"
             disabled={uploading || saving}
             onClick={handleConfirmSave}
-            className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md cursor-pointer"
+            className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md cursor-pointer transition-colors"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer les Modifications'}
           </button>

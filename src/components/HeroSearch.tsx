@@ -62,28 +62,28 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
         </p>
 
         {/* Advanced Omni-Search Form */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-100 text-slate-900">
+        <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-slate-100 transition-colors">
           <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-center gap-2">
             
             {/* Input Keyword */}
             <div className="relative flex-1 w-full">
-              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-5 h-5 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Ex : Clinique, Restaurant, Comilog, SETRAG, BTP..."
-                className="w-full pl-10 pr-4 py-3 text-sm rounded-xl bg-slate-50 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-medium placeholder:text-slate-400"
+                className="w-full pl-10 pr-4 py-3 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
             {/* Province selector */}
             <div className="relative w-full md:w-52">
-              <Compass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Compass className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={province}
                 onChange={e => setProvince(e.target.value)}
-                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 truncate"
+                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
               >
                 <option value="all">Toutes les 9 provinces</option>
                 {PROVINCES.map(p => (
@@ -96,11 +96,11 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
 
             {/* Category selector */}
             <div className="relative w-full md:w-52">
-              <Building className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Building className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
-                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 truncate"
+                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
               >
                 <option value="all">Tous les secteurs</option>
                 {CATEGORIES.map(c => (

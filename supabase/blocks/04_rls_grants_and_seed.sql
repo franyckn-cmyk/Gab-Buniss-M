@@ -27,12 +27,40 @@ DROP POLICY IF EXISTS "Mise a jour de son propre profil" ON public.profiles;
 CREATE POLICY "Mise a jour de son propre profil"
   ON public.profiles FOR UPDATE
   USING (auth.uid() = id)
-  WITH CHECK (auth.uid() = id);
+  WITH CHECK (
+    auth.uid() = id
+    AND (
+      public.is_super_admin()
+      OR COALESCE(admin_role, '') <> 'super_admin'
+    )
+  );
 
 DROP POLICY IF EXISTS "Admins : gestion complète profils" ON public.profiles;
-CREATE POLICY "Admins : gestion complète profils"
+DROP POLICY IF EXISTS "Super Admins : gestion complète profils" ON public.profiles;
+CREATE POLICY "Super Admins : gestion complète profils"
   ON public.profiles FOR ALL
-  USING (public.is_admin());
+  USING (public.is_super_admin())
+  WITH CHECK (public.is_super_admin());
+
+DROP POLICY IF EXISTS "Admins : insertion profils non super_admin" ON public.profiles;
+CREATE POLICY "Admins : insertion profils non super_admin"
+  ON public.profiles FOR INSERT
+  WITH CHECK (
+    public.is_admin_manager()
+    AND COALESCE(admin_role, '') <> 'super_admin'
+  );
+
+DROP POLICY IF EXISTS "Admins : mise à jour profils non super_admin" ON public.profiles;
+CREATE POLICY "Admins : mise à jour profils non super_admin"
+  ON public.profiles FOR UPDATE
+  USING (
+    public.is_admin_manager()
+    AND COALESCE(admin_role, '') <> 'super_admin'
+  )
+  WITH CHECK (
+    public.is_admin_manager()
+    AND COALESCE(admin_role, '') <> 'super_admin'
+  );
 
 -- --- POLITIQUES BUSINESSES ---
 DROP POLICY IF EXISTS "Lecture publique entreprises vérifiées ou gestionnaires" ON public.businesses;

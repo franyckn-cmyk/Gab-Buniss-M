@@ -885,10 +885,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       const marker = L.marker([br.location.coordinates.lat, br.location.coordinates.lng], { icon: branchIcon }).addTo(map);
       marker.bindPopup(`
-        <div style="font-family: sans-serif; padding: 2px;">
-          <strong style="color: ${isMain ? '#009e60' : '#0284c7'}; font-size: 11px;">${isMain ? '★ Siège / Agence Principale' : 'Agence locale'}</strong>
-          <h5 style="margin: 2px 0; font-size: 13px;">${br.name}</h5>
-          <p style="margin: 0; font-size: 11px; color: #475569;">📍 ${br.location.address}, ${br.location.city}</p>
+        <div class="gbm-popup-surface" style="font-family: sans-serif; padding: 4px; border-radius: 8px;">
+          <strong style="color: ${isMain ? '#10b981' : '#38bdf8'}; font-size: 11px;">${isMain ? '★ Siège / Agence Principale' : 'Agence locale'}</strong>
+          <h5 class="gbm-popup-title" style="margin: 2px 0; font-size: 13px; font-weight: 700;">${br.name}</h5>
+          <p class="gbm-popup-muted" style="margin: 0; font-size: 11px;">📍 ${br.location.address}, ${br.location.city}</p>
         </div>
       `);
     });
@@ -1194,15 +1194,15 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* Pending Approval Notice */}
       {ownedBusiness.status === 'pending' && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs">
-          <div className="p-2.5 bg-amber-500/20 text-amber-700 rounded-xl shrink-0 mt-0.5">
+        <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/50 border border-amber-300/80 dark:border-amber-800/70 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs">
+          <div className="p-2.5 bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded-xl shrink-0 mt-0.5">
             <Clock className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm font-black text-amber-900">
+            <h3 className="text-sm font-black text-amber-900 dark:text-amber-200">
               Fiche entreprise en cours de validation par les administrateurs
             </h3>
-            <p className="text-xs text-amber-800/90 mt-1 leading-relaxed">
+            <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-1 leading-relaxed">
               Votre établissement a bien été enregistré sur Gabon Business Map. Il sera visible par le grand public sur la carte et le catalogue dès sa validation par l'équipe administrative. En attendant, vous pouvez compléter vos photos, vos agences secondaires, vos horaires et vos coordonnées.
             </p>
           </div>
@@ -1210,7 +1210,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       )}
 
       {/* Navigation Tabs Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs">
         {[
           { id: 'stats', label: 'Statistiques & Performance', icon: Eye },
           { id: 'images', label: 'Photos & Galerie (Priorité 1)', icon: ImageIcon, badge: galleryImages.length },
@@ -1228,17 +1228,17 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
                   ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && (
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  isActive ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-700'
+                  isActive ? 'bg-emerald-800 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}>
                   {tab.badge}
                 </span>
@@ -1253,20 +1253,20 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
         <div className="space-y-6 animate-in fade-in duration-200">
           
           {/* Header Explanation */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <ImageIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Gestionnaire des Images de l'Entreprise
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Personnalisez le logo, la couverture principale et la galerie de photos visible par tous les visiteurs sur Gabon Business Map.
               </p>
             </div>
 
             <button
               onClick={handleSaveAllImages}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-2 transition-all hover:scale-[1.02]"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-2 transition-all hover:scale-[1.02] cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Enregistrer et Publier les Images</span>
@@ -1279,23 +1279,23 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <div className="lg:col-span-2 space-y-6">
               
               {/* 1. LOGO & COVER SECTION */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   1. Logo & Image de Couverture Principale
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Logo block */}
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col items-center text-center space-y-3">
-                    <span className="text-xs font-bold text-slate-700">Logo de l'entreprise</span>
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center space-y-3">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Logo de l'entreprise</span>
                     {logo && logo.trim() ? (
                       <img
                         src={logo}
                         alt="Logo"
-                        className="w-20 h-20 rounded-2xl object-cover bg-white border-2 border-slate-200 p-1 shadow-sm"
+                        className="w-20 h-20 rounded-2xl object-cover bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 p-1 shadow-sm"
                       />
                     ) : (
-                      <div className="w-20 h-20 rounded-2xl bg-emerald-600 text-white font-black text-xl flex items-center justify-center border-2 border-slate-200 shadow-sm">
+                      <div className="w-20 h-20 rounded-2xl bg-emerald-600 text-white font-black text-xl flex items-center justify-center border-2 border-slate-200 dark:border-slate-700 shadow-sm">
                         {(ownedBusiness.name || 'G').slice(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -1313,9 +1313,9 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         onClick={() => logoInputRef.current?.click()}
                         disabled={uploadingImage}
-                        className="w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-300 transition-colors flex items-center justify-center gap-1.5"
+                        className="w-full py-1.5 px-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold rounded-lg border border-emerald-300 dark:border-emerald-800/70 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Upload className="w-3.5 h-3.5 text-emerald-600" />
+                        <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         <span>Téléverser depuis l'appareil</span>
                       </button>
 
@@ -1324,21 +1324,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={logo}
                         onChange={e => setLogo(e.target.value)}
                         placeholder="Ou coller une URL d'image..."
-                        className="w-full px-2 py-1 text-[11px] bg-white border border-slate-200 rounded-lg text-slate-700"
+                        className="w-full px-2 py-1 text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   {/* Cover block */}
-                  <div className="sm:col-span-2 p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700">Couverture (Résultats de recherche & Fiche)</span>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <div className="sm:col-span-2 p-4 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Couverture (Résultats de recherche & Fiche)</span>
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70">
                         Image Principale Active
                       </span>
                     </div>
 
-                    <div className="relative h-28 w-full rounded-xl overflow-hidden bg-slate-800 border border-slate-300">
+                    <div className="relative h-28 w-full rounded-xl overflow-hidden bg-slate-800 border border-slate-300 dark:border-slate-700">
                       {coverImage && coverImage.trim() ? (
                         <img
                           src={coverImage}
@@ -1354,9 +1354,9 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => coverInputRef.current?.click()}
-                          className="px-3 py-1.5 bg-white text-slate-900 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5"
+                          className="px-3 py-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Upload className="w-3.5 h-3.5 text-emerald-600" />
+                          <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Remplacer la couverture</span>
                         </button>
                       </div>
@@ -1375,9 +1375,9 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         onClick={() => coverInputRef.current?.click()}
                         disabled={uploadingImage}
-                        className="py-1.5 px-3 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 shrink-0"
+                        className="py-1.5 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                       >
-                        <Upload className="w-3.5 h-3.5 text-emerald-600" />
+                        <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         <span>Téléverser</span>
                       </button>
 
@@ -1391,7 +1391,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                           }
                         }}
                         placeholder="Ou URL de l'image de couverture..."
-                        className="flex-1 px-2.5 py-1 text-[11px] bg-white border border-slate-200 rounded-lg text-slate-700"
+                        className="flex-1 px-2.5 py-1 text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -1399,13 +1399,13 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               </div>
 
               {/* 2. GALLERY OF PHOTOS (PRODUITS, SERVICES, LOCAUX) */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       2. Galerie de Photos ({galleryImages.length} images)
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Ajoutez des photos de vos produits, locaux, équipes et réalisations. Choisissez l'ordre et l'image mise en avant.
                     </p>
                   </div>
@@ -1423,7 +1423,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       type="button"
                       onClick={() => galleryInputRef.current?.click()}
                       disabled={uploadingImage}
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-colors"
+                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <PlusCircle className="w-4 h-4" />
                       <span>Ajouter des photos</span>
@@ -1432,19 +1432,19 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 </div>
 
                 {/* Add by URL */}
-                <div className="flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
                   <input
                     type="url"
                     value={newImageUrl}
                     onChange={e => setNewImageUrl(e.target.value)}
                     placeholder="Coller l'URL d'une photo de produit ou service..."
-                    className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                    className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <button
                     type="button"
                     onClick={handleAddImageUrl}
                     disabled={!newImageUrl.trim()}
-                    className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs rounded-lg transition-colors"
+                    className="px-3 py-1.5 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer"
                   >
                     Ajouter URL
                   </button>
@@ -1458,12 +1458,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     return (
                       <div
                         key={index}
-                        className={`group relative rounded-xl border overflow-hidden flex flex-col justify-between bg-white shadow-2xs transition-all ${
-                          isPrimary ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 hover:border-slate-300'
+                        className={`group relative rounded-xl border overflow-hidden flex flex-col justify-between bg-white dark:bg-slate-900 shadow-2xs transition-all ${
+                          isPrimary ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         {/* Image Preview */}
-                        <div className="relative h-32 w-full bg-slate-100 overflow-hidden">
+                        <div className="relative h-32 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                           <img
                             src={imgUrl}
                             alt=""
@@ -1482,7 +1482,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteGalleryImage(index)}
-                            className="absolute top-2 right-2 p-1.5 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg shadow-sm opacity-90 transition-opacity"
+                            className="absolute top-2 right-2 p-1.5 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg shadow-sm opacity-90 transition-opacity cursor-pointer"
                             title="Supprimer cette photo"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1490,26 +1490,26 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         </div>
 
                         {/* Controls Bottom Bar */}
-                        <div className="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div className="p-2.5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                           {/* Reorder Buttons */}
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleMoveImage(index, 'left')}
                               disabled={index === 0}
-                              className="p-1 rounded bg-white hover:bg-slate-200 disabled:opacity-30 border border-slate-200 text-slate-700"
+                              className="p-1 rounded bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                               title="Déplacer vers la gauche"
                             >
                               <MoveLeft className="w-3 h-3" />
                             </button>
-                            <span className="text-[10px] font-bold text-slate-400">
+                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
                               #{index + 1}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleMoveImage(index, 'right')}
                               disabled={index === galleryImages.length - 1}
-                              className="p-1 rounded bg-white hover:bg-slate-200 disabled:opacity-30 border border-slate-200 text-slate-700"
+                              className="p-1 rounded bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                               title="Déplacer vers la droite"
                             >
                               <MoveRight className="w-3 h-3" />
@@ -1521,7 +1521,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => handleSetPrimaryImage(imgUrl)}
-                              className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline"
+                              className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline cursor-pointer"
                             >
                               Définir principale
                             </button>
@@ -1537,23 +1537,23 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             {/* Right 1 Col: Live Preview on Public Card */}
             <div className="space-y-4">
-              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3 sticky top-24">
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3 sticky top-24">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <Eye className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     Aperçu Public en Direct
                   </h3>
-                  <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold">
+                  <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-bold">
                     Vue Visiteurs
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Voici comment votre entreprise apparaît dans l'annuaire et sur les cartes de recherche :
                 </p>
 
                 {/* Simulated Business Card */}
-                <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-xs bg-white">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs bg-white dark:bg-slate-950">
                   <div className="relative h-36 w-full bg-slate-800 overflow-hidden">
                     {coverImage && coverImage.trim() ? (
                       <img
@@ -1596,21 +1596,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   </div>
 
                   <div className="p-3 space-y-1.5">
-                    <h4 className="font-extrabold text-xs text-slate-900 truncate">
+                    <h4 className="font-extrabold text-xs text-slate-900 dark:text-white truncate">
                       {ownedBusiness.name}
                     </h4>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                       📍 {ownedBusiness.location.district ? ownedBusiness.location.district + ', ' : ''}{ownedBusiness.location.address}
                     </p>
-                    <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                       {ownedBusiness.description}
                     </p>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-emerald-700 font-bold">
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
                       <span>✓ Images vérifiées</span>
                       <button
                         onClick={handleSaveAllImages}
-                        className="text-xs text-emerald-700 underline font-bold"
+                        className="text-xs text-emerald-700 dark:text-emerald-400 underline font-bold cursor-pointer"
                       >
                         Publier maintenant
                       </button>
@@ -1618,7 +1618,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[11px] text-emerald-800 leading-relaxed">
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 rounded-xl border border-emerald-200 dark:border-emerald-800/70 text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
                   💡 <strong>Astuce Pro :</strong> Des photos réelles et soignées de vos produits et façades augmentent les clics d'appel téléphonique et WhatsApp de plus de 45% au Gabon !
                 </div>
               </div>
@@ -1630,19 +1630,19 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 2: INFORMATIONS & CONTACTS --- */}
       {activeTab === 'coords' && (
-        <form onSubmit={handleSaveCoords} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <form onSubmit={handleSaveCoords} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Informations Générales & Contacts Professionnels
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Mettez à jour les coordonnées directes par lesquelles les clients vous joignent au Gabon.
               </p>
             </div>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               Enregistrer les coordonnées
             </button>
@@ -1650,34 +1650,34 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Nom commercial</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom commercial</label>
               <input
                 type="text"
                 required
                 value={bizName}
                 onChange={e => setBizName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Raison sociale légale</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Raison sociale légale</label>
               <input
                 type="text"
                 value={legalName}
                 onChange={e => setLegalName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Secteur principal</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Secteur principal</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value as BusinessCategory)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               >
                 {CATEGORIES.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -1686,123 +1686,123 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Sous-catégorie</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Sous-catégorie</label>
               <input
                 type="text"
                 value={subCategory}
                 onChange={e => setSubCategory(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">NIF (Gabon)</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">NIF (Gabon)</label>
               <input
                 type="text"
                 value={nif}
                 onChange={e => setNif(e.target.value)}
                 placeholder="GA-XXXXXXX-LIB"
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Description détaillée</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description détaillée</label>
             <textarea
               rows={4}
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
             />
           </div>
 
           {/* Contact Directs */}
-          <div className="pt-4 border-t border-slate-200">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
               Moyens de Contact Directs (+241)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Téléphone Appel *</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Téléphone Appel *</label>
                 <input
                   type="text"
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Numéro WhatsApp</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Numéro WhatsApp</label>
                 <input
                   type="text"
                   value={whatsapp}
                   onChange={e => setWhatsapp(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Adresse Email</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Adresse Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
                 />
               </div>
             </div>
           </div>
 
           {/* Online & Socials */}
-          <div className="pt-4 border-t border-slate-200">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
               Site Web & Réseaux Sociaux
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Site Web</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Site Web</label>
                 <input
                   type="url"
                   value={website}
                   onChange={e => setWebsite(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Facebook</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Facebook</label>
                 <input
                   type="url"
                   value={facebook}
                   onChange={e => setFacebook(e.target.value)}
                   placeholder="https://facebook.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Instagram</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Instagram</label>
                 <input
                   type="url"
                   value={instagram}
                   onChange={e => setInstagram(e.target.value)}
                   placeholder="https://instagram.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">LinkedIn</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">LinkedIn</label>
                 <input
                   type="url"
                   value={linkedin}
                   onChange={e => setLinkedin(e.target.value)}
                   placeholder="https://linkedin.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
@@ -1812,21 +1812,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 3: POSITION GPS & CARTE --- */}
       {activeTab === 'location' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Localisation & Positionnement GPS sur la Carte
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Déplacez le repère vert sur la carte pour définir avec une précision métrique l'entrée de votre magasin ou siège au Gabon.
               </p>
             </div>
 
             <button
               onClick={handleSaveLocation}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               Enregistrer la position GPS
             </button>
@@ -1834,7 +1834,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Province *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Province *</label>
               <select
                 value={provinceCode}
                 onChange={e => {
@@ -1851,7 +1851,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     }
                   }
                 }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               >
                 {PROVINCES.map(p => (
                   <option key={p.id} value={p.id}>{p.name} ({p.capital})</option>
@@ -1860,71 +1860,71 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Ville / Commune *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ville / Commune *</label>
               <input
                 type="text"
                 required
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Arrondissement</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Arrondissement</label>
               <input
                 type="text"
                 value={arrondissement}
                 onChange={e => setArrondissement(e.target.value)}
                 placeholder="Ex : 1er, 2e, 3e..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Quartier *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quartier *</label>
               <input
                 type="text"
                 required
                 value={district}
                 onChange={e => setDistrict(e.target.value)}
                 placeholder="Ex : Batterie IV, Oloumi, Glass..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">Adresse physique ou repères visuels</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Adresse physique ou repères visuels</label>
               <input
                 type="text"
                 value={address}
                 onChange={e => setAddress(e.target.value)}
                 placeholder="Ex : Face à l'immeuble Horizon, Boulevard de l'Indépendance..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Latitude GPS</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Latitude GPS</label>
                 <input
                   type="number"
                   step="0.000001"
                   value={coordsLat}
                   onChange={e => handleManualCoordsChange(parseFloat(e.target.value), coordsLng)}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Longitude GPS</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Longitude GPS</label>
                 <input
                   type="number"
                   step="0.000001"
                   value={coordsLng}
                   onChange={e => handleManualCoordsChange(coordsLat, parseFloat(e.target.value))}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
                 />
               </div>
             </div>
@@ -1932,28 +1932,28 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* GPS Precision Declaration */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Niveau de précision GPS déclaré pour le siège *
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setGpsPrecision('exact')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                   gpsPrecision === 'exact'
-                    ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-400'
-                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-emerald-400 dark:ring-emerald-700'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full border border-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                  {gpsPrecision === 'exact' && <span className="w-2 h-2 rounded-full bg-emerald-600" />}
+                <span className="w-4 h-4 rounded-full border border-emerald-600 dark:border-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                  {gpsPrecision === 'exact' && <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />}
                 </span>
                 <div>
-                  <span className="text-xs font-bold text-slate-900 block flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-xs font-bold text-slate-900 dark:text-white block flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     Position GPS exacte vérifiée
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Le marqueur est positionné à l'entrée exacte de votre bâtiment au Gabon.
                   </span>
                 </div>
@@ -1962,21 +1962,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setGpsPrecision('approximate')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                   gpsPrecision === 'approximate'
-                    ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-400'
-                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50 ring-1 ring-amber-400 dark:ring-amber-700'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full border border-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                  {gpsPrecision === 'approximate' && <span className="w-2 h-2 rounded-full bg-amber-600" />}
+                <span className="w-4 h-4 rounded-full border border-amber-600 dark:border-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                  {gpsPrecision === 'approximate' && <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" />}
                 </span>
                 <div>
-                  <span className="text-xs font-bold text-slate-900 block flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                  <span className="text-xs font-bold text-slate-900 dark:text-white block flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     Position approximative (à confirmer)
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Position estimée dans la zone ou la ville, en attente de repérage GPS précis.
                   </span>
                 </div>
@@ -1984,8 +1984,8 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             </div>
 
             {gpsPrecision === 'approximate' && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2 mt-2.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2 mt-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>Important :</strong> La plateforme affiche une mention explicite « Position approximative » aux visiteurs afin de garantir une transparence totale. Veuillez corriger la position en déplaçant le marqueur sur la carte dès que possible.
                 </span>
@@ -1995,9 +1995,9 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* Interactive Map Box */}
           <div className="space-y-2">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-bold text-slate-700">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
-                <Navigation className="w-4 h-4 text-emerald-600" />
+                <Navigation className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 Déplacez le marqueur vert sur l'entrée exacte de votre établissement
               </span>
               <div className="flex items-center gap-2 flex-wrap">
@@ -2005,10 +2005,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="button"
                   onClick={handleReverseGeocodeCurrent}
                   disabled={isReverseGeocoding}
-                  className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-300 rounded-lg font-bold flex items-center gap-1 hover:bg-slate-200 transition-colors"
+                  className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg font-bold flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   title="Détecter l'adresse depuis les coordonnées du marqueur"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                   <span>{isReverseGeocoding ? 'Recherche...' : 'Détecter adresse'}</span>
                 </button>
 
@@ -2016,7 +2016,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={isLocating}
-                  className="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg font-bold flex items-center gap-1 hover:bg-blue-100 transition-colors"
+                  className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded-lg font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
                 >
                   <Crosshair className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin' : ''}`} />
                   <span>{isLocating ? 'Détection...' : 'Ma position GPS actuelle'}</span>
@@ -2026,15 +2026,15 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <div
               ref={proMapContainerRef}
-              className="w-full h-80 rounded-2xl border border-slate-300 overflow-hidden shadow-inner z-0"
+              className="w-full h-80 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner z-0"
             />
 
             {/* Coordinates Formatting Strip & External Tools */}
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div className="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
               <div className="font-mono">
-                <span className="text-slate-500 text-[10px] uppercase font-bold block">Coordonnées GPS Actuelles :</span>
-                <span className="text-slate-900 font-bold">{coordsLat.toFixed(6)}, {coordsLng.toFixed(6)}</span>
-                <span className="text-slate-500 text-[11px] ml-2 font-normal">
+                <span className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold block">Coordonnées GPS Actuelles :</span>
+                <span className="text-slate-900 dark:text-white font-bold">{coordsLat.toFixed(6)}, {coordsLng.toFixed(6)}</span>
+                <span className="text-slate-500 dark:text-slate-400 text-[11px] ml-2 font-normal">
                   ({formatGpsCoordinates(coordsLat, coordsLng).dms})
                 </span>
               </div>
@@ -2046,7 +2046,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     const ok = await copyCoordinatesToClipboard(coordsLat, coordsLng);
                     if (ok) showToast('Coordonnées GPS copiées dans le presse-papier !');
                   }}
-                  className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg font-bold flex items-center gap-1 transition-colors"
+                  className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copier GPS</span>
@@ -2056,7 +2056,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   href={getGoogleMapsSearchUrl(coordsLat, coordsLng)}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg font-bold flex items-center gap-1 transition-colors"
+                  className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Tester Google Maps</span>
@@ -2065,7 +2065,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             </div>
 
             {reverseGeoAddress && (
-              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-center justify-between gap-2">
+              <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/70 rounded-xl text-xs text-blue-900 dark:text-blue-200 flex items-center justify-between gap-2">
                 <span>📍 Adresse détectée : <strong>{reverseGeoAddress}</strong></span>
                 <button
                   type="button"
@@ -2073,7 +2073,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     setAddress(reverseGeoAddress);
                     showToast('Adresse appliquée au formulaire.');
                   }}
-                  className="px-2 py-0.5 bg-blue-600 text-white rounded text-[11px] font-bold"
+                  className="px-2 py-0.5 bg-blue-600 text-white rounded text-[11px] font-bold cursor-pointer"
                 >
                   Appliquer
                 </button>
@@ -2087,21 +2087,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       {activeTab === 'branches' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Header Card */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800/70">
                   Système Multi-Agences
                 </span>
-                <span className="text-xs text-slate-500 font-semibold">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
                   Réseau national au Gabon
                 </span>
               </div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Agences & Points de Présence ({branches.length})
               </h2>
-              <p className="text-xs text-slate-500 max-w-2xl mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl mt-1">
                 Enregistrez toutes vos succursales à travers les provinces gabonaises (Libreville, Port-Gentil, Franceville, Oyem, Moanda...). Chaque agence possède sa propre position GPS exacte, ses horaires et ses contacts.
               </p>
             </div>
@@ -2109,7 +2109,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <button
               type="button"
               onClick={handleOpenAddBranch}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 shrink-0"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Ajouter une agence</span>
@@ -2118,25 +2118,25 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* Quick KPI stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Total Agences</span>
-              <span className="text-2xl font-black text-slate-900">{branches.length}</span>
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+              <span className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider block">Total Agences</span>
+              <span className="text-2xl font-black text-slate-900 dark:text-white">{branches.length}</span>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Agences Ouvertes</span>
-              <span className="text-2xl font-black text-emerald-600">
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+              <span className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider block">Agences Ouvertes</span>
+              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
                 {branches.filter(b => b.status === 'open').length}
               </span>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Villes Couvertes</span>
-              <span className="text-2xl font-black text-blue-600">
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+              <span className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider block">Villes Couvertes</span>
+              <span className="text-2xl font-black text-blue-600 dark:text-blue-400">
                 {new Set(branches.map(b => b.location.city)).size}
               </span>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Provinces</span>
-              <span className="text-2xl font-black text-amber-600">
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+              <span className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider block">Provinces</span>
+              <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
                 {new Set(branches.map(b => b.location.provinceCode)).size} / 9
               </span>
             </div>
@@ -2144,42 +2144,42 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* Unified Map of All Branches Across Gabon */}
           {branches.length > 0 && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-emerald-600" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   Aperçu cartographique national de votre réseau d'agences
                 </h3>
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   {branches.length} point{branches.length > 1 ? 's' : ''} d'implantation
                 </span>
               </div>
 
               <div
                 ref={branchesOverviewMapRef}
-                className="w-full h-72 sm:h-80 rounded-xl border border-slate-300 overflow-hidden shadow-inner z-0"
+                className="w-full h-72 sm:h-80 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner z-0"
               />
             </div>
           )}
 
           {/* List of Branches */}
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <span>Liste détaillée des agences enregistrées</span>
-              <span className="text-xs font-normal text-slate-500">({branches.length})</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({branches.length})</span>
             </h3>
 
             {branches.length === 0 ? (
-              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-3">
-                <Layers className="w-10 h-10 text-slate-300 mx-auto" />
-                <h4 className="font-bold text-slate-800">Aucune agence secondaire configurée</h4>
-                <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3">
+                <Layers className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
+                <h4 className="font-bold text-slate-800 dark:text-slate-200">Aucune agence secondaire configurée</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                   Votre entreprise ne dispose actuellement que de sa fiche principale. Ajoutez vos agences de Franceville, Port-Gentil, Oyem ou d'autres quartiers pour permettre aux clients locaux de vous trouver facilement.
                 </p>
                 <button
                   type="button"
                   onClick={handleOpenAddBranch}
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-emerald-700 transition-colors"
+                  className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-emerald-700 transition-colors cursor-pointer"
                 >
                   Ajouter ma première agence
                 </button>
@@ -2193,10 +2193,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   return (
                     <div
                       key={br.id}
-                      className={`bg-white rounded-2xl p-5 border transition-all space-y-3 shadow-2xs ${
+                      className={`bg-white dark:bg-slate-900 rounded-2xl p-5 border transition-all space-y-3 shadow-2xs ${
                         isMain
-                          ? 'border-emerald-300 ring-1 ring-emerald-200'
-                          : 'border-slate-200 hover:border-slate-300'
+                          ? 'border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-200 dark:ring-emerald-800/50'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {/* Top Badges */}
@@ -2204,7 +2204,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap mb-1">
                             {isMain && (
-                              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200">
+                              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70">
                                 ★ Siège / Agence Principale
                               </span>
                             )}
@@ -2213,63 +2213,63 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                               onClick={() => handleToggleBranchStatus(br.id)}
                               className={`text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors ${
                                 br.status === 'open'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                                  : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 hover:bg-rose-100 dark:hover:bg-rose-900/60'
                               }`}
                               title="Cliquer pour changer le statut d'activité"
                             >
                               {br.status === 'open' ? '● En activité' : '○ Fermée temporairement'}
                             </button>
                             {br.code && (
-                              <span className="text-[10px] font-mono text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                                 {br.code}
                               </span>
                             )}
                           </div>
-                          <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                          <h4 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
                             {br.name}
                           </h4>
                         </div>
 
                         {/* GPS Precision Badge */}
                         {br.gpsPrecision === 'exact' ? (
-                          <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
-                            <Check className="w-3 h-3 text-emerald-600" />
+                          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
+                            <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                             GPS Exact
                           </span>
                         ) : (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
-                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                          <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
+                            <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                             GPS Approx
                           </span>
                         )}
                       </div>
 
                       {/* Location Information */}
-                      <p className="text-xs text-slate-600 flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                      <p className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" />
                         <span>
                           {br.location.district ? <strong>{br.location.district}, </strong> : ''}
-                          {br.location.address} — <strong className="text-slate-800">{br.location.city}</strong> ({br.location.province})
+                          {br.location.address} — <strong className="text-slate-800 dark:text-slate-100">{br.location.city}</strong> ({br.location.province})
                         </span>
                       </p>
 
                       {/* Contacts & GPS */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Téléphone direct</span>
-                          <span className="font-bold text-slate-800">{formatGabonPhone(br.contact.phone)}</span>
+                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Téléphone direct</span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200">{formatGabonPhone(br.contact.phone)}</span>
                         </div>
                         {br.managerName && (
                           <div>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Responsable</span>
-                            <span className="font-bold text-slate-800">{br.managerName}</span>
+                            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Responsable</span>
+                            <span className="font-bold text-slate-800 dark:text-slate-200">{br.managerName}</span>
                           </div>
                         )}
                       </div>
 
                       {/* GPS display */}
-                      <div className="p-2 bg-slate-50 rounded-lg text-[10px] font-mono text-slate-600 flex items-center justify-between">
+                      <div className="p-2 bg-slate-50 dark:bg-slate-800/80 rounded-lg text-[10px] font-mono text-slate-600 dark:text-slate-300 flex items-center justify-between">
                         <span>GPS: {gpsFmt.decimal}</span>
                         <div className="flex items-center gap-2">
                           <button
@@ -2278,7 +2278,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                               const ok = await copyCoordinatesToClipboard(br.location.coordinates.lat, br.location.coordinates.lng);
                               if (ok) showToast('Coordonnées de l’agence copiées !');
                             }}
-                            className="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1"
+                            className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 font-bold flex items-center gap-1 cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                             <span>Copier</span>
@@ -2287,7 +2287,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             href={getGoogleMapsSearchUrl(br.location.coordinates.lat, br.location.coordinates.lng)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-blue-700 hover:text-blue-900 font-bold flex items-center gap-1"
+                            className="text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 font-bold flex items-center gap-1"
                           >
                             <ExternalLink className="w-3 h-3" />
                             <span>Tester GMaps</span>
@@ -2296,12 +2296,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       </div>
 
                       {/* Actions Toolbar */}
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap text-xs">
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleOpenEditBranch(br)}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-bold transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Modifier</span>
@@ -2311,7 +2311,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => handleSetMainBranch(br.id)}
-                              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold transition-colors"
+                              className="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
                               title="Définir comme agence principale"
                             >
                               Définir principale
@@ -2322,7 +2322,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteBranch(br.id, br.name)}
-                          className="px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold transition-colors flex items-center gap-1"
+                          className="px-2.5 py-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
                           title="Supprimer cette agence"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2339,21 +2339,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           {/* BRANCH EDIT / ADD MODAL */}
           {isBranchModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-              <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 duration-200">
                 {/* Modal Header */}
-                <div className="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-10">
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
                   <div>
-                    <h3 className="text-base font-black text-slate-900">
+                    <h3 className="text-base font-black text-slate-900 dark:text-white">
                       {editingBranchId ? 'Modifier l’agence' : 'Ajouter une agence au réseau'}
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Renseignez les coordonnées géographiques et les détails de cette succursale au Gabon.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsBranchModalOpen(false)}
-                    className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl"
+                    className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -2363,32 +2363,32 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 <form onSubmit={handleSaveBranchForm} className="p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Nom de l’agence *</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom de l’agence *</label>
                       <input
                         type="text"
                         required
                         value={bName}
                         onChange={e => setBName(e.target.value)}
                         placeholder="Ex : Agence Franceville Poto-Poto"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Code / Référence interne</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Code / Référence interne</label>
                       <input
                         type="text"
                         value={bCode}
                         onChange={e => setBCode(e.target.value)}
                         placeholder="Ex : LIB-HO-02"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   {/* Main Branch & Status Toggle */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800 dark:text-slate-200">
                       <input
                         type="checkbox"
                         checked={bIsMain}
@@ -2399,11 +2399,11 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     </label>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-500 mb-1">Statut d’activité</label>
+                      <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Statut d’activité</label>
                       <select
                         value={bStatus}
                         onChange={e => setBStatus(e.target.value as BranchStatus)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-semibold"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                       >
                         <option value="open">Ouverte / En activité</option>
                         <option value="temporarily_closed">Fermée temporairement</option>
@@ -2415,7 +2415,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   {/* Geographical Information */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Province *</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Province *</label>
                       <select
                         value={bProvinceCode}
                         onChange={e => {
@@ -2432,7 +2432,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             }
                           }
                         }}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                       >
                         {PROVINCES.map(p => (
                           <option key={p.id} value={p.id}>{p.name}</option>
@@ -2441,52 +2441,52 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Ville / Commune *</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ville / Commune *</label>
                       <input
                         type="text"
                         required
                         value={bCity}
                         onChange={e => setBCity(e.target.value)}
                         placeholder="Ex : Franceville"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Quartier</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quartier</label>
                       <input
                         type="text"
                         value={bDistrict}
                         onChange={e => setBDistrict(e.target.value)}
                         placeholder="Ex : Poto-Poto"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Adresse précise & repères visuels *</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Adresse précise & repères visuels *</label>
                     <input
                       type="text"
                       required
                       value={bAddress}
                       onChange={e => setBAddress(e.target.value)}
                       placeholder="Ex : Avenue de l'Indépendance, face à la pharmacie"
-                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   {/* GPS Precision Choice */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Niveau de précision GPS de l'agence *</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Niveau de précision GPS de l'agence *</label>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setBGpsPrecision('exact')}
-                        className={`p-2.5 rounded-lg border text-left font-bold transition-all ${
+                        className={`p-2.5 rounded-lg border text-left font-bold transition-all cursor-pointer ${
                           bGpsPrecision === 'exact'
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300'
-                            : 'border-slate-200 bg-slate-50 text-slate-700'
+                            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 ring-1 ring-emerald-300 dark:ring-emerald-700'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         ✓ GPS exact vérifié
@@ -2494,10 +2494,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => setBGpsPrecision('approximate')}
-                        className={`p-2.5 rounded-lg border text-left font-bold transition-all ${
+                        className={`p-2.5 rounded-lg border text-left font-bold transition-all cursor-pointer ${
                           bGpsPrecision === 'approximate'
-                            ? 'border-amber-500 bg-amber-50 text-amber-900 ring-1 ring-amber-300'
-                            : 'border-slate-200 bg-slate-50 text-slate-700'
+                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 ring-1 ring-amber-300 dark:ring-amber-700'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         ⚠️ Position approximative
@@ -2507,16 +2507,16 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
                   {/* Interactive Pin Placement Map */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                       <span className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                        <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         Déplacez le marqueur sur le toit du bâtiment de l'agence
                       </span>
                       <button
                         type="button"
                         onClick={handleDetectGPSBranch}
                         disabled={bIsLocating}
-                        className="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded text-[11px] font-bold flex items-center gap-1 hover:bg-blue-100"
+                        className="px-2 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded text-[11px] font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
                       >
                         <Crosshair className={`w-3 h-3 ${bIsLocating ? 'animate-spin' : ''}`} />
                         <span>{bIsLocating ? 'Détection...' : 'GPS appareil'}</span>
@@ -2525,16 +2525,16 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
                     <div
                       ref={branchModalMapRef}
-                      className="w-full h-56 rounded-xl border border-slate-300 overflow-hidden z-0"
+                      className="w-full h-56 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden z-0"
                     />
 
-                    <div className="flex items-center justify-between text-[11px] font-mono bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <div className="flex items-center justify-between text-[11px] font-mono bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                       <span>Lat: {bLat.toFixed(6)} | Lng: {bLng.toFixed(6)}</span>
                       <a
                         href={getGoogleMapsSearchUrl(bLat, bLng)}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1"
+                        className="text-blue-600 dark:text-blue-400 font-bold hover:underline flex items-center gap-1"
                       >
                         <ExternalLink className="w-3 h-3" />
                         <span>Tester Google Maps</span>
@@ -2545,63 +2545,63 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   {/* Contacts */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Téléphone direct de l'agence *</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Téléphone direct de l'agence *</label>
                       <input
                         type="text"
                         required
                         value={bPhone}
                         onChange={e => setBPhone(e.target.value)}
                         placeholder="Ex : +241 11 67 20 40"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">WhatsApp de l'agence</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">WhatsApp de l'agence</label>
                       <input
                         type="text"
                         value={bWhatsapp}
                         onChange={e => setBWhatsapp(e.target.value)}
                         placeholder="Ex : +241 66 12 40 50"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Email de l'agence</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email de l'agence</label>
                       <input
                         type="email"
                         value={bEmail}
                         onChange={e => setBEmail(e.target.value)}
                         placeholder="agence.franceville@entreprise.ga"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Nom du responsable</label>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom du responsable</label>
                       <input
                         type="text"
                         value={bManagerName}
                         onChange={e => setBManagerName(e.target.value)}
                         placeholder="Ex : Mme Sylvie Ondounet"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   {/* Opening Hours */}
                   <div>
-                    <span className="block text-xs font-bold text-slate-700 mb-2">Horaires d'ouverture de cette agence</span>
+                    <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Horaires d'ouverture de cette agence</span>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {Object.entries(bHours).map(([days, hours]) => (
-                        <div key={days} className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                          <span className="text-[11px] font-bold text-slate-800 block mb-1">{days}</span>
+                        <div key={days} className="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                          <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block mb-1">{days}</span>
                           <input
                             type="text"
                             value={hours}
                             onChange={e => setBHours({ ...bHours, [days]: e.target.value })}
-                            className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded"
+                            className="w-full px-2 py-1 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded"
                           />
                         </div>
                       ))}
@@ -2609,17 +2609,17 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
+                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 sticky bottom-0 bg-white dark:bg-slate-900">
                     <button
                       type="button"
                       onClick={() => setIsBranchModalOpen(false)}
-                      className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                      className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+                      className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                     >
                       {editingBranchId ? 'Enregistrer les modifications' : 'Ajouter l’agence'}
                     </button>
@@ -2633,61 +2633,63 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 4: HORAIRES D'OUVERTURE --- */}
       {activeTab === 'hours' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-6 animate-in fade-in duration-200 max-w-3xl">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200 max-w-3xl">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Horaires d'Ouverture Hebdomadaires
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Indiquez clairement vos plages d'accueil pour que les visiteurs sachent si vous êtes ouvert actuellement.
               </p>
             </div>
 
             <button
               onClick={handleSaveHours}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               Enregistrer les horaires
             </button>
           </div>
 
           {/* Current Live Status */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700">Statut en direct selon l'heure du Gabon (UTC+1) :</span>
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+            <span className="font-bold text-slate-700 dark:text-slate-300">Statut en direct selon l'heure du Gabon (UTC+1) :</span>
             <span className={`px-2.5 py-1 rounded-lg font-bold flex items-center gap-1.5 ${
-              openStatus.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+              openStatus.isOpen
+                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
             }`}>
-              <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+              <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-rose-600 dark:bg-rose-400'}`} />
               {openStatus.statusText}
             </span>
           </div>
 
           {/* Presets */}
           <div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
               Préréglages rapides :
             </span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('standard')}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
+                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Bureaux standard (08h00 - 17h30)
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('retail')}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
+                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Commerce & Magasin (08h30 - 19h30)
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('24h')}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
+                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Continu 24h/24 (Hôtels, Urgences)
               </button>
@@ -2697,14 +2699,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           {/* Form Fields */}
           <div className="space-y-3 pt-2">
             {Object.entries(openingHours).map(([dayKey, hoursStr]) => (
-              <div key={dayKey} className="grid grid-cols-3 items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="font-bold text-xs text-slate-800">{dayKey}</span>
+              <div key={dayKey} className="grid grid-cols-3 items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700">
+                <span className="font-bold text-xs text-slate-800 dark:text-slate-200">{dayKey}</span>
                 <input
                   type="text"
                   value={hoursStr}
                   onChange={e => setOpeningHours({ ...openingHours, [dayKey]: e.target.value })}
                   placeholder="Ex : 08:00 - 18:00 ou Fermé"
-                  className="col-span-2 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                  className="col-span-2 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
             ))}
@@ -2714,21 +2716,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 5: SERVICES & PAIEMENTS --- */}
       {activeTab === 'services' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Prestations, Moyens de Paiement & Commodités
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Renseignez tous les atouts de votre établissement pour faciliter la venue de vos clients.
               </p>
             </div>
 
             <button
               onClick={handleSaveServices}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               Enregistrer les prestations
             </button>
@@ -2737,7 +2739,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Services List */}
             <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Prestations & Services proposés
               </h3>
 
@@ -2747,13 +2749,13 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={newServiceInput}
                   onChange={e => setNewServiceInput(e.target.value)}
                   placeholder="Ex : Livraison à domicile, Vente au détail..."
-                  className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                  className="flex-1 px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddService(); } }}
                 />
                 <button
                   type="button"
                   onClick={handleAddService}
-                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg"
+                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
                 >
                   Ajouter
                 </button>
@@ -2761,12 +2763,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
               <div className="space-y-1.5 max-h-60 overflow-y-auto">
                 {servicesList.map((srv, idx) => (
-                  <div key={idx} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-800">{srv}</span>
+                  <div key={idx} className="p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{srv}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveService(idx)}
-                      className="text-rose-500 hover:text-rose-700 p-1"
+                      className="text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2779,7 +2781,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <div className="space-y-5">
               {/* Payments */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
                   Moyens de paiement acceptés
                 </h3>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -2797,14 +2799,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         key={method}
                         onClick={() => handleTogglePayment(method)}
-                        className={`p-2.5 rounded-xl border text-left font-bold flex items-center justify-between transition-colors ${
+                        className={`p-2.5 rounded-xl border text-left font-bold flex items-center justify-between transition-colors cursor-pointer ${
                           checked
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-600'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70'
                         }`}
                       >
                         <span>{method}</span>
-                        {checked && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                        {checked && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                       </button>
                     );
                   })}
@@ -2813,7 +2815,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
               {/* Facilities */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
                   Équipements & Commodités
                 </h3>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -2831,14 +2833,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         key={fac}
                         onClick={() => handleToggleFacility(fac)}
-                        className={`p-2 rounded-xl border text-left font-semibold flex items-center justify-between transition-colors ${
+                        className={`p-2 rounded-xl border text-left font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                           checked
-                            ? 'bg-blue-50 border-blue-300 text-blue-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-600'
+                            ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800/70 text-blue-800 dark:text-blue-300'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70'
                         }`}
                       >
                         <span>{fac}</span>
-                        {checked && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                        {checked && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
                       </button>
                     );
                   })}
@@ -2855,77 +2857,77 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           
           {/* Funnel KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vues Totales</span>
-                <Eye className="w-4 h-4 text-blue-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Vues Totales</span>
+                <Eye className="w-4 h-4 text-blue-500 dark:text-blue-400" />
               </div>
-              <div className="text-2xl font-black text-slate-900">{ownedBusiness.stats.views.toLocaleString()}</div>
-              <span className="text-[10px] text-emerald-600 font-bold">+18% ce mois</span>
+              <div className="text-2xl font-black text-slate-900 dark:text-white">{ownedBusiness.stats.views.toLocaleString()}</div>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">+18% ce mois</span>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clics Téléphone</span>
-                <Phone className="w-4 h-4 text-emerald-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Clics Téléphone</span>
+                <Phone className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
               </div>
-              <div className="text-2xl font-black text-emerald-600">{ownedBusiness.stats.phoneClicks.toLocaleString()}</div>
-              <span className="text-[10px] text-slate-500 font-semibold">Taux d'appel direct</span>
+              <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{ownedBusiness.stats.phoneClicks.toLocaleString()}</div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Taux d'appel direct</span>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clics WhatsApp</span>
-                <MessageSquare className="w-4 h-4 text-green-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Clics WhatsApp</span>
+                <MessageSquare className="w-4 h-4 text-green-500 dark:text-green-400" />
               </div>
-              <div className="text-2xl font-black text-green-600">{ownedBusiness.stats.whatsappClicks.toLocaleString()}</div>
-              <span className="text-[10px] text-slate-500 font-semibold">Conversations engagées</span>
+              <div className="text-2xl font-black text-green-600 dark:text-green-400">{ownedBusiness.stats.whatsappClicks.toLocaleString()}</div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Conversations engagées</span>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Demandes Itinéraire</span>
-                <Navigation className="w-4 h-4 text-sky-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Demandes Itinéraire</span>
+                <Navigation className="w-4 h-4 text-sky-500 dark:text-sky-400" />
               </div>
-              <div className="text-2xl font-black text-sky-600">{ownedBusiness.stats.routeClicks.toLocaleString()}</div>
-              <span className="text-[10px] text-slate-500 font-semibold">Visiteurs en magasin</span>
+              <div className="text-2xl font-black text-sky-600 dark:text-sky-400">{ownedBusiness.stats.routeClicks.toLocaleString()}</div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Visiteurs en magasin</span>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs col-span-2 lg:col-span-1">
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs col-span-2 lg:col-span-1">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mis en Favoris</span>
-                <Heart className="w-4 h-4 text-rose-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Mis en Favoris</span>
+                <Heart className="w-4 h-4 text-rose-500 dark:text-rose-400" />
               </div>
-              <div className="text-2xl font-black text-rose-600">{ownedBusiness.stats.favorites.toLocaleString()}</div>
-              <span className="text-[10px] text-slate-500 font-semibold">Clients fidélisés</span>
+              <div className="text-2xl font-black text-rose-600 dark:text-rose-400">{ownedBusiness.stats.favorites.toLocaleString()}</div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Clients fidélisés</span>
             </div>
           </div>
 
           {/* Action Conversion Funnel */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-            <h3 className="font-extrabold text-sm text-slate-900 uppercase tracking-wider">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
               Entonnoir de Conversion des Visiteurs
             </h3>
             
             <div className="space-y-3">
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-slate-700">1. Consultations de la fiche</span>
-                  <span className="font-bold text-slate-900">{ownedBusiness.stats.views} vues</span>
+                  <span className="font-bold text-slate-700 dark:text-slate-300">1. Consultations de la fiche</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{ownedBusiness.stats.views} vues</span>
                 </div>
-                <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div className="h-full bg-blue-500 rounded-full" style={{ width: '100%' }} />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-slate-700">2. Prises de contact directes (Appel + WhatsApp)</span>
-                  <span className="font-bold text-emerald-700">
+                  <span className="font-bold text-slate-700 dark:text-slate-300">2. Prises de contact directes (Appel + WhatsApp)</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
                     {ownedBusiness.stats.phoneClicks + ownedBusiness.stats.whatsappClicks} contacts ({Math.round(((ownedBusiness.stats.phoneClicks + ownedBusiness.stats.whatsappClicks) / (ownedBusiness.stats.views || 1)) * 100)}%)
                   </span>
                 </div>
-                <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-emerald-500 rounded-full" 
                     style={{ width: `${Math.min(100, Math.round(((ownedBusiness.stats.phoneClicks + ownedBusiness.stats.whatsappClicks) / (ownedBusiness.stats.views || 1)) * 100))}%` }} 
@@ -2935,12 +2937,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-slate-700">3. Guidages GPS & Déplacements vers l'entreprise</span>
-                  <span className="font-bold text-sky-700">
+                  <span className="font-bold text-slate-700 dark:text-slate-300">3. Guidages GPS & Déplacements vers l'entreprise</span>
+                  <span className="font-bold text-sky-700 dark:text-sky-400">
                     {ownedBusiness.stats.routeClicks} itinéraires ({Math.round((ownedBusiness.stats.routeClicks / (ownedBusiness.stats.views || 1)) * 100)}%)
                   </span>
                 </div>
-                <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-sky-500 rounded-full" 
                     style={{ width: `${Math.min(100, Math.round((ownedBusiness.stats.routeClicks / (ownedBusiness.stats.views || 1)) * 100))}%` }} 
@@ -2955,40 +2957,40 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       {/* --- TAB 7: AVIS CLIENTS & RÉPONSES --- */}
       {activeTab === 'reviews' && (
         <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 className="font-bold text-sm text-slate-900 mb-1">
+          <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-1">
               Avis Clients ({businessReviews.length}) & Réponses Officielles
             </h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Répondez à vos clients pour soigner la réputation de votre établissement et rassurer les nouveaux prospects au Gabon.
             </p>
 
             {businessReviews.length === 0 ? (
-              <p className="text-xs text-slate-500 italic p-6 text-center bg-slate-50 rounded-xl">
+              <p className="text-xs text-slate-500 dark:text-slate-400 italic p-6 text-center bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700">
                 Aucun avis pour le moment.
               </p>
             ) : (
               <div className="space-y-4">
                 {businessReviews.map(r => (
-                  <div key={r.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+                  <div key={r.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="font-bold text-xs text-slate-900">{r.authorName}</span>
-                        <span className="text-[10px] text-slate-500 ml-2">({r.authorCity || 'Gabon'}) • {new Date(r.createdAt).toLocaleDateString('fr-FR')}</span>
+                        <span className="font-bold text-xs text-slate-900 dark:text-white">{r.authorName}</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 ml-2">({r.authorCity || 'Gabon'}) • {new Date(r.createdAt).toLocaleDateString('fr-FR')}</span>
                       </div>
-                      <div className="flex items-center gap-1 text-amber-500 font-bold text-xs">
+                      <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 font-bold text-xs">
                         <Star className="w-3.5 h-3.5 fill-current" />
                         <span>{r.rating} / 5</span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-700 leading-relaxed">"{r.comment}"</p>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"{r.comment}"</p>
 
                     {/* Official Response */}
                     {r.businessResponse ? (
-                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
-                        <div className="font-bold text-emerald-900 mb-0.5">Votre réponse enregistrée :</div>
-                        <p className="text-slate-700 italic">"{r.businessResponse.comment}"</p>
+                      <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-xs">
+                        <div className="font-bold text-emerald-900 dark:text-emerald-300 mb-0.5">Votre réponse enregistrée :</div>
+                        <p className="text-slate-700 dark:text-slate-300 italic">"{r.businessResponse.comment}"</p>
                       </div>
                     ) : (
                       <div className="pt-2 flex items-center gap-2">
@@ -2997,12 +2999,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                           value={replyTextMap[r.id] || ''}
                           onChange={e => setReplyTextMap({ ...replyTextMap, [r.id]: e.target.value })}
                           placeholder="Rédiger une réponse officielle bienveillante..."
-                          className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         />
                         <button
                           type="button"
                           onClick={() => handleSendReply(r.id)}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
                           <span>Répondre</span>
@@ -3020,62 +3022,62 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       {/* --- TAB 8: PROMOTIONS & OFFRES --- */}
       {activeTab === 'promos' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-200">
-          <form onSubmit={handleCreatePromo} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-            <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-              <Tag className="w-4 h-4 text-emerald-600" />
+          <form onSubmit={handleCreatePromo} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <Tag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Créer une offre promotionnelle ou une actualité
             </h3>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Titre de la promotion *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Titre de la promotion *</label>
               <input
                 type="text"
                 required
                 value={promoTitle}
                 onChange={e => setPromoTitle(e.target.value)}
                 placeholder="Ex : -25% sur les séjours week-end, Pack Rentrée..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Badge de réduction</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Badge de réduction</label>
                 <input
                   type="text"
                   value={promoBadge}
                   onChange={e => setPromoBadge(e.target.value)}
                   placeholder="Ex : -20%, Offert, Pack Pro"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Date d'expiration</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Date d'expiration</label>
                 <input
                   type="date"
                   value={promoDate}
                   onChange={e => setPromoDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Détails de l'offre *</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Détails de l'offre *</label>
               <textarea
                 required
                 rows={3}
                 value={promoDesc}
                 onChange={e => setPromoDesc(e.target.value)}
                 placeholder="Conditions, avantages et modalités pour en profiter..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Publier la promotion</span>
@@ -3084,22 +3086,22 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* Active Promos List */}
           <div className="space-y-4">
-            <h3 className="font-bold text-sm text-slate-900">Vos promotions actives ({businessPromos.length})</h3>
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Vos promotions actives ({businessPromos.length})</h3>
             {businessPromos.length === 0 ? (
-              <p className="text-xs text-slate-500 italic p-6 bg-slate-50 rounded-2xl text-center">
+              <p className="text-xs text-slate-500 dark:text-slate-400 italic p-6 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-center">
                 Aucune promotion en cours.
               </p>
             ) : (
               businessPromos.map(pr => (
-                <div key={pr.id} className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-2">
+                <div key={pr.id} className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-slate-900">{pr.title}</span>
-                    <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                    <span className="font-bold text-xs text-slate-900 dark:text-white">{pr.title}</span>
+                    <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 px-2 py-0.5 rounded">
                       {pr.discountBadge}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">{pr.description}</p>
-                  <span className="text-[10px] text-slate-400 block">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{pr.description}</p>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 block">
                     Valable jusqu'au {new Date(pr.validUntil).toLocaleDateString('fr-FR')}
                   </span>
                 </div>

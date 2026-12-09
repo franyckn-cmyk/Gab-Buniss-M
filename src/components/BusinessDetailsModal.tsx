@@ -186,18 +186,18 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
       const marker = L.marker([br.location.coordinates.lat, br.location.coordinates.lng], { icon: branchIcon }).addTo(map);
 
       const popupHtml = `
-        <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 2px; width: 230px;">
+        <div class="gbm-popup-surface" style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 6px; width: 230px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-            <span style="font-size: 10px; font-weight: 800; color: ${isMain ? '#009e60' : '#0284c7'}; text-transform: uppercase;">
+            <span style="font-size: 10px; font-weight: 800; color: ${isMain ? '#10b981' : '#38bdf8'}; text-transform: uppercase;">
               ${isMain ? '★ Siège / Agence Principale' : 'Agence locale'}
             </span>
-            <span style="font-size: 9px; font-weight: 700; background: ${br.gpsPrecision === 'exact' ? '#dcfce7' : '#fef3c7'}; color: ${br.gpsPrecision === 'exact' ? '#166534' : '#92400e'}; padding: 1px 4px; border-radius: 4px;">
+            <span style="font-size: 9px; font-weight: 700; background: ${br.gpsPrecision === 'exact' ? '#059669' : '#d97706'}; color: white; padding: 1px 5px; border-radius: 4px;">
               ${br.gpsPrecision === 'exact' ? 'GPS Exact' : 'GPS Approx'}
             </span>
           </div>
-          <h5 style="margin: 0 0 4px 0; font-size: 13px; font-weight: 800; color: #0f172a;">${br.name}</h5>
-          <p style="margin: 0 0 6px 0; font-size: 11px; color: #475569;">📍 ${br.location.address}, <strong>${br.location.city}</strong></p>
-          <p style="margin: 0 0 8px 0; font-size: 11px; color: #0284c7; font-weight: 600;">📞 ${br.contact.phone}</p>
+          <h5 class="gbm-popup-title" style="margin: 0 0 4px 0; font-size: 13px; font-weight: 800;">${br.name}</h5>
+          <p class="gbm-popup-muted" style="margin: 0 0 6px 0; font-size: 11px;">📍 ${br.location.address}, <strong>${br.location.city}</strong></p>
+          <p style="margin: 0 0 8px 0; font-size: 11px; color: #38bdf8; font-weight: 600;">📞 ${br.contact.phone}</p>
           <a href="${getGoogleMapsDirUrl(br.location.coordinates.lat, br.location.coordinates.lng)}" target="_blank" rel="noreferrer" style="display: block; background: #009e60; color: white; text-align: center; font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 6px; text-decoration: none;">
             Itinéraire Google Maps
           </a>
@@ -324,9 +324,9 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div 
-        className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header Cover */}
@@ -432,7 +432,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
         </div>
 
         {/* Quick Contact Action Strip */}
-        <div className="bg-slate-50 border-b border-slate-200 p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
           <div className="flex items-center gap-3">
             {/* Direct Phone Call */}
             <a
@@ -475,9 +475,9 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 href={business.contact.website}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg transition-colors"
               >
-                <Globe className="w-3.5 h-3.5 text-slate-500" />
+                <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span className="hidden sm:inline">Site Web</span>
               </a>
             )}
@@ -485,13 +485,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="border-b border-slate-200 px-6 flex items-center space-x-6 text-sm font-bold bg-white overflow-x-auto scrollbar-none">
+        <div className="border-b border-slate-200 dark:border-slate-800 px-6 flex items-center space-x-6 text-sm font-bold bg-white dark:bg-slate-900 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('info')}
             className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'info'
-                ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <span>Présentation & Horaires</span>
@@ -502,15 +502,15 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             onClick={() => setActiveTab('branches')}
             className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'branches'
-                ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            <Layers className="w-4 h-4 text-blue-600" />
+            <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>Nos agences au Gabon</span>
             {branches.length > 0 && (
               <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                activeTab === 'branches' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+                activeTab === 'branches' ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}>
                 {branches.length}
               </span>
@@ -521,8 +521,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             onClick={() => setActiveTab('services')}
             className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'services'
-                ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <span>Services & Paiements</span>
@@ -532,12 +532,12 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             onClick={() => setActiveTab('reviews')}
             className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'reviews'
-                ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <span>Avis Clients ({businessReviews.length})</span>
-            <span className="bg-amber-100 text-amber-800 text-xs px-1.5 py-0.5 rounded font-extrabold">
+            <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs px-1.5 py-0.5 rounded font-extrabold">
               ★ {business.rating}
             </span>
           </button>
@@ -546,8 +546,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             onClick={() => setActiveTab('report')}
             className={`py-3 border-b-2 transition-all flex items-center gap-1.5 ml-auto text-xs font-semibold whitespace-nowrap shrink-0 ${
               activeTab === 'report'
-                ? 'border-rose-500 text-rose-600'
-                : 'border-transparent text-slate-400 hover:text-rose-500'
+                ? 'border-rose-500 text-rose-600 dark:text-rose-400'
+                : 'border-transparent text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -565,50 +565,50 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               {/* Left Column: Description & Gallery */}
               <div className="md:col-span-2 space-y-6">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2">
                     À propos de l'établissement
                   </h3>
-                  <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">
+                  <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line">
                     {business.description}
                   </p>
                 </div>
 
                 {/* Key Legal / Administrative Info */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200/80 dark:border-slate-700 text-xs">
                   <div>
-                    <span className="text-slate-400 block font-medium">Raison sociale</span>
-                    <span className="font-bold text-slate-800 truncate block">
+                    <span className="text-slate-400 dark:text-slate-500 block font-medium">Raison sociale</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
                       {business.legalName || business.name}
                     </span>
                   </div>
 
                   {business.creationYear && (
                     <div>
-                      <span className="text-slate-400 block font-medium">Année de création</span>
-                      <span className="font-bold text-slate-800">{business.creationYear}</span>
+                      <span className="text-slate-400 dark:text-slate-500 block font-medium">Année de création</span>
+                      <span className="font-bold text-slate-800 dark:text-slate-100">{business.creationYear}</span>
                     </div>
                   )}
 
                   {business.nif && (
                     <div>
-                      <span className="text-slate-400 block font-medium">NIF (Gabon)</span>
-                      <span className="font-mono font-bold text-slate-800">{business.nif}</span>
+                      <span className="text-slate-400 dark:text-slate-500 block font-medium">NIF (Gabon)</span>
+                      <span className="font-mono font-bold text-slate-800 dark:text-slate-100">{business.nif}</span>
                     </div>
                   )}
 
                   <div>
-                    <span className="text-slate-400 block font-medium">Statut de vérification</span>
-                    <span className="font-bold text-emerald-700">Certifié conforme</span>
+                    <span className="text-slate-400 dark:text-slate-500 block font-medium">Statut de vérification</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">Certifié conforme</span>
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block font-medium">Province</span>
-                    <span className="font-bold text-slate-800">{business.location.province}</span>
+                    <span className="text-slate-400 dark:text-slate-500 block font-medium">Province</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100">{business.location.province}</span>
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block font-medium">Ville & Quartier</span>
-                    <span className="font-bold text-slate-800">{business.location.city}</span>
+                    <span className="text-slate-400 dark:text-slate-500 block font-medium">Ville & Quartier</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100">{business.location.city}</span>
                   </div>
                 </div>
 
@@ -616,10 +616,10 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 {business.images && business.images.filter(Boolean).length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
-                      <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                         Galerie photos ({business.images.filter(Boolean).length})
                       </h3>
-                      <span className="text-[11px] text-emerald-700 font-semibold cursor-pointer">
+                      <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold cursor-pointer">
                         Cliquez pour agrandir
                       </span>
                     </div>
@@ -628,7 +628,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                         <div
                           key={i}
                           onClick={() => setLightboxIndex(i)}
-                          className="relative h-28 w-full rounded-xl overflow-hidden border border-slate-200 cursor-pointer group hover:border-emerald-500 shadow-2xs transition-all bg-slate-100"
+                          className="relative h-28 w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 cursor-pointer group hover:border-emerald-500 shadow-2xs transition-all bg-slate-100 dark:bg-slate-800"
                         >
                           <img
                             src={img}
@@ -649,46 +649,46 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               <div className="space-y-6">
                 
                 {/* Location Card with Leaflet Mini-map */}
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                <div className="bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <Compass className="w-4 h-4 text-emerald-600" />
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                      <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       Localisation & GPS
                     </h4>
                     {business.gpsPrecision === 'exact' ? (
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-emerald-600" />
+                      <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70 flex items-center gap-1">
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         GPS Exact Vérifié
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3 text-amber-600" />
+                      <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/60 flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                         Position Approximative
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-slate-600">
-                    📍 <strong>{business.location.district ? `${business.location.district}, ` : ''}</strong>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    📍 <strong className="text-slate-800 dark:text-slate-200">{business.location.district ? `${business.location.district}, ` : ''}</strong>
                     {business.location.address}, {business.location.city} ({business.location.province})
                   </p>
 
                   <div 
                     ref={miniMapRef} 
-                    className="w-full h-36 rounded-lg overflow-hidden border border-slate-200 z-0"
+                    className="w-full h-36 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 z-0"
                   />
 
                   {/* Coordinates Info & 1-click Copy */}
-                  <div className="bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] font-mono flex items-center justify-between">
+                  <div className="bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-mono flex items-center justify-between">
                     <div>
-                      <div className="text-slate-800 font-bold">{formattedGps.decimal}</div>
-                      <div className="text-slate-500 text-[10px]">{formattedGps.dms}</div>
+                      <div className="text-slate-800 dark:text-slate-100 font-bold">{formattedGps.decimal}</div>
+                      <div className="text-slate-500 dark:text-slate-400 text-[10px]">{formattedGps.dms}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCopyGpsCoords(business.location.coordinates.lat, business.location.coordinates.lng)}
                       className={`px-2.5 py-1 text-xs font-bold rounded-md flex items-center gap-1 transition-colors ${
-                        copiedGps ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        copiedGps ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
                       title="Copier les coordonnées GPS"
                     >
@@ -712,21 +712,21 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       href={getGoogleMapsSearchUrl(business.location.coordinates.lat, business.location.coordinates.lng)}
                       target="_blank"
                       rel="noreferrer"
-                      className="py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                      className="py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                       <span>Google Maps</span>
                     </a>
                   </div>
 
                   {/* Multi-Branch Quick Link Banner */}
                   {branches.length > 0 && (
-                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs space-y-1.5">
-                      <div className="flex items-center gap-1.5 font-bold text-blue-900">
-                        <Layers className="w-4 h-4 text-blue-600" />
+                    <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-lg text-xs space-y-1.5">
+                      <div className="flex items-center gap-1.5 font-bold text-blue-900 dark:text-blue-200">
+                        <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         <span>Réseau de {branches.length} agences au Gabon</span>
                       </div>
-                      <p className="text-[11px] text-blue-700">
+                      <p className="text-[11px] text-blue-700 dark:text-blue-300">
                         Cette entreprise est implantée dans plusieurs villes et provinces gabonaises.
                       </p>
                       <button
@@ -741,24 +741,24 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 </div>
 
                 {/* Opening Hours */}
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <div className="bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-emerald-600" />
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       Horaires d'ouverture
                     </h4>
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                      openStatus.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      openStatus.isOpen ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
                     }`}>
                       {openStatus.statusText}
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/60 text-xs">
+                  <div className="divide-y divide-slate-200/60 dark:divide-slate-700 text-xs">
                     {Object.entries(business.details.openingHours).map(([days, hours]) => (
                       <div key={days} className="py-2 flex items-center justify-between">
-                        <span className="text-slate-600 font-medium">{days}</span>
-                        <span className="font-bold text-slate-900">{hours}</span>
+                        <span className="text-slate-600 dark:text-slate-400 font-medium">{days}</span>
+                        <span className="font-bold text-slate-900 dark:text-slate-100">{hours}</span>
                       </div>
                     ))}
                   </div>
@@ -766,8 +766,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
                 {/* Social Networks Links */}
                 {(business.contact.facebook || business.contact.instagram || business.contact.linkedin) && (
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
+                  <div className="bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2">
                       Réseaux officiels
                     </h4>
                     <div className="flex items-center gap-2">
@@ -776,7 +776,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           href={business.contact.facebook}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                          className="p-2 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950/90 rounded-lg transition-colors"
                         >
                           <Facebook className="w-4 h-4" />
                         </a>
@@ -786,7 +786,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           href={business.contact.instagram}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                          className="p-2 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/90 rounded-lg transition-colors"
                         >
                           <Instagram className="w-4 h-4" />
                         </a>
@@ -796,7 +796,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           href={business.contact.linkedin}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 bg-sky-50 text-sky-600 hover:bg-sky-100 rounded-lg transition-colors"
+                          className="p-2 bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-950/90 rounded-lg transition-colors"
                         >
                           <Linkedin className="w-4 h-4" />
                         </a>
@@ -841,10 +841,10 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               </div>
 
               {branches.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
-                  <Layers className="w-10 h-10 text-slate-400 mx-auto" />
-                  <h4 className="font-bold text-slate-800">Aucune agence secondaire enregistrée</h4>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-3">
+                  <Layers className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto" />
+                  <h4 className="font-bold text-slate-800 dark:text-slate-100">Aucune agence secondaire enregistrée</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                     Cette entreprise n'a pas encore configuré d'agences multiples. Son point de contact principal est situé à {business.location.city}.
                   </p>
                 </div>
@@ -852,28 +852,28 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 <>
                   {/* Interactive Multi-Agency Leaflet Map */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                       <span className="flex items-center gap-1.5">
-                        <Compass className="w-4 h-4 text-emerald-600" />
+                        <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         Carte interactive de l'ensemble des agences au Gabon
                       </span>
-                      <span className="text-[11px] text-slate-500 font-normal">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                         Cliquez sur un marqueur ou sur « Voir sur la carte » d'une agence
                       </span>
                     </div>
 
                     <div 
                       ref={branchesMapRef} 
-                      className="w-full h-72 sm:h-80 rounded-2xl border border-slate-300 overflow-hidden shadow-inner z-0"
+                      className="w-full h-72 sm:h-80 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner z-0"
                     />
 
-                    <div className="flex items-center gap-4 text-[11px] font-semibold text-slate-500 pt-1">
+                    <div className="flex items-center gap-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400 pt-1">
                       <span className="flex items-center gap-1.5">
                         <span className="w-3 h-3 rounded-full bg-emerald-600" />
                         Siège / Agence Principale
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-slate-800" />
+                        <span className="w-3 h-3 rounded-full bg-slate-800 dark:bg-slate-500" />
                         Agences régionales
                       </span>
                       <span className="flex items-center gap-1.5">
@@ -886,13 +886,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   {/* Filter & Search Bar */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
                     <div className="relative flex-1 max-w-sm">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={branchSearch}
                         onChange={e => setBranchSearch(e.target.value)}
                         placeholder="Rechercher une agence, ville, quartier..."
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
@@ -901,8 +901,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                         onClick={() => setSelectedBranchProvince('all')}
                         className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                           selectedBranchProvince === 'all'
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-slate-900 dark:bg-emerald-600 text-white'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
                         Toutes les provinces ({branches.length})
@@ -918,7 +918,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                             className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
                               selectedBranchProvince === provCode
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             <span>{prov ? prov.name : provCode}</span>
@@ -940,10 +940,10 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       return (
                         <div 
                           key={br.id}
-                          className={`p-4 rounded-2xl border transition-all space-y-3 bg-white ${
+                          className={`p-4 rounded-2xl border transition-all space-y-3 bg-white dark:bg-slate-800/60 ${
                             br.isMainBranch
-                              ? 'border-emerald-300 ring-1 ring-emerald-200 shadow-sm'
-                              : 'border-slate-200 hover:border-slate-300 hover:shadow-xs'
+                              ? 'border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-200 dark:ring-emerald-800/60 shadow-sm'
+                              : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-xs'
                           }`}
                         >
                           {/* Card Header */}
@@ -951,64 +951,64 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                             <div>
                               <div className="flex items-center gap-1.5 flex-wrap mb-1">
                                 {br.isMainBranch && (
-                                  <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200">
+                                  <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
                                     ★ Siège / Agence Principale
                                   </span>
                                 )}
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                                  br.status === 'open' ? 'bg-slate-100 text-slate-700' : 'bg-rose-100 text-rose-800'
+                                  br.status === 'open' ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
                                 }`}>
                                   {br.status === 'open' ? 'En activité' : 'Fermée temporairement'}
                                 </span>
                                 {br.code && (
-                                  <span className="text-[10px] font-mono text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
+                                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                                     {br.code}
                                   </span>
                                 )}
                               </div>
-                              <h4 className="font-extrabold text-slate-900 text-sm">
+                              <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
                                 {br.name}
                               </h4>
                             </div>
 
                             {/* GPS Status Badge */}
                             {br.gpsPrecision === 'exact' ? (
-                              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded flex items-center gap-1 shrink-0" title="Coordonnées réelles du bâtiment physique">
-                                <Check className="w-3 h-3 text-emerald-600" />
+                              <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 rounded flex items-center gap-1 shrink-0" title="Coordonnées réelles du bâtiment physique">
+                                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                 GPS Exact
                               </span>
                             ) : (
-                              <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded flex items-center gap-1 shrink-0" title="Position approximative de la zone">
-                                <AlertTriangle className="w-3 h-3 text-amber-600" />
+                              <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded flex items-center gap-1 shrink-0" title="Position approximative de la zone">
+                                <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                                 GPS Approx
                               </span>
                             )}
                           </div>
 
                           {/* Address & District */}
-                          <div className="text-xs text-slate-600 space-y-1">
+                          <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1">
                             <p className="flex items-start gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                              <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" />
                               <span>
-                                {br.location.district ? <strong>{br.location.district}, </strong> : ''}
-                                {br.location.address} — <strong className="text-slate-800">{br.location.city}</strong> ({br.location.province})
+                                {br.location.district ? <strong className="text-slate-800 dark:text-slate-200">{br.location.district}, </strong> : ''}
+                                {br.location.address} — <strong className="text-slate-800 dark:text-slate-200">{br.location.city}</strong> ({br.location.province})
                               </span>
                             </p>
                           </div>
 
                           {/* Contacts & Live Status */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-700/70">
                             <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Téléphone direct</span>
-                              <a href={`tel:${br.contact.phone}`} className="font-bold text-slate-800 hover:text-emerald-700 flex items-center gap-1 mt-0.5">
-                                <Phone className="w-3 h-3 text-emerald-600" />
+                              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Téléphone direct</span>
+                              <a href={`tel:${br.contact.phone}`} className="font-bold text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 flex items-center gap-1 mt-0.5">
+                                <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                 {formatGabonPhone(br.contact.phone)}
                               </a>
                             </div>
 
                             <div>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Statut d'ouverture</span>
-                              <span className="flex items-center gap-1.5 font-semibold text-slate-700 mt-0.5">
+                              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Statut d'ouverture</span>
+                              <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300 mt-0.5">
                                 <span className={`w-2 h-2 rounded-full ${branchOpen.isOpen ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                                 {branchOpen.statusText}
                               </span>
@@ -1016,12 +1016,12 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           </div>
 
                           {/* Coordinates Preview */}
-                          <div className="p-2 bg-slate-50 rounded-lg text-[10px] font-mono text-slate-600 flex items-center justify-between">
+                          <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg text-[10px] font-mono text-slate-600 dark:text-slate-300 flex items-center justify-between border border-slate-200/70 dark:border-slate-700">
                             <span>GPS: {gpsFmt.decimal}</span>
                             <button
                               type="button"
                               onClick={() => handleCopyGpsCoords(br.location.coordinates.lat, br.location.coordinates.lng)}
-                              className="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1"
+                              className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 font-bold flex items-center gap-1"
                             >
                               <Copy className="w-3 h-3" />
                               <span>Copier</span>
@@ -1033,9 +1033,9 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleZoomToBranch(br)}
-                              className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                              className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700"
                             >
-                              <MapPin className="w-3.5 h-3.5 text-slate-600" />
+                              <MapPin className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
                               <span>Voir sur la carte</span>
                             </button>
 
@@ -1062,28 +1062,28 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           {activeTab === 'services' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Services & Produits */}
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-emerald-600" />
+              <div className="bg-slate-50 dark:bg-slate-800/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   Prestations & Services proposés
                 </h3>
                 <ul className="space-y-2.5">
                   {business.details.services.map((service, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 mt-1.5 shrink-0" />
                       <span>{service}</span>
                     </li>
                   ))}
                 </ul>
 
                 {business.details.facilities && (
-                  <div className="mt-6 pt-5 border-t border-slate-200">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5">
+                  <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2.5">
                       Équipements & Commodités
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {business.details.facilities.map((fac, idx) => (
-                        <span key={idx} className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1 rounded-lg">
+                        <span key={idx} className="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1 rounded-lg">
                           ✓ {fac}
                         </span>
                       ))}
@@ -1093,12 +1093,12 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               </div>
 
               {/* Payment Methods Gabon */}
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-emerald-600" />
+              <div className="bg-slate-50 dark:bg-slate-800/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   Moyens de paiement acceptés
                 </h3>
-                <p className="text-xs text-slate-500 mb-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
                   Réglez vos achats ou prestations selon vos préférences au Gabon :
                 </p>
 
@@ -1111,13 +1111,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                         key={idx}
                         className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-bold ${
                           isAirtel
-                            ? 'bg-red-50/80 border-red-200 text-red-900'
+                            ? 'bg-red-50/80 dark:bg-red-950/50 border-red-200 dark:border-red-800/70 text-red-900 dark:text-red-200'
                             : isMoov
-                            ? 'bg-blue-50/80 border-blue-200 text-blue-900'
-                            : 'bg-white border-slate-200 text-slate-800'
+                            ? 'bg-blue-50/80 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800/70 text-blue-900 dark:text-blue-200'
+                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'
                         }`}
                       >
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{method}</span>
                       </div>
                     );
@@ -1132,7 +1132,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             <div className="space-y-6">
               
               {/* Ratings Summary Header */}
-              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-700/60">
                 <div className="flex items-center gap-4 text-center sm:text-left">
                   <div className="text-4xl font-black text-amber-400">
                     {business.rating}
@@ -1158,40 +1158,40 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               </div>
 
               {/* Add Review Form */}
-              <form onSubmit={handleReviewSubmit} className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
-                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <form onSubmit={handleReviewSubmit} className="bg-slate-50 dark:bg-slate-800/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
                   Publier votre avis sur cet établissement
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Votre Nom & Prénom</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre Nom & Prénom</label>
                     <input
                       type="text"
                       required
                       value={authorName}
                       onChange={e => setAuthorName(e.target.value)}
                       placeholder="Ex : Guy Ondo"
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Votre Ville de résidence</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre Ville de résidence</label>
                     <input
                       type="text"
                       value={authorCity}
                       onChange={e => setAuthorCity(e.target.value)}
                       placeholder="Ex : Libreville, Port-Gentil, Franceville..."
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
 
                 {/* Rating selection */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Votre évaluation globale</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre évaluation globale</label>
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map(st => (
                       <button
@@ -1199,13 +1199,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                         key={st}
                         onClick={() => setRating(st)}
                         className={`p-1.5 rounded-lg transition-transform hover:scale-110 ${
-                          st <= rating ? 'text-amber-500' : 'text-slate-300'
+                          st <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'
                         }`}
                       >
                         <Star className="w-6 h-6 fill-current" />
                       </button>
                     ))}
-                    <span className="text-xs font-bold text-slate-700 ml-2">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-2">
                       {rating} / 5 étoiles
                     </span>
                   </div>
@@ -1213,20 +1213,20 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
                 {/* Comment */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Votre commentaire détaillé</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre commentaire détaillé</label>
                   <textarea
                     required
                     rows={3}
                     value={comment}
                     onChange={e => setComment(e.target.value)}
                     placeholder="Qualité de service, accueil, ponctualité, respect des tarifs..."
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
                 {reviewSuccess && (
-                  <div className="p-3 bg-emerald-50 text-emerald-800 text-xs font-semibold rounded-lg border border-emerald-200 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs font-semibold rounded-lg border border-emerald-200 dark:border-emerald-800 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>Votre avis a été publié avec succès et contribue à la réputation de l'entreprise !</span>
                   </div>
                 )}
@@ -1243,25 +1243,25 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
               {/* Existing Reviews List */}
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Tous les commentaires ({businessReviews.length})
                 </h4>
 
                 {businessReviews.length === 0 ? (
-                  <p className="text-xs text-slate-500 italic py-4 text-center">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 italic py-4 text-center">
                     Aucun avis pour le moment. Soyez le premier à donner votre avis !
                   </p>
                 ) : (
                   businessReviews.map(rev => (
-                    <div key={rev.id} className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                    <div key={rev.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50 space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center">
                             {rev.authorName.charAt(0)}
                           </div>
                           <div>
-                            <span className="font-bold text-xs text-slate-900 block">{rev.authorName}</span>
-                            <span className="text-[10px] text-slate-400">{rev.authorCity || 'Gabon'} • {new Date(rev.createdAt).toLocaleDateString('fr-FR')}</span>
+                            <span className="font-bold text-xs text-slate-900 dark:text-slate-100 block">{rev.authorName}</span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500">{rev.authorCity || 'Gabon'} • {new Date(rev.createdAt).toLocaleDateString('fr-FR')}</span>
                           </div>
                         </div>
 
@@ -1269,24 +1269,24 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           {[1, 2, 3, 4, 5].map(s => (
                             <Star
                               key={s}
-                              className={`w-3.5 h-3.5 ${s <= rev.rating ? 'fill-current' : 'text-slate-200'}`}
+                              className={`w-3.5 h-3.5 ${s <= rev.rating ? 'fill-current' : 'text-slate-200 dark:text-slate-700'}`}
                             />
                           ))}
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-700 leading-relaxed">
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         {rev.comment}
                       </p>
 
                       {/* Business Response if any */}
                       {rev.businessResponse && (
-                        <div className="mt-3 p-3 rounded-lg bg-emerald-50/70 border border-emerald-100 text-xs">
-                          <div className="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <div className="mt-3 p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/70 text-xs">
+                          <div className="font-bold text-emerald-900 dark:text-emerald-300 mb-1 flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             Réponse de {business.name} :
                           </div>
-                          <p className="text-slate-700 italic">
+                          <p className="text-slate-700 dark:text-slate-300 italic">
                             "{rev.businessResponse.comment}"
                           </p>
                         </div>
@@ -1301,24 +1301,24 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           {/* TAB 4: SIGNALEMENT D'ERREURS */}
           {activeTab === 'report' && (
             <div className="max-w-xl mx-auto py-4">
-              <form onSubmit={handleReportSubmit} className="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
-                <div className="flex items-center gap-2 text-rose-600">
+              <form onSubmit={handleReportSubmit} className="bg-slate-50 dark:bg-slate-800/70 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+                <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
-                  <h3 className="font-bold text-sm text-slate-900">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                     Signaler une information incorrecte
                   </h3>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   Aidez la communauté gabonaise à maintenir un annuaire de qualité. Votre signalement sera vérifié par notre équipe de modération.
                 </p>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Motif du signalement</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Motif du signalement</label>
                   <select
                     value={reportReason}
                     onChange={e => setReportReason(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   >
                     <option value="wrong_address">Adresse ou localisation GPS erronée</option>
                     <option value="wrong_phone">Numéro de téléphone non fonctionnel</option>
@@ -1329,30 +1329,30 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Détails de l'anomalie constatée</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Détails de l'anomalie constatée</label>
                   <textarea
                     required
                     rows={3}
                     value={reportDetails}
                     onChange={e => setReportDetails(e.target.value)}
                     placeholder="Précisez la bonne adresse, le bon numéro ou la raison de votre signalement..."
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Votre email (optionnel, pour suivi)</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre email (optionnel, pour suivi)</label>
                   <input
                     type="email"
                     value={reporterEmail}
                     onChange={e => setReporterEmail(e.target.value)}
                     placeholder="votre-email@domaine.ga"
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
                 {reportSubmitted ? (
-                  <div className="p-3 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200">
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-lg border border-emerald-200 dark:border-emerald-800">
                     Merci ! Votre signalement a été transmis à l'équipe d'administration de Gabon Business Map.
                   </div>
                 ) : (

@@ -66,6 +66,38 @@ export default function App() {
   const [isAiAssistantOpen, setIsAiAssistantOpen] = useState(false);
   const [adminManagingBiz, setAdminManagingBiz] = useState<Business | null>(null);
 
+  // Theme State (Light / Dark)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('gbm_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch {
+      // ignore
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('gbm_theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   // Dynamic SEO Synchronization
   useDynamicSEO(activeTab, selectedBusiness);
 
@@ -637,7 +669,7 @@ export default function App() {
   ) || null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       
       {/* 1. TOP GLOBAL NAVBAR */}
       <Navbar
@@ -653,6 +685,8 @@ export default function App() {
         }}
         onLogout={handleLogout}
         comparisonCount={comparedBusinesses.length}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* 2. DYNAMIC PAGE VIEW */}
@@ -755,12 +789,12 @@ export default function App() {
               authToken={authToken}
             />
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 bg-white rounded-3xl border border-slate-200 shadow-xl text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200">
+            <div className="max-w-md mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-200 dark:border-rose-800/70">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h2 className="text-lg font-black text-slate-900">Accès Administrateur Restreint</h2>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <h2 className="text-lg font-black text-slate-900 dark:text-slate-100">Accès Administrateur Restreint</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Cet espace est strictement réservé à la direction générale et aux modérateurs de la plateforme Gabon Business Map.
               </p>
               <button
@@ -797,12 +831,12 @@ export default function App() {
                 }}
               />
             ) : (
-              <div className="max-w-lg mx-auto my-16 p-8 bg-white rounded-3xl border border-slate-200 shadow-xl text-center space-y-4">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200">
+              <div className="max-w-lg mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200 dark:border-blue-800/70">
                   <Building className="w-7 h-7" />
                 </div>
-                <h2 className="text-xl font-black text-slate-900">Bienvenue dans votre Espace Propriétaire</h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">Bienvenue dans votre Espace Propriétaire</h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   Aucune entreprise n'est actuellement rattachée à votre compte ({currentUser.email || 'connecté'}).
                   Inscrivez votre premier établissement pour configurer son siège, ses agences secondaires, sa galerie photo et ses coordonnées GPS certifiées.
                 </p>
@@ -815,12 +849,12 @@ export default function App() {
               </div>
             )
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 bg-white rounded-3xl border border-slate-200 shadow-xl text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200">
+            <div className="max-w-md mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200 dark:border-blue-800/70">
                 <Building className="w-7 h-7" />
               </div>
-              <h2 className="text-lg font-black text-slate-900">Espace Entreprise Réservé</h2>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <h2 className="text-lg font-black text-slate-900 dark:text-slate-100">Espace Entreprise Réservé</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Connectez-vous avec votre compte propriétaire pour gérer votre réseau d'agences, vos coordonnées GPS et vos statistiques.
               </p>
               <button

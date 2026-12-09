@@ -54,9 +54,10 @@ import {
   dbGetPlatformSettings,
   dbUpdatePlatformSettings,
   dbGetUsers,
-  dbUpdateUserRole,
-  filterBusinesses
+  filterBusinesses,
+  sanitizeDbErrorMessage
 } from './src/server/db.ts';
+import { createUpdateUserRoleHandler } from './src/server/roleUpdateHandler.ts';
 import { 
   executeSuperAdminBootstrap, 
   isBootstrapActive,
@@ -181,8 +182,8 @@ export async function getAuthenticatedUser(req: Request): Promise<ServerUser | n
         };
         return mappedUser;
       }
-    } catch (e) {
-      console.error('Erreur vérification token Supabase:', e);
+    } catch (e: any) {
+      console.error('Erreur vérification token Supabase:', sanitizeDbErrorMessage(e));
     }
   }
 
@@ -396,23 +397,63 @@ app.get('/api/auth/me', async (req: Request, res: Response) => {
   });
 });
 
-// Health check
+// Health check (real lightweight Supabase query to verify connectivity and keep project active)
 app.get('/api/health', async (_req: Request, res: Response) => {
-  let count = 0;
-  let dbStatus = 'connected';
-  try {
-    const businesses = await dbGetAllBusinesses();
-    count = businesses.length;
-  } catch (err: any) {
-    dbStatus = 'schema_pending_or_unmigrated';
+  const startedAt = Date.now();
+  const timestamp = new Date().toISOString();
+
+  if (!isServerSupabaseConfigured() || !supabaseServer) {
+    res.status(503).json({
+      status: 'error',
+      app: 'Gabon Business Map API',
+      database: 'unconfigured',
+      error: 'Supabase non configuré sur le serveur.',
+      latencyMs: Date.now() - startedAt,
+      timestamp
+    });
+    return;
   }
-  res.json({
-    status: 'ok',
-    app: 'Gabon Business Map API',
-    database: dbStatus,
-    businessesCount: count,
-    timestamp: new Date().toISOString()
-  });
+
+  try {
+    const { count, error } = await supabaseServer
+      .from('businesses')
+      .select('id', { count: 'exact' })
+      .limit(1);
+
+    if (error) {
+      const cleanErr = sanitizeDbErrorMessage(error);
+      console.warn('[Health] Échec vérification Supabase:', cleanErr);
+      res.status(503).json({
+        status: 'degraded',
+        app: 'Gabon Business Map API',
+        database: 'unavailable',
+        error: cleanErr,
+        latencyMs: Date.now() - startedAt,
+        timestamp
+      });
+      return;
+    }
+
+    res.status(200).json({
+      status: 'ok',
+      app: 'Gabon Business Map API',
+      database: 'connected',
+      businessesCount: typeof count === 'number' ? count : 0,
+      latencyMs: Date.now() - startedAt,
+      timestamp
+    });
+  } catch (err: any) {
+    const cleanErr = sanitizeDbErrorMessage(err);
+    console.warn('[Health] Exception vérification Supabase:', cleanErr);
+    res.status(503).json({
+      status: 'degraded',
+      app: 'Gabon Business Map API',
+      database: 'unavailable',
+      error: cleanErr,
+      latencyMs: Date.now() - startedAt,
+      timestamp
+    });
+  }
 });
 
 // Vérifie si l'accès HTTP local exceptionnel au bootstrap est explicitement activé sur boucle locale sans proxy
@@ -1384,33 +1425,29 @@ app.get('/api/admin/users', requireAdmin, async (req: Request, res: Response) =>
   }
 });
 
-// PUT /api/admin/users/:id/role (requireAdmin)
-app.put('/api/admin/users/:id/role', requireAdmin, async (req: Request, res: Response) => {
-  const targetId = req.params.id;
-  const { role, adminRole } = req.body;
-  const admin = (req as any).user as ServerUser;
-
-  try {
-    const success = await dbUpdateUserRole(targetId, role, adminRole, admin);
-    if (!success) {
-      res.status(404).json({ error: 'Impossible de mettre à jour le rôle (utilisateur introuvable ou table non migrée).' });
-      return;
-    }
-
-    await logAdminAction(
-      admin,
-      'update_user',
-      'user',
-      targetId,
-      `Utilisateur ${targetId}`,
-      `Modification du rôle par l'administrateur : ${role} (${adminRole || 'aucun rôle admin'})`
-    );
-
-    res.json({ success: true, message: 'Rôle mis à jour' });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
+// PUT /api/admin/users/:id/role (requireAdmin + strict super_admin RBAC)
+app.put(
+  '/api/admin/users/:id/role',
+  requireAdmin,
+  createUpdateUserRoleHandler({
+    logAction: (caller, action, targetType, targetId, targetName, details) =>
+      logAdminAction(
+        {
+          id: caller.id,
+          name: caller.name,
+          email: caller.email,
+          role: caller.role,
+          adminRole: caller.adminRole,
+          ownedBusinessIds: []
+        },
+        action,
+        targetType,
+        targetId,
+        targetName,
+        details
+      )
+  })
+);
 
 // GET /api/admin/settings (requireAdmin)
 app.get('/api/admin/settings', requireAdmin, async (_req: Request, res: Response) => {
@@ -1452,8 +1489,14 @@ app.post('/api/ai-assistant', async (req: Request, res: Response) => {
     }
 
     console.log('[AI] Received message:', message.slice(0, 50));
-    // Grounding dynamique issu de la base de données PostgreSQL
-    const businesses = await dbGetAllBusinesses();
+    // Grounding dynamique issu de la base de données PostgreSQL avec repli résilient
+    let businesses: Business[] = [];
+    try {
+      businesses = await dbGetAllBusinesses();
+    } catch (dbErr: any) {
+      console.warn('[AI] Base Supabase temporairement indisponible, bascule sur le répertoire local:', sanitizeDbErrorMessage(dbErr));
+      businesses = filterBusinesses(INITIAL_BUSINESSES, { verifiedOnly: true });
+    }
     console.log('[AI] Businesses count:', businesses.length);
     const businessesContext = businesses.map(b => ({
       id: b.id,
@@ -1489,7 +1532,7 @@ ${JSON.stringify(businessesContext, null, 2)}
     console.log('[AI] aiClient exists:', Boolean(aiClient));
 
     let replyText = '';
-    const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
 
     if (aiClient) {
       for (const model of candidateModels) {
@@ -1553,10 +1596,11 @@ ${JSON.stringify(businessesContext, null, 2)}
       matchedBusinesses
     });
   } catch (error: any) {
-    console.error('AI Assistant error:', error);
+    const cleanErrorMsg = sanitizeDbErrorMessage(error);
+    console.error('AI Assistant error:', cleanErrorMsg);
     res.status(500).json({
       error: 'Erreur lors de la génération de réponse de l’assistant IA.',
-      details: error.message || String(error)
+      details: cleanErrorMsg
     });
   }
 });

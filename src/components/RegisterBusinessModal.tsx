@@ -306,22 +306,22 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div
-        className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
               <Building className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-extrabold text-base sm:text-lg text-slate-900">
+              <h2 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-slate-100">
                 Référencer une entreprise au Gabon
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Enregistrement sécurisé dans PostgreSQL avec stockage des médias sur business-media
               </p>
             </div>
@@ -329,7 +329,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors"
+            className="p-2 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -337,11 +337,11 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
 
         {/* Multi-step Navigation Tracker */}
         {isAuthenticated && !isSubmitted && (
-          <div className="px-6 py-3 bg-white border-b border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500 shrink-0">
-            <div className={`flex items-center gap-1.5 ${currentStep >= 1 ? 'text-emerald-700' : ''}`}>
+          <div className="px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">
+            <div className={`flex items-center gap-1.5 ${currentStep >= 1 ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
-                  currentStep >= 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200'
+                  currentStep >= 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 1
@@ -349,12 +349,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
               <span>Identité & Médias</span>
             </div>
 
-            <div className="w-8 h-px bg-slate-200" />
+            <div className="w-8 h-px bg-slate-200 dark:bg-slate-700" />
 
-            <div className={`flex items-center gap-1.5 ${currentStep >= 2 ? 'text-emerald-700' : ''}`}>
+            <div className={`flex items-center gap-1.5 ${currentStep >= 2 ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
-                  currentStep >= 2 ? 'bg-emerald-600 text-white' : 'bg-slate-200'
+                  currentStep >= 2 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 2
@@ -362,12 +362,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
               <span>Position GPS & Carte</span>
             </div>
 
-            <div className="w-8 h-px bg-slate-200" />
+            <div className="w-8 h-px bg-slate-200 dark:bg-slate-700" />
 
-            <div className={`flex items-center gap-1.5 ${currentStep >= 3 ? 'text-emerald-700' : ''}`}>
+            <div className={`flex items-center gap-1.5 ${currentStep >= 3 ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
-                  currentStep >= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200'
+                  currentStep >= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 3
@@ -381,15 +381,15 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {!isAuthenticated ? (
             <div className="py-10 px-4 text-center space-y-4 max-w-md mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <Lock className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-black text-slate-900">
+              <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
                 Connexion requise pour créer une fiche entreprise
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Pour protéger l'annuaire national et associer votre entreprise ainsi que ses images (bucket{' '}
-                <code className="font-mono text-emerald-700">business-media</code>) à votre compte propriétaire,
+                <code className="font-mono text-emerald-700 dark:text-emerald-400">business-media</code>) à votre compte propriétaire,
                 veuillez d'abord vous connecter ou créer un compte gratuit.
               </p>
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
@@ -409,7 +409,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:w-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-colors"
                 >
                   Fermer
                 </button>
@@ -417,16 +417,16 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
             </div>
           ) : isSubmitted ? (
             <div className="py-12 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto animate-bounce">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-black text-slate-900">
+              <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">
                 {createdBusiness?.status === 'verified'
                   ? 'Entreprise enregistrée et publiée !'
                   : 'Demande transmise avec succès !'}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                <span className="font-bold text-slate-900">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                <span className="font-bold text-slate-900 dark:text-slate-100">
                   {createdBusiness?.name || name}
                 </span>{' '}
                 {createdBusiness?.status === 'verified'
@@ -441,7 +441,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Nom commercial de l'entreprise *
                       </label>
                       <input
@@ -450,12 +450,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={name}
                         onChange={e => setName(e.target.value)}
                         placeholder="Ex : Supermarché Mbolo, Garage du Littoral..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Raison sociale officielle (si différente)
                       </label>
                       <input
@@ -463,20 +463,20 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={legalName}
                         onChange={e => setLegalName(e.target.value)}
                         placeholder="Ex : Mbolo Distribution S.A."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Secteur d'activité principal *
                       </label>
                       <select
                         value={category}
                         onChange={e => setCategory(e.target.value as BusinessCategory)}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-semibold"
                       >
                         {CATEGORIES.map(cat => (
                           <option key={cat.id} value={cat.id}>
@@ -487,7 +487,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Sous-catégorie ou Spécialité
                       </label>
                       <input
@@ -495,14 +495,14 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={subCategory}
                         onChange={e => setSubCategory(e.target.value)}
                         placeholder="Ex : Grande distribution, Clinique dentaire, Audit..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Numéro d'Identification Fiscale (NIF Gabon)
                       </label>
                       <input
@@ -510,12 +510,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={nif}
                         onChange={e => setNif(e.target.value)}
                         placeholder="Ex : GA-1234567-LIB"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-mono"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-mono"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Année de création
                       </label>
                       <input
@@ -525,13 +525,13 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={creationYear}
                         onChange={e => setCreationYear(e.target.value)}
                         placeholder="Ex : 2018"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Description de l'activité & Histoire *
                     </label>
                     <textarea
@@ -540,19 +540,19 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                       value={description}
                       onChange={e => setDescription(e.target.value)}
                       placeholder="Présentez votre entreprise, ses atouts, ses produits et sa mission auprès des clients gabonais..."
-                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
 
                   {/* Médias Supabase Storage (business-media) */}
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <ImageIcon className="w-4 h-4 text-emerald-600" />
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                        <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         Identité Visuelle & Photos (Bucket business-media)
                       </span>
                       {uploadingMedia && (
-                        <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           Téléversement en cours...
                         </span>
@@ -560,7 +560,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                     </div>
 
                     {mediaError && (
-                      <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-1.5">
+                      <div className="p-2.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-200 flex items-center gap-1.5">
                         <AlertCircle className="w-4 h-4 shrink-0" />
                         <span>{mediaError}</span>
                       </div>
@@ -568,22 +568,22 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {/* Logo */}
-                      <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {logo && logo.trim() ? (
                             <img
                               src={logo}
                               alt="Logo"
-                              className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                              className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                             />
                           ) : (
-                            <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                            <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 shrink-0">
                               <Building className="w-5 h-5" />
                             </div>
                           )}
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-800 block">Logo (1:1)</span>
-                            <span className="text-[10px] text-slate-500 truncate block">
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block">Logo (1:1)</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate block">
                               {logo ? 'Téléversé ✓' : 'JPG, PNG ou WEBP'}
                             </span>
                           </div>
@@ -592,7 +592,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                           type="button"
                           disabled={uploadingMedia}
                           onClick={() => logoInputRef.current?.click()}
-                          className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0"
+                          className="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0"
                         >
                           <Upload className="w-3 h-3" />
                           <span>Choisir</span>
@@ -607,22 +607,22 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                       </div>
 
                       {/* Cover Image */}
-                      <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {coverImage && coverImage.trim() ? (
                             <img
                               src={coverImage}
                               alt="Couverture"
-                              className="w-14 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                              className="w-14 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                             />
                           ) : (
-                            <div className="w-14 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                            <div className="w-14 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 shrink-0">
                               <ImageIcon className="w-5 h-5" />
                             </div>
                           )}
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-800 block">Couverture (16:9)</span>
-                            <span className="text-[10px] text-slate-500 truncate block">
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block">Couverture (16:9)</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate block">
                               {coverImage ? 'Téléversée ✓' : 'Façade ou bannière'}
                             </span>
                           </div>
@@ -631,7 +631,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                           type="button"
                           disabled={uploadingMedia}
                           onClick={() => coverInputRef.current?.click()}
-                          className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0"
+                          className="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0"
                         >
                           <Upload className="w-3 h-3" />
                           <span>Choisir</span>
@@ -649,14 +649,14 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                     {/* Multi-photo gallery upload */}
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold text-slate-700">
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           Galerie photos complémentaires ({galleryImages.length})
                         </span>
                         <button
                           type="button"
                           disabled={uploadingMedia}
                           onClick={() => galleryInputRef.current?.click()}
-                          className="text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                          className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
                         >
                           <Upload className="w-3 h-3" />
                           <span>Ajouter plusieurs photos</span>
@@ -675,7 +675,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                           {galleryImages.filter(imgUrl => Boolean(imgUrl && imgUrl.trim())).map((imgUrl, idx) => (
                             <div
                               key={idx}
-                              className="relative h-16 rounded-lg overflow-hidden border border-slate-200 bg-white group"
+                              className="relative h-16 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 group"
                             >
                               <img src={imgUrl} alt="" className="w-full h-full object-cover" />
                               <button
@@ -710,8 +710,8 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
               {/* STEP 2: POSITION GPS & CARTE */}
               {currentStep === 2 && (
                 <div className="space-y-4">
-                  <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-                    <Crosshair className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-800/70 text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                    <Crosshair className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>
                       Renseignez l'adresse de votre siège et sélectionnez son emplacement géographique précis sur la mini-carte interactive ci-dessous.
                     </span>
@@ -719,13 +719,13 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Province gabonaise *
                       </label>
                       <select
                         value={selectedProvince}
                         onChange={e => handleProvinceChange(e.target.value as ProvinceCode)}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-semibold"
                       >
                         {PROVINCES.map(p => (
                           <option key={p.id} value={p.id}>
@@ -736,7 +736,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Ville / Commune *
                       </label>
                       <input
@@ -745,12 +745,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={city}
                         onChange={e => setCity(e.target.value)}
                         placeholder="Ex : Libreville, Port-Gentil..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-semibold"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Arrondissement
                       </label>
                       <input
@@ -758,14 +758,14 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={arrondissement}
                         onChange={e => setArrondissement(e.target.value)}
                         placeholder="Ex : 1er, 2e, 3e Arrondissement..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Quartier (important pour le repérage) *
                       </label>
                       <input
@@ -774,12 +774,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={district}
                         onChange={e => setDistrict(e.target.value)}
                         placeholder="Ex : Batterie IV, Glass, Oloumi, Poto-Poto..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Adresse ou repère physique
                       </label>
                       <input
@@ -787,7 +787,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={address}
                         onChange={e => setAddress(e.target.value)}
                         placeholder="Ex : Face à la pharmacie, Immeuble Horizon..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
@@ -811,7 +811,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCurrentStep(1)}
-                      className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-1.5"
+                      className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center gap-1.5"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Précédent</span>
@@ -835,7 +835,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Téléphone principal (+241) *
                       </label>
                       <input
@@ -844,12 +844,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
                         placeholder="+241 11 00 00 00"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-semibold"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Téléphone secondaire
                       </label>
                       <input
@@ -857,12 +857,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={phoneSecondary}
                         onChange={e => setPhoneSecondary(e.target.value)}
                         placeholder="+241 66 00 00 00"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Numéro WhatsApp commercial
                       </label>
                       <input
@@ -870,14 +870,14 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={whatsapp}
                         onChange={e => setWhatsapp(e.target.value)}
                         placeholder="+241 77 00 00 00"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500 font-semibold"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-semibold"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Adresse e-mail
                       </label>
                       <input
@@ -885,12 +885,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={email}
                         onChange={e => setEmail(e.target.value)}
                         placeholder="contact@votre-entreprise.ga"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Site web officiel (optionnel)
                       </label>
                       <input
@@ -898,14 +898,14 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={website}
                         onChange={e => setWebsite(e.target.value)}
                         placeholder="https://www.votre-entreprise.ga"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Facebook (optionnel)
                       </label>
                       <input
@@ -913,11 +913,11 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={facebook}
                         onChange={e => setFacebook(e.target.value)}
                         placeholder="https://facebook.com/..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Instagram (optionnel)
                       </label>
                       <input
@@ -925,11 +925,11 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={instagram}
                         onChange={e => setInstagram(e.target.value)}
                         placeholder="https://instagram.com/..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                         LinkedIn (optionnel)
                       </label>
                       <input
@@ -937,13 +937,13 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                         value={linkedin}
                         onChange={e => setLinkedin(e.target.value)}
                         placeholder="https://linkedin.com/..."
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Horaires d'ouverture (Lundi - Vendredi)
                     </label>
                     <input
@@ -951,13 +951,13 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                       value={openingHoursStr}
                       onChange={e => setOpeningHoursStr(e.target.value)}
                       placeholder="Ex : 08:00 - 18:00 (ou 24h/24)"
-                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
 
                   {/* Payment methods */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       Moyens de paiement acceptés
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -977,12 +977,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                             onClick={() => handleTogglePayment(method)}
                             className={`p-2 rounded-lg text-xs font-semibold border flex items-center justify-between transition-colors ${
                               checked
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                                : 'bg-slate-50 border-slate-200 text-slate-600'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             <span>{method}</span>
-                            {checked && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                            {checked && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
                           </button>
                         );
                       })}
@@ -991,7 +991,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
 
                   {/* Facilities / Commodités */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       Commodités & Équipements sur place
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1004,12 +1004,12 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                             onClick={() => handleToggleFacility(fac)}
                             className={`p-2 rounded-lg text-xs font-semibold border flex items-center justify-between transition-colors ${
                               checked
-                                ? 'bg-blue-50 border-blue-300 text-blue-800'
-                                : 'bg-slate-50 border-slate-200 text-slate-600'
+                                ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300'
+                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             <span>{fac}</span>
-                            {checked && <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />}
+                            {checked && <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
                           </button>
                         );
                       })}
@@ -1017,7 +1017,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Services clés proposés (séparés par des virgules)
                     </label>
                     <input
@@ -1025,13 +1025,13 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                       value={servicesStr}
                       onChange={e => setServicesStr(e.target.value)}
                       placeholder="Ex : Livraison express, Devis gratuit, Service après-vente"
-                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
 
                   {submitError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-semibold flex items-start gap-2">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-800 dark:text-rose-200 font-semibold flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <span>{submitError}</span>
                     </div>
                   )}
@@ -1041,7 +1041,7 @@ export const RegisterBusinessModal: React.FC<RegisterBusinessModalProps> = ({
                       type="button"
                       disabled={isSubmitting}
                       onClick={() => setCurrentStep(2)}
-                      className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-1.5"
+                      className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center gap-1.5"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Précédent</span>
