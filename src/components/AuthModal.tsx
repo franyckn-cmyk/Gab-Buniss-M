@@ -187,6 +187,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             email: cleanEmail,
             role: normalizedRole,
             adminRole: normalizedAdminRole,
+            status: profile?.status || 'active',
             favorites: profile?.favorites || [],
             ownedBusinessIds: ownedIds,
             emailConfirmed: Boolean(authData.user.email_confirmed_at || authData.user.confirmed_at),

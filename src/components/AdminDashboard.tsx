@@ -59,6 +59,7 @@ import {
 import { PROVINCES, CATEGORIES } from '../data/gabonData';
 import { formatGabonPhone, formatGpsCoordinates } from '../utils/geo';
 import { uploadOrProcessImage } from '../utils/imageUpload';
+import { isSuperAdminUser } from '../utils/rbac';
 import { GpsLocationPicker } from './GpsLocationPicker';
 
 interface AdminDashboardProps {
@@ -257,7 +258,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const res = await fetch(`/api/admin/users/${userId}/role`, {
         method: 'PUT',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ role, adminRole })
+        body: JSON.stringify({ role, adminRole: adminRole ?? null })
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -267,13 +268,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         );
         return;
       }
+      const nextRole = (payload.user?.role || payload.role || role) as UserAccount['role'];
+      const nextAdminRole =
+        payload.user?.adminRole !== undefined
+          ? payload.user.adminRole || undefined
+          : payload.adminRole !== undefined
+          ? payload.adminRole || undefined
+          : nextRole === 'admin'
+          ? adminRole
+          : undefined;
       setUsersList(prev =>
         prev.map(u =>
           u.id === userId
             ? {
                 ...u,
-                role: payload.role || role,
-                adminRole: payload.adminRole !== undefined ? payload.adminRole : adminRole
+                role: nextRole,
+                adminRole: nextAdminRole
               }
             : u
         )
@@ -439,7 +449,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ShieldCheck className="w-6 h-6 text-rose-400" />
             </span>
             <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
-              {currentUser?.adminRole === 'super_admin' || currentUser?.role === 'super_admin'
+              {isSuperAdminUser(currentUser)
                 ? 'Super Administrateur Principal'
                 : currentUser?.adminRole === 'moderator'
                 ? 'Modérateur Plateforme'
@@ -1437,14 +1447,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           TAB 8: GESTION DES PROPRIÉTAIRES & UTILISATEURS (RBAC)
          ========================================================================= */}
       {activeTab === 'users' && (() => {
-        const isCallerSuperAdmin =
-          (currentUser?.role === 'admin' && currentUser?.adminRole === 'super_admin') ||
-          currentUser?.role === 'super_admin';
+        const isCallerSuperAdmin = isSuperAdminUser(currentUser);
         const isCallerModerator = currentUser?.role === 'admin' && currentUser?.adminRole === 'moderator';
-        const activeSuperAdminsCount = usersList.filter(
-          usr =>
-            ((usr.role === 'admin' && usr.adminRole === 'super_admin') || usr.role === 'super_admin') &&
-            (usr.status ?? 'active') === 'active'
+        const activeSuperAdminsCount = usersList.filter(usr =>
+          isSuperAdminUser({ ...usr, status: usr.status ?? 'active' })
         ).length;
 
         return (
@@ -1472,8 +1478,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <Lock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <span>
                   {isCallerModerator
-                    ? 'Votre rôle Modérateur permet uniquement la consultation des comptes. La modification des rôles est réservée aux administrateurs habilités.'
-                    : 'Protection RBAC active : seul un Super Administrateur peut attribuer, modifier ou révoquer les rôles Administrateur et Super Administrateur (y compris sur votre propre compte).'}
+                    ? 'Votre rôle Modérateur permet uniquement la consultation des comptes. Seul un Super Administrateur actif peut modifier les rôles.'
+                    : 'Protection RBAC active : seul un Super Administrateur actif peut attribuer, modifier ou révoquer les rôles des utilisateurs (y compris sur votre propre compte).'}
                 </span>
               </div>
             )}
@@ -1493,18 +1499,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {usersList.map(u => {
-                      const isTargetSuperAdmin =
-                        (u.role === 'admin' && u.adminRole === 'super_admin') || u.role === 'super_admin';
+                      const hasSuperAdminRole = u.adminRole === 'super_admin' || u.role === 'super_admin';
+                      const isTargetSuperAdmin = isSuperAdminUser({ ...u, status: u.status ?? 'active' });
                       const isTargetAdminOrSuper =
-                        isTargetSuperAdmin || u.role === 'admin' || u.adminRole === 'admin';
-                      const isOwnProfile = Boolean(currentUser?.id && u.id === currentUser.id);
+                        hasSuperAdminRole || u.role === 'admin' || u.adminRole === 'admin';
+                      const isTargetModerator = u.adminRole === 'moderator' || String(u.role) === 'moderator';
                       const isLastActiveSuperAdmin =
                         isTargetSuperAdmin &&
                         (u.status ?? 'active') === 'active' &&
                         activeSuperAdminsCount <= 1;
-                      const isProtectedFromCaller =
-                        !isCallerSuperAdmin && (isTargetAdminOrSuper || isOwnProfile);
-                      const isSelectDisabled = isCallerModerator || isProtectedFromCaller || isLastActiveSuperAdmin;
+                      const isProtectedFromCaller = !isCallerSuperAdmin;
+                      const selectValue = hasSuperAdminRole
+                        ? 'super_admin'
+                        : u.role === 'admin'
+                        ? u.adminRole === 'moderator'
+                          ? 'moderator'
+                          : 'admin'
+                        : String(u.role) === 'moderator'
+                        ? 'moderator'
+                        : u.role;
 
                       return (
                         <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
@@ -1552,23 +1565,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               >
                                 <Lock className="w-3 h-3" />
                                 <span>
-                                  {isTargetSuperAdmin
+                                  {hasSuperAdminRole
                                     ? 'Super Admin (Verrouillé)'
+                                    : isTargetModerator
+                                    ? 'Modérateur (Verrouillé)'
                                     : isTargetAdminOrSuper
                                     ? 'Admin (Verrouillé)'
-                                    : 'Profil verrouillé'}
+                                    : 'Rôle verrouillé'}
                                 </span>
                               </span>
                             ) : (
                               <div className="inline-flex flex-col items-end gap-1">
                                 <select
-                                  value={u.adminRole || u.role}
-                                  disabled={isSelectDisabled}
+                                  value={selectValue}
+                                  disabled={isLastActiveSuperAdmin}
                                   title={
                                     isLastActiveSuperAdmin
                                       ? 'Impossible de rétrograder le dernier Super Administrateur actif'
-                                      : isCallerModerator
-                                      ? 'Modification des rôles non autorisée pour un modérateur'
                                       : 'Modifier le rôle de cet utilisateur'
                                   }
                                   onChange={(e) => {
@@ -1580,16 +1593,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     else handleUpdateUserRole(u.id, 'visitor', undefined);
                                   }}
                                   className={`text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 py-1 ${
-                                    isSelectDisabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                                    isLastActiveSuperAdmin ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                                   }`}
                                 >
-                                  {isCallerSuperAdmin && (
-                                    <>
-                                      <option value="super_admin">Super Administrateur</option>
-                                      <option value="admin">Administrateur</option>
-                                      <option value="moderator">Modérateur</option>
-                                    </>
-                                  )}
+                                  <option value="super_admin">Super Administrateur</option>
+                                  <option value="admin">Administrateur</option>
+                                  <option value="moderator">Modérateur</option>
                                   <option value="business_owner">Propriétaire Pro</option>
                                   <option value="visitor">Visiteur</option>
                                 </select>

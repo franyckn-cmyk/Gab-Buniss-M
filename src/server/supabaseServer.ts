@@ -1,7 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import { isSuperAdminUser } from '../utils/rbac.ts';
 
 dotenv.config();
+
+export { isSuperAdminUser };
 
 export function getSupabaseUrl(): string {
   const raw = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
@@ -78,6 +81,7 @@ interface CachedUser {
   email: string;
   role: 'visitor' | 'owner' | 'business_owner' | 'admin';
   adminRole?: 'super_admin' | 'admin' | 'moderator';
+  status: 'active' | 'suspended';
   ownedBusinessIds: string[];
 }
 
@@ -154,6 +158,7 @@ export async function verifySupabaseToken(token: string): Promise<CachedUser | n
       email: sbUser.email || '',
       role: resolvedRole,
       adminRole: resolvedAdminRole,
+      status: profile?.status === 'suspended' ? 'suspended' : 'active',
       ownedBusinessIds
     };
 

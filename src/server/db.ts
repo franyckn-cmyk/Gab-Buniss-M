@@ -1,4 +1,5 @@
 import { getSupabaseServer, isServerSupabaseConfigured, invalidateCachedTokensForUser } from './supabaseServer.ts';
+import { isSuperAdminUser } from '../utils/rbac.ts';
 import type { 
   Business, 
   Agency, 
@@ -1825,17 +1826,24 @@ export async function dbGetUsers(user: { role: string }): Promise<UserAccount[]>
     handleDbError(error, 'Chargement des utilisateurs');
   }
 
-  return (profiles || []).map(p => ({
-    id: p.id,
-    name: p.name,
-    email: p.email,
-    role: p.role,
-    adminRole: p.admin_role || undefined,
-    favorites: Array.isArray(p.favorites) ? p.favorites : [],
-    ownedBusinessIds: [],
-    status: p.status || 'active',
-    lastLogin: p.updated_at
-  }));
+  return (profiles || []).map(p => {
+    const isAdminRow = p.role === 'admin' || p.role === 'super_admin';
+    return {
+      id: p.id,
+      name: p.name,
+      email: p.email,
+      role: isAdminRow ? 'admin' : p.role === 'business_owner' || p.role === 'owner' ? 'business_owner' : 'visitor',
+      adminRole: isAdminRow
+        ? p.role === 'super_admin'
+          ? 'super_admin'
+          : p.admin_role || 'admin'
+        : undefined,
+      favorites: Array.isArray(p.favorites) ? p.favorites : [],
+      ownedBusinessIds: [],
+      status: p.status || 'active',
+      lastLogin: p.updated_at
+    };
+  });
 }
 
 export interface RoleUpdateResult {
@@ -1846,27 +1854,23 @@ export interface RoleUpdateResult {
   previousAdminRole?: string | null;
 }
 
-function isProfileSuperAdmin(profile: { role?: string | null; admin_role?: string | null }): boolean {
-  return (profile.role === 'admin' && profile.admin_role === 'super_admin') || profile.role === 'super_admin';
+function isProfileSuperAdmin(profile: {
+  role?: string | null;
+  admin_role?: string | null;
+  status?: string | null;
+}): boolean {
+  return profile.admin_role === 'super_admin' || profile.role === 'super_admin';
 }
 
 export async function dbUpdateUserRole(
   targetId: string,
   role: string,
-  adminRole: AdminRole | string | undefined,
-  adminUser: { id: string; role: string; adminRole?: AdminRole | string },
+  adminRole: AdminRole | string | undefined | null,
+  adminUser: { id: string; role: string; adminRole?: AdminRole | string; status?: string },
   clientOverride?: any
 ): Promise<RoleUpdateResult | null> {
-  const callerIsSuperAdmin =
-    (adminUser.role === 'admin' && adminUser.adminRole === 'super_admin') ||
-    adminUser.role === 'super_admin';
-  const callerIsAdmin = adminUser.role === 'admin' || adminUser.role === 'super_admin';
-  const callerIsModerator = adminUser.role === 'admin' && adminUser.adminRole === 'moderator';
-
-  if (!callerIsAdmin || callerIsModerator) {
-    throw new ForbiddenError(
-      'Action refusée : droits d’administrateur requis pour modifier les rôles utilisateurs.'
-    );
+  if (!isSuperAdminUser(adminUser)) {
+    throw new ForbiddenError('Seul un Super Administrateur peut modifier les rôles des utilisateurs.');
   }
 
   if (!adminUser.id || !String(adminUser.id).trim()) {
@@ -1884,25 +1888,6 @@ export async function dbUpdateUserRole(
       ? String(adminRole).trim()
       : undefined;
 
-  const requestsAdminOrSuperAdmin =
-    rawRole === 'admin' ||
-    rawRole === 'super_admin' ||
-    rawAdminRole === 'admin' ||
-    rawAdminRole === 'super_admin';
-
-  // Contrôle strict immédiat : un non-super_admin ne peut jamais attribuer admin/super_admin ni modifier son propre rôle
-  if (requestsAdminOrSuperAdmin && !callerIsSuperAdmin) {
-    throw new ForbiddenError(
-      'Action refusée : seul un Super Administrateur peut attribuer ou modifier un rôle Administrateur ou Super Administrateur.'
-    );
-  }
-
-  if (cleanTargetId === String(adminUser.id).trim() && !callerIsSuperAdmin) {
-    throw new ForbiddenError(
-      'Action refusée : vous ne pouvez pas modifier votre propre rôle. Seul un Super Administrateur est habilité.'
-    );
-  }
-
   let normalizedRole: 'visitor' | 'business_owner' | 'admin';
   let normalizedAdminRole: AdminRole | undefined;
 
@@ -1919,6 +1904,9 @@ export async function dbUpdateUserRole(
     } else {
       normalizedAdminRole = 'admin';
     }
+  } else if (rawRole === 'moderator') {
+    normalizedRole = 'admin';
+    normalizedAdminRole = 'moderator';
   } else if (rawRole === 'business_owner' || rawRole === 'visitor') {
     if (rawAdminRole) {
       throw new ValidationError(
@@ -1943,35 +1931,16 @@ export async function dbUpdateUserRole(
   if (callerErr) {
     handleDbError(callerErr, 'Vérification des privilèges de l’administrateur appelant');
   }
-  if (!callerProfile) {
-    throw new ForbiddenError(
-      'Action refusée : profil de l’administrateur appelant introuvable dans public.profiles.'
-    );
-  }
-  if (callerProfile.status && callerProfile.status !== 'active') {
-    throw new ForbiddenError('Action refusée : votre compte administrateur est suspendu.');
-  }
-  const dbCallerIsAdmin = callerProfile.role === 'admin' || callerProfile.role === 'super_admin';
-  if (!dbCallerIsAdmin || callerProfile.admin_role === 'moderator') {
-    throw new ForbiddenError('Action refusée : privilèges administrateur insuffisants en base.');
-  }
-
-  const effectiveCallerIsSuperAdmin = isProfileSuperAdmin(callerProfile);
-  if (callerIsSuperAdmin && !effectiveCallerIsSuperAdmin) {
+  if (
+    !callerProfile ||
+    !isSuperAdminUser({
+      role: callerProfile.role,
+      adminRole: callerProfile.admin_role ?? undefined,
+      status: callerProfile.status
+    })
+  ) {
     invalidateCachedTokensForUser(String(adminUser.id).trim());
-  }
-
-  const targetWillBeAdminOrSuper =
-    normalizedRole === 'admin' ||
-    normalizedAdminRole === 'admin' ||
-    normalizedAdminRole === 'super_admin';
-  const targetWillBeSuperAdmin = normalizedRole === 'admin' && normalizedAdminRole === 'super_admin';
-  const isSelfModification = cleanTargetId === String(adminUser.id).trim();
-
-  if ((targetWillBeAdminOrSuper || isSelfModification) && !effectiveCallerIsSuperAdmin) {
-    throw new ForbiddenError(
-      'Action refusée : seul un Super Administrateur vérifié peut attribuer un rôle Administrateur/Super Administrateur ou modifier son propre rôle.'
-    );
+    throw new ForbiddenError('Seul un Super Administrateur peut modifier les rôles des utilisateurs.');
   }
 
   // 2. Vérifier le profil cible en base (rôle actuel & statut)
@@ -1989,35 +1958,28 @@ export async function dbUpdateUserRole(
   }
 
   const targetIsCurrentlySuperAdmin = isProfileSuperAdmin(targetProfile);
-  const targetIsCurrentlyAdminOrSuper =
-    targetProfile.role === 'admin' ||
-    targetProfile.role === 'super_admin' ||
-    targetProfile.admin_role === 'admin' ||
-    targetProfile.admin_role === 'super_admin';
+  const targetWillBeSuperAdmin = normalizedRole === 'admin' && normalizedAdminRole === 'super_admin';
 
-  // 3. Rejet strict HTTP 403 si le compte ciblé est déjà admin/super_admin (ou si la requête touche admin/super_admin) et l'appelant n'est pas super_admin
-  if ((targetIsCurrentlyAdminOrSuper || targetWillBeAdminOrSuper) && !effectiveCallerIsSuperAdmin) {
-    throw new ForbiddenError(
-      'Action refusée : seul un Super Administrateur peut attribuer, modifier ou révoquer un rôle Administrateur ou Super Administrateur.'
-    );
-  }
-
-  // 4. Protection contre la rétrogradation ou suppression du dernier Super Administrateur actif
+  // 3. Protection contre la rétrogradation ou suppression du dernier Super Administrateur actif
   const targetIsActive = !targetProfile.status || targetProfile.status === 'active';
   if (targetIsCurrentlySuperAdmin && targetIsActive && !targetWillBeSuperAdmin) {
-    const { data: activeSuperAdmins, error: countErr } = await client
+    const { data: activeProfiles, error: countErr } = await client
       .from('profiles')
-      .select('id, status')
-      .eq('role', 'admin')
-      .eq('admin_role', 'super_admin')
+      .select('id, role, admin_role, status')
       .eq('status', 'active');
 
     if (countErr) {
       handleDbError(countErr, 'Vérification du nombre de Super Administrateurs actifs');
     }
 
-    const remainingActiveSuperAdmins = (activeSuperAdmins || []).filter(
-      (p: any) => p.id !== cleanTargetId
+    const remainingActiveSuperAdmins = (activeProfiles || []).filter(
+      (p: any) =>
+        p.id !== cleanTargetId &&
+        isSuperAdminUser({
+          role: p.role,
+          adminRole: p.admin_role ?? undefined,
+          status: p.status
+        })
     );
     if (remainingActiveSuperAdmins.length === 0) {
       throw new ConflictError(
@@ -2026,7 +1988,7 @@ export async function dbUpdateUserRole(
     }
   }
 
-  // 5. Mise à jour autorisée en base
+  // 4. Mise à jour autorisée en base pour le Super Administrateur actif
   const { error } = await client
     .from('profiles')
     .update({

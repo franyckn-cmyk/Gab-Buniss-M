@@ -1,13 +1,15 @@
 import type { Request, Response } from 'express';
 import { dbLogAdminAction, dbUpdateUserRole, type RoleUpdateResult } from './db.ts';
+import { isSuperAdminUser } from '../utils/rbac.ts';
 import type { AdminAuditLog, AdminRole } from '../types/index.ts';
 
 export interface AuthenticatedAdminCaller {
   id: string;
   name: string;
   email: string;
-  role: 'visitor' | 'business_owner' | 'admin';
+  role: 'visitor' | 'business_owner' | 'admin' | 'super_admin';
   adminRole?: AdminRole;
+  status?: 'active' | 'suspended' | string;
 }
 
 export interface RoleUpdateHandlerDeps {
@@ -15,7 +17,7 @@ export interface RoleUpdateHandlerDeps {
     targetId: string,
     role: string,
     adminRole: AdminRole | string | undefined,
-    adminUser: { id: string; role: string; adminRole?: AdminRole | string }
+    adminUser: { id: string; role: string; adminRole?: AdminRole | string; status?: string }
   ) => Promise<RoleUpdateResult | null>;
   logAction?: (
     user: AuthenticatedAdminCaller,
@@ -36,48 +38,15 @@ export function createUpdateUserRoleHandler(deps: RoleUpdateHandlerDeps = {}) {
     const { role, adminRole } = req.body || {};
     const admin = (req as any).user as AuthenticatedAdminCaller | undefined;
 
-    if (!admin || admin.role !== 'admin') {
-      res.status(403).json({ error: 'Accès interdit. Droits administrateur requis.' });
-      return;
-    }
-
-    if (admin.adminRole === 'moderator') {
+    if (!isSuperAdminUser(admin)) {
       res.status(403).json({
-        error: 'Action refusée : un modérateur ne dispose pas des droits pour modifier les rôles utilisateurs.'
-      });
-      return;
-    }
-
-    const callerIsSuperAdmin = admin.adminRole === 'super_admin';
-    const rawRole = String(role || '').trim();
-    const rawAdminRole =
-      adminRole !== undefined && adminRole !== null && String(adminRole).trim() !== ''
-        ? String(adminRole).trim()
-        : undefined;
-    const requestsAdminOrSuperAdmin =
-      rawRole === 'admin' ||
-      rawRole === 'super_admin' ||
-      rawAdminRole === 'admin' ||
-      rawAdminRole === 'super_admin';
-
-    if (requestsAdminOrSuperAdmin && !callerIsSuperAdmin) {
-      res.status(403).json({
-        error:
-          'Action refusée : seul un Super Administrateur peut attribuer ou modifier un rôle Administrateur ou Super Administrateur.'
-      });
-      return;
-    }
-
-    if (admin.id && targetId && admin.id === targetId && !callerIsSuperAdmin) {
-      res.status(403).json({
-        error:
-          'Action refusée : vous ne pouvez pas modifier votre propre rôle. Seul un Super Administrateur est habilité à effectuer cette opération.'
+        error: 'Seul un Super Administrateur peut modifier les rôles des utilisateurs.'
       });
       return;
     }
 
     try {
-      const updated = await updateUserRole(targetId, role, adminRole, admin);
+      const updated = await updateUserRole(targetId, role, adminRole, admin!);
       if (!updated) {
         res.status(404).json({
           error: 'Impossible de mettre à jour le rôle (utilisateur introuvable ou table non migrée).'
@@ -87,14 +56,16 @@ export function createUpdateUserRoleHandler(deps: RoleUpdateHandlerDeps = {}) {
 
       try {
         await logAction(
-          admin,
+          admin!,
           'update_user',
           'user',
           targetId,
           `Utilisateur ${targetId}`,
-          `Modification du rôle par ${admin.email} (${admin.adminRole || 'admin'}) : ${updated.previousRole || '?'}${
-            updated.previousAdminRole ? `/${updated.previousAdminRole}` : ''
-          } -> ${updated.role}${updated.adminRole ? `/${updated.adminRole}` : ''}`
+          `Modification du rôle par ${admin!.email} (${admin!.adminRole || 'super_admin'}) : ${
+            updated.previousRole || '?'
+          }${updated.previousAdminRole ? `/${updated.previousAdminRole}` : ''} -> ${updated.role}${
+            updated.adminRole ? `/${updated.adminRole}` : ''
+          }`
         );
       } catch (logErr) {
         console.warn('Avertissement journal audit update_user:', logErr);
@@ -104,11 +75,11 @@ export function createUpdateUserRoleHandler(deps: RoleUpdateHandlerDeps = {}) {
         success: true,
         message: 'Rôle mis à jour',
         role: updated.role,
-        adminRole: updated.adminRole,
+        adminRole: updated.adminRole ?? null,
         user: {
           id: updated.id,
           role: updated.role,
-          adminRole: updated.adminRole
+          adminRole: updated.adminRole ?? null
         }
       });
     } catch (error: any) {

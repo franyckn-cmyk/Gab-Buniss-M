@@ -146,6 +146,7 @@ export async function fetchSupabaseProfile(
       email: data.email,
       role: normalizedRole,
       adminRole: normalizedAdminRole,
+      status: data.status || 'active',
       avatar: data.avatar_url || undefined,
       favorites: data.favorites || [],
       ownedBusinessIds: ownedIds,

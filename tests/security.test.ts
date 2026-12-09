@@ -973,12 +973,13 @@ async function runSecurityTests() {
       ]
     });
 
-    const superCaller = { id: 'usr-super-1', role: 'admin', adminRole: 'super_admin' as const };
-    const adminCaller = { id: 'usr-admin-1', role: 'admin', adminRole: 'admin' as const };
-    const modCaller = { id: 'usr-mod-1', role: 'admin', adminRole: 'moderator' as const };
-    const spoofedSuperCaller = { id: 'usr-admin-1', role: 'admin', adminRole: 'super_admin' as const };
+    const superCaller = { id: 'usr-super-1', role: 'admin', adminRole: 'super_admin' as const, status: 'active' as const };
+    const adminCaller = { id: 'usr-admin-1', role: 'admin', adminRole: 'admin' as const, status: 'active' as const };
+    const modCaller = { id: 'usr-mod-1', role: 'admin', adminRole: 'moderator' as const, status: 'active' as const };
+    const spoofedSuperCaller = { id: 'usr-admin-1', role: 'admin', adminRole: 'super_admin' as const, status: 'active' as const };
+    const suspendedSuperCaller = { id: 'usr-super-suspended', role: 'admin', adminRole: 'super_admin' as const, status: 'suspended' as const };
 
-    // 7.1 Un simple admin tente de nommer un propriétaire en super_admin (role='admin', adminRole='super_admin') -> ForbiddenError (403)
+    // 7.1 Un simple admin tente de nommer un propriétaire en super_admin, admin, moderator, business_owner ou visitor -> ForbiddenError (403)
     let adminPromoteSuperBlocked = false;
     try {
       await dbUpdateUserRole('usr-owner-1', 'admin', 'super_admin', adminCaller, rbacClient);
@@ -992,9 +993,10 @@ async function runSecurityTests() {
       'Un simple admin ne peut pas promouvoir un utilisateur en super_admin (ForbiddenError 403)'
     );
 
-    // 7.1bis Un simple admin tente de nommer un propriétaire en admin (adminRole='admin' ou 'moderator') -> ForbiddenError (403)
+    // 7.1bis Un simple admin tente de modifier N'IMPORTE QUEL rôle (admin, moderator, visitor, business_owner) -> ForbiddenError (403)
     let adminPromoteAdminBlocked = false;
     let adminPromoteModBlocked = false;
+    let adminDemoteOwnerToVisitorBlocked = false;
     try {
       await dbUpdateUserRole('usr-owner-1', 'admin', 'admin', adminCaller, rbacClient);
     } catch (err: any) {
@@ -1005,15 +1007,21 @@ async function runSecurityTests() {
     } catch (err: any) {
       adminPromoteModBlocked = err instanceof ForbiddenError && err.statusCode === 403;
     }
+    try {
+      await dbUpdateUserRole('usr-owner-1', 'visitor', undefined, adminCaller, rbacClient);
+    } catch (err: any) {
+      adminDemoteOwnerToVisitorBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
     assert(
       'UNITAIRE',
       adminPromoteAdminBlocked &&
         adminPromoteModBlocked &&
+        adminDemoteOwnerToVisitorBlocked &&
         rbacClient.profiles.find((p) => p.id === 'usr-owner-1')?.role === 'business_owner',
-      'Un simple admin ne peut attribuer ni le rôle admin ni un rôle administrateur/modérateur à un autre compte (ForbiddenError 403)'
+      'Un simple admin ne peut modifier aucun rôle (ni super_admin/admin/moderator, ni visitor/business_owner) -> ForbiddenError 403'
     );
 
-    // 7.2 Un simple admin tente de s'auto-promouvoir via role='super_admin' ou role='admin' / adminRole='super_admin' -> ForbiddenError (403)
+    // 7.2 Un simple admin tente de modifier son propre rôle -> ForbiddenError (403)
     let selfEscalateSuperBlocked = false;
     let selfEscalateAdminSuperBlocked = false;
     let selfModifyOwnRoleBlocked = false;
@@ -1066,17 +1074,25 @@ async function runSecurityTests() {
       'Un simple admin ne peut modifier ou révoquer ni un super_admin ni un autre compte admin existant (ForbiddenError 403)'
     );
 
-    // 7.3bis Vérification autoritaire en base : un appelant usurpant super_admin en session (mais admin en BDD) est bloqué en 403
+    // 7.3bis Vérification autoritaire en base : un jeton usurpant super_admin ou un super_admin suspendu est bloqué en 403
     let spoofedSessionBlocked = false;
+    let suspendedSuperBlocked = false;
     try {
       await dbUpdateUserRole('usr-owner-1', 'admin', 'super_admin', spoofedSuperCaller, rbacClient);
     } catch (err: any) {
       spoofedSessionBlocked = err instanceof ForbiddenError && err.statusCode === 403;
     }
+    try {
+      await dbUpdateUserRole('usr-owner-1', 'visitor', undefined, suspendedSuperCaller, rbacClient);
+    } catch (err: any) {
+      suspendedSuperBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
     assert(
       'UNITAIRE',
-      spoofedSessionBlocked && rbacClient.profiles.find((p) => p.id === 'usr-owner-1')?.role === 'business_owner',
-      'dbUpdateUserRole vérifie l’appelant directement dans public.profiles et rejette un jeton revendiquant super_admin à tort (403)'
+      spoofedSessionBlocked &&
+        suspendedSuperBlocked &&
+        rbacClient.profiles.find((p) => p.id === 'usr-owner-1')?.role === 'business_owner',
+      'dbUpdateUserRole vérifie le statut actif et le rôle réel dans public.profiles et rejette un jeton usurpé ou un super_admin suspendu (403)'
     );
 
     // 7.4 Un modérateur tente de modifier un rôle utilisateur -> ForbiddenError (403)
@@ -1105,16 +1121,59 @@ async function runSecurityTests() {
       'Impossible de rétrograder le dernier super_admin actif de la base (ConflictError 409)'
     );
 
-    // 7.6 Un super_admin PEUT promouvoir un autre utilisateur en super_admin, puis rétrograder le second tout en gardant au moins 1 actif
-    const promoRes = await dbUpdateUserRole('usr-admin-1', 'admin', 'super_admin', superCaller, rbacClient);
-    const demoteRes = await dbUpdateUserRole('usr-admin-1', 'admin', 'admin', superCaller, rbacClient);
-    const secondAfterDemote = rbacClient.profiles.find((p) => p.id === 'usr-admin-1');
+    // 7.6 Un super_admin actif PEUT attribuer/révoquer TOUS les 5 rôles (super_admin, admin, moderator, business_owner, visitor)
+    //     y compris lorsque son profil en base utilise le format historique role='super_admin'
+    const promoSuperRes = await dbUpdateUserRole('usr-admin-1', 'super_admin', undefined, superCaller, rbacClient);
+    const promoAdminRes = await dbUpdateUserRole('usr-admin-1', 'admin', 'admin', superCaller, rbacClient);
+    const promoModRes = await dbUpdateUserRole('usr-admin-1', 'moderator', undefined, superCaller, rbacClient);
+    const promoOwnerRes = await dbUpdateUserRole('usr-admin-1', 'business_owner', undefined, superCaller, rbacClient);
+    const promoVisitorRes = await dbUpdateUserRole('usr-admin-1', 'visitor', undefined, superCaller, rbacClient);
+    await dbUpdateUserRole('usr-admin-1', 'admin', 'admin', superCaller, rbacClient);
+
+    const legacySuperClient = createSharedMockSupabaseClient({
+      initialProfiles: [
+        {
+          id: 'usr-legacy-super',
+          email: 'legacysuper@gabonbusinessmap.ga',
+          name: 'Legacy Super Admin',
+          role: 'super_admin',
+          admin_role: undefined,
+          status: 'active'
+        },
+        {
+          id: 'usr-target-legacy',
+          email: 'targetlegacy@gabonbusinessmap.ga',
+          name: 'Target Legacy',
+          role: 'visitor',
+          admin_role: undefined,
+          status: 'active'
+        }
+      ]
+    });
+    const legacyCaller = { id: 'usr-legacy-super', role: 'super_admin', status: 'active' as const };
+    const legacyToSuper = await dbUpdateUserRole('usr-target-legacy', 'admin', 'super_admin', legacyCaller, legacySuperClient);
+    const legacyToAdmin = await dbUpdateUserRole('usr-target-legacy', 'admin', 'admin', legacyCaller, legacySuperClient);
+    const legacyToMod = await dbUpdateUserRole('usr-target-legacy', 'admin', 'moderator', legacyCaller, legacySuperClient);
+    const legacyToOwner = await dbUpdateUserRole('usr-target-legacy', 'business_owner', undefined, legacyCaller, legacySuperClient);
+    const legacyToVisitor = await dbUpdateUserRole('usr-target-legacy', 'visitor', undefined, legacyCaller, legacySuperClient);
+
     assert(
       'UNITAIRE',
-      promoRes?.adminRole === 'super_admin' &&
-        demoteRes?.adminRole === 'admin' &&
-        secondAfterDemote?.admin_role === 'admin',
-      'Un super_admin peut attribuer puis retirer le rôle super_admin tant qu’il reste un autre super_admin actif'
+      promoSuperRes?.adminRole === 'super_admin' &&
+        promoAdminRes?.role === 'admin' &&
+        promoAdminRes?.adminRole === 'admin' &&
+        promoModRes?.role === 'admin' &&
+        promoModRes?.adminRole === 'moderator' &&
+        promoOwnerRes?.role === 'business_owner' &&
+        !promoOwnerRes?.adminRole &&
+        promoVisitorRes?.role === 'visitor' &&
+        !promoVisitorRes?.adminRole &&
+        legacyToSuper?.adminRole === 'super_admin' &&
+        legacyToAdmin?.adminRole === 'admin' &&
+        legacyToMod?.adminRole === 'moderator' &&
+        legacyToOwner?.role === 'business_owner' &&
+        legacyToVisitor?.role === 'visitor',
+      'Un super_admin actif (role=admin/adminRole=super_admin ou role=super_admin) peut attribuer et révoquer les 5 rôles (super_admin, admin, moderator, business_owner, visitor)'
     );
 
     // 7.7 Vérification du handler HTTP Express createUpdateUserRoleHandler (statuts 403 / 409 / 200)
@@ -1141,49 +1200,64 @@ async function runSecurityTests() {
     };
 
     const httpAdminPromoteSuper = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-owner-1',
       { role: 'admin', adminRole: 'super_admin' }
     );
     const httpAdminSelfPromote = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-admin-1',
       { role: 'admin', adminRole: 'super_admin' }
     );
     const httpAdminAssignAdmin = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-owner-1',
       { role: 'admin', adminRole: 'admin' }
     );
     const httpAdminModifyOtherAdmin = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-admin-2',
       { role: 'visitor' }
     );
     const httpAdminRevokeSuper = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-super-1',
       { role: 'visitor' }
     );
-    const httpAdminNonPrivilegedOk = await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
+    const httpAdminChangeNonAdminToVisitor = await invokeHandler(
+      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin', status: 'active' },
       'usr-owner-1',
       { role: 'visitor' }
     );
-    await invokeHandler(
-      { id: 'usr-admin-1', name: 'Simple Admin', email: 'admin1@gabonbusinessmap.ga', role: 'admin', adminRole: 'admin' },
-      'usr-owner-1',
-      { role: 'business_owner' }
-    );
     const httpLastSuper = await invokeHandler(
-      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin' },
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
       'usr-super-1',
       { role: 'admin', adminRole: 'admin' }
     );
-    const httpSuperPromote = await invokeHandler(
-      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin' },
+    const httpSuperAssignSuper = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
       'usr-admin-1',
       { role: 'admin', adminRole: 'super_admin' }
+    );
+    const httpSuperAssignAdmin = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
+      'usr-admin-1',
+      { role: 'admin', adminRole: 'admin' }
+    );
+    const httpSuperAssignMod = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
+      'usr-owner-1',
+      { role: 'admin', adminRole: 'moderator' }
+    );
+    const httpSuperAssignVisitor = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
+      'usr-owner-1',
+      { role: 'visitor' }
+    );
+    const httpSuperAssignOwner = await invokeHandler(
+      { id: 'usr-super-1', name: 'Super Admin 1', email: 'super1@gabonbusinessmap.ga', role: 'admin', adminRole: 'super_admin', status: 'active' },
+      'usr-owner-1',
+      { role: 'business_owner' }
     );
     assert(
       'UNITAIRE',
@@ -1192,26 +1266,36 @@ async function runSecurityTests() {
         httpAdminAssignAdmin.statusCode === 403 &&
         httpAdminModifyOtherAdmin.statusCode === 403 &&
         httpAdminRevokeSuper.statusCode === 403 &&
-        httpAdminNonPrivilegedOk.statusCode === 200 &&
+        httpAdminChangeNonAdminToVisitor.statusCode === 403 &&
         httpLastSuper.statusCode === 409 &&
-        httpSuperPromote.statusCode === 200 &&
-        httpSuperPromote.jsonBody?.adminRole === 'super_admin',
-      'Handler HTTP PUT /api/admin/users/:id/role bloque en 403 toute élévation/auto-promotion/modification admin ou super_admin par un simple admin, renvoie 409 sur le dernier super_admin et 200 pour super_admin'
+        httpSuperAssignSuper.statusCode === 200 &&
+        httpSuperAssignSuper.jsonBody?.adminRole === 'super_admin' &&
+        httpSuperAssignAdmin.statusCode === 200 &&
+        httpSuperAssignAdmin.jsonBody?.adminRole === 'admin' &&
+        httpSuperAssignMod.statusCode === 200 &&
+        httpSuperAssignMod.jsonBody?.adminRole === 'moderator' &&
+        httpSuperAssignVisitor.statusCode === 200 &&
+        httpSuperAssignVisitor.jsonBody?.role === 'visitor' &&
+        httpSuperAssignOwner.statusCode === 200 &&
+        httpSuperAssignOwner.jsonBody?.role === 'business_owner',
+      'Handler HTTP PUT /api/admin/users/:id/role bloque en 403 toute modification de rôle par un non-super_admin, renvoie 409 sur le dernier super_admin et 200 pour les 5 rôles par un super_admin actif'
     );
 
-    // 7.8 Vérification de l'interface AdminDashboard (options admin/super_admin masquées et lignes admin/super_admin/propre profil verrouillées)
+    // 7.8 Vérification de l'interface AdminDashboard (seul super_admin actif peut éditer les 5 rôles ; tout non-super_admin est verrouillé)
     const adminDashboardTsx = fs.readFileSync(path.resolve(__dirname, '../src/components/AdminDashboard.tsx'), 'utf8');
     assert(
       'UNITAIRE',
-      adminDashboardTsx.includes('isCallerSuperAdmin') &&
-        adminDashboardTsx.includes('isTargetAdminOrSuper') &&
-        adminDashboardTsx.includes('isOwnProfile') &&
-        adminDashboardTsx.includes('isProtectedFromCaller') &&
+      adminDashboardTsx.includes('isSuperAdminUser(currentUser)') &&
+        adminDashboardTsx.includes('const isCallerSuperAdmin = isSuperAdminUser(currentUser);') &&
+        adminDashboardTsx.includes('const isProtectedFromCaller = !isCallerSuperAdmin;') &&
         adminDashboardTsx.includes('isLastActiveSuperAdmin') &&
         adminDashboardTsx.includes('Super Admin (Verrouillé)') &&
-        adminDashboardTsx.includes('Admin (Verrouillé)') &&
-        adminDashboardTsx.includes('{isCallerSuperAdmin && ('),
-      'AdminDashboard.tsx masque les options admin/super_admin et verrouille les comptes admin, super_admin et son propre profil pour tout non-super_admin'
+        adminDashboardTsx.includes('<option value="super_admin">Super Administrateur</option>') &&
+        adminDashboardTsx.includes('<option value="admin">Administrateur</option>') &&
+        adminDashboardTsx.includes('<option value="moderator">Modérateur</option>') &&
+        adminDashboardTsx.includes('<option value="business_owner">Propriétaire Pro</option>') &&
+        adminDashboardTsx.includes('<option value="visitor">Visiteur</option>'),
+      'AdminDashboard.tsx utilise isSuperAdminUser, verrouille la colonne rôle pour tout non-super_admin et expose les 5 rôles au seul super_admin actif'
     );
   }
 
@@ -1320,37 +1404,42 @@ async function runSecurityTests() {
       `Toutes les fonctions SECURITY DEFINER définissent SET search_path = public, pg_temp (${secDefinerCount}/${searchPathCount})`
     );
 
-    // S7. Durcissement protect_profile_roles() : seul super_admin peut gérer admin/super_admin + protection du dernier super_admin actif
+    // S7. Durcissement is_super_admin() & protect_profile_roles() : seul un super_admin actif peut gérer les 5 rôles + protection du dernier super_admin actif
     const protectRolesBlock = sqlContent.slice(
       sqlContent.indexOf('CREATE OR REPLACE FUNCTION public.protect_profile_roles()'),
       sqlContent.indexOf('-- Trigger B: Protection des colonnes d\'entreprises')
     );
+    const isSuperAdminBlock = sqlContent.slice(
+      sqlContent.indexOf('CREATE OR REPLACE FUNCTION public.is_super_admin()'),
+      sqlContent.indexOf('-- Helper 2B:')
+    );
     assert(
       'STATIQUE_SQL',
-      sqlContent.includes('CREATE OR REPLACE FUNCTION public.is_admin_manager()') &&
+      isSuperAdminBlock.includes("status = 'active'") &&
+        isSuperAdminBlock.includes("admin_role = 'super_admin' OR role = 'super_admin'") &&
         sqlContent.includes('CREATE OR REPLACE FUNCTION public.is_own_profile_role_unchanged(') &&
         protectRolesBlock.includes('public.is_super_admin()') &&
-        protectRolesBlock.includes('v_old_is_privileged') &&
-        protectRolesBlock.includes('v_new_is_privileged') &&
-        protectRolesBlock.includes('OLD.id = auth.uid()') &&
+        protectRolesBlock.includes('session_user IN') &&
+        !protectRolesBlock.includes('current_user') &&
+        protectRolesBlock.includes('v_role_or_status_changed') &&
         protectRolesBlock.includes("IF TG_OP = 'DELETE' THEN") &&
         protectRolesBlock.includes("IF TG_OP = 'INSERT' THEN") &&
         protectRolesBlock.includes('BEFORE INSERT OR UPDATE OR DELETE ON public.profiles') &&
         protectRolesBlock.includes('impossible de rétrograder, suspendre ou supprimer le dernier Super Administrateur actif'),
-      'protect_profile_roles() bloque toute élévation/révocation admin et super_admin non autorisée (y compris auto-modification) et protège le dernier super_admin actif'
+      'is_super_admin() et protect_profile_roles() autorisent exclusivement le super_admin actif (tout format) sur les 5 rôles et protègent le dernier super_admin actif'
     );
 
-    // S8. Politiques RLS sur public.profiles : séparation stricte entre Super Admin et Admin simple
+    // S8. Politiques RLS sur public.profiles : seul super_admin actif peut modifier des rôles sur public.profiles
     assert(
       'STATIQUE_SQL',
       !sqlContent.includes('CREATE POLICY "Admins : gestion complète profils"') &&
+        !sqlContent.includes('CREATE POLICY "Admins : insertion profils non super_admin"') &&
+        !sqlContent.includes('CREATE POLICY "Admins : insertion profils non admin"') &&
         !sqlContent.includes('CREATE POLICY "Admins : mise à jour profils non super_admin"') &&
+        !sqlContent.includes('CREATE POLICY "Admins : mise à jour profils non admin"') &&
         sqlContent.includes('CREATE POLICY "Super Admins : gestion complète profils"') &&
-        sqlContent.includes('CREATE POLICY "Admins : insertion profils non admin"') &&
-        sqlContent.includes('CREATE POLICY "Admins : mise à jour profils non admin"') &&
-        sqlContent.includes('public.is_own_profile_role_unchanged(role, admin_role, status)') &&
-        sqlContent.includes("COALESCE(admin_role, '') NOT IN ('admin', 'super_admin')"),
-      'Politiques RLS sur public.profiles restreignent strictement la gestion des comptes admin/super_admin et l’auto-modification de rôle au seul super_admin'
+        sqlContent.includes('public.is_own_profile_role_unchanged(role, admin_role, status)'),
+      'Politiques RLS sur public.profiles réservent exclusivement la modification des rôles au super_admin actif'
     );
 
     // S9. Présence de la migration idempotente incrémentale 20261209000000_protect_super_admin_rbac.sql
@@ -1363,10 +1452,11 @@ async function runSecurityTests() {
     assert(
       'STATIQUE_SQL',
       hasIncrementalMigration &&
+        incrementalContent.includes('CREATE OR REPLACE FUNCTION public.is_super_admin()') &&
         incrementalContent.includes('CREATE OR REPLACE FUNCTION public.is_own_profile_role_unchanged(') &&
         incrementalContent.includes('CREATE OR REPLACE FUNCTION public.protect_profile_roles()') &&
-        incrementalContent.includes('CREATE POLICY "Super Admins : gestion complète profils"') &&
-        incrementalContent.includes('CREATE POLICY "Admins : mise à jour profils non admin"'),
+        incrementalContent.includes('session_user IN') &&
+        incrementalContent.includes('CREATE POLICY "Super Admins : gestion complète profils"'),
       'Migration incrémentale idempotente 20261209000000_protect_super_admin_rbac.sql présente et cohérente'
     );
   }

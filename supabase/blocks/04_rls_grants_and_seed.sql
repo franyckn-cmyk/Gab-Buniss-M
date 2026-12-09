@@ -36,41 +36,15 @@ CREATE POLICY "Mise a jour de son propre profil"
   );
 
 DROP POLICY IF EXISTS "Admins : gestion complète profils" ON public.profiles;
+DROP POLICY IF EXISTS "Admins : insertion profils non super_admin" ON public.profiles;
+DROP POLICY IF EXISTS "Admins : insertion profils non admin" ON public.profiles;
+DROP POLICY IF EXISTS "Admins : mise à jour profils non super_admin" ON public.profiles;
+DROP POLICY IF EXISTS "Admins : mise à jour profils non admin" ON public.profiles;
 DROP POLICY IF EXISTS "Super Admins : gestion complète profils" ON public.profiles;
 CREATE POLICY "Super Admins : gestion complète profils"
   ON public.profiles FOR ALL
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
-
-DROP POLICY IF EXISTS "Admins : insertion profils non super_admin" ON public.profiles;
-DROP POLICY IF EXISTS "Admins : insertion profils non admin" ON public.profiles;
-CREATE POLICY "Admins : insertion profils non admin"
-  ON public.profiles FOR INSERT
-  WITH CHECK (
-    public.is_admin_manager()
-    AND role <> 'admin'
-    AND role <> 'super_admin'
-    AND COALESCE(admin_role, '') NOT IN ('admin', 'super_admin')
-  );
-
-DROP POLICY IF EXISTS "Admins : mise à jour profils non super_admin" ON public.profiles;
-DROP POLICY IF EXISTS "Admins : mise à jour profils non admin" ON public.profiles;
-CREATE POLICY "Admins : mise à jour profils non admin"
-  ON public.profiles FOR UPDATE
-  USING (
-    public.is_admin_manager()
-    AND id <> auth.uid()
-    AND role <> 'admin'
-    AND role <> 'super_admin'
-    AND COALESCE(admin_role, '') NOT IN ('admin', 'super_admin')
-  )
-  WITH CHECK (
-    public.is_admin_manager()
-    AND id <> auth.uid()
-    AND role <> 'admin'
-    AND role <> 'super_admin'
-    AND COALESCE(admin_role, '') NOT IN ('admin', 'super_admin')
-  );
 
 -- --- POLITIQUES BUSINESSES ---
 DROP POLICY IF EXISTS "Lecture publique entreprises vérifiées ou gestionnaires" ON public.businesses;

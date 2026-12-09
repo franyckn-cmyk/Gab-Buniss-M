@@ -144,6 +144,7 @@ export interface ServerUser {
   email: string;
   role: 'visitor' | 'business_owner' | 'admin';
   adminRole?: AdminRole;
+  status: 'active' | 'suspended';
   ownedBusinessIds: string[];
 }
 
@@ -178,6 +179,7 @@ export async function getAuthenticatedUser(req: Request): Promise<ServerUser | n
           email: sbUser.email,
           role: (sbUser.role === 'admin' ? 'admin' : sbUser.role === 'business_owner' ? 'business_owner' : 'visitor'),
           adminRole: sbUser.adminRole,
+          status: sbUser.status,
           ownedBusinessIds: ownedIds
         };
         return mappedUser;
@@ -207,7 +209,7 @@ export async function requireAuth(req: Request, res: Response, next: () => void)
 export async function requireAdmin(req: Request, res: Response, next: () => void) {
   try {
     const user = await getAuthenticatedUser(req);
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'admin' || user.status !== 'active') {
       res.status(403).json({ error: 'Accès interdit. Droits administrateur requis.' });
       return;
     }
@@ -318,6 +320,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
           email: data.user.email || cleanEmail,
           role,
           adminRole,
+          status: profile?.status || 'active',
           ownedBusinessIds,
           emailConfirmed: Boolean(data.user.confirmed_at || data.user.email_confirmed_at)
         }
@@ -406,6 +409,7 @@ app.get('/api/auth/me', async (req: Request, res: Response) => {
     email: user.email,
     role: user.role,
     adminRole: user.adminRole,
+    status: user.status,
     ownedBusinessIds: user.ownedBusinessIds
   });
 });
@@ -1449,8 +1453,9 @@ app.put(
           id: caller.id,
           name: caller.name,
           email: caller.email,
-          role: caller.role,
+          role: caller.role === 'super_admin' ? 'admin' : caller.role,
           adminRole: caller.adminRole,
+          status: caller.status === 'suspended' ? 'suspended' : 'active',
           ownedBusinessIds: []
         },
         action,
