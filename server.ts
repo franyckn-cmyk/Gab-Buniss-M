@@ -292,10 +292,23 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
         .eq('id', data.user.id)
         .maybeSingle();
 
+      if (profile?.status === 'suspended') {
+        return res.status(403).json({ error: 'Votre compte a été suspendu par un administrateur.' });
+      }
+
       const ownedBusinessIds = await getUserOwnedBusinessIds(data.user.id, cleanEmail);
 
-      const role = profile?.role === 'admin' ? 'admin' : (profile?.role === 'business_owner' ? 'business_owner' : 'visitor');
-      const adminRole = profile?.admin_role || undefined;
+      const isAdminProfile = profile?.role === 'admin' || profile?.role === 'super_admin';
+      const role = isAdminProfile
+        ? 'admin'
+        : profile?.role === 'business_owner' || profile?.role === 'owner'
+        ? 'business_owner'
+        : 'visitor';
+      const adminRole = isAdminProfile
+        ? profile?.role === 'super_admin'
+          ? 'super_admin'
+          : profile?.admin_role || 'admin'
+        : undefined;
 
       return res.json({
         token: data.session.access_token,

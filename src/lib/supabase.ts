@@ -102,7 +102,7 @@ export async function fetchSupabaseProfile(
       .eq('id', userId)
       .maybeSingle();
 
-    if (error || !data) {
+    if (error || !data || data.status === 'suspended') {
       return null;
     }
 
@@ -128,13 +128,24 @@ export async function fetchSupabaseProfile(
     }
 
     const ownedIds = Array.from(ownedIdsSet);
+    const isAdminProfile = data.role === 'admin' || data.role === 'super_admin';
+    const normalizedRole: UserAccount['role'] = isAdminProfile
+      ? 'admin'
+      : data.role === 'business_owner' || data.role === 'owner'
+      ? 'business_owner'
+      : 'visitor';
+    const normalizedAdminRole: UserAccount['adminRole'] = isAdminProfile
+      ? data.role === 'super_admin'
+        ? 'super_admin'
+        : data.admin_role || 'admin'
+      : undefined;
 
     return {
       id: data.id,
       name: data.name || data.email?.split('@')[0] || 'Utilisateur',
       email: data.email,
-      role: data.role || 'visitor',
-      adminRole: data.admin_role || undefined,
+      role: normalizedRole,
+      adminRole: normalizedAdminRole,
       avatar: data.avatar_url || undefined,
       favorites: data.favorites || [],
       ownedBusinessIds: ownedIds,

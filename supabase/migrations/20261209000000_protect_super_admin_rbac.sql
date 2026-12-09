@@ -181,6 +181,29 @@ CREATE TRIGGER trg_protect_profile_roles
 -- 3. Durcissement des politiques RLS sur public.profiles
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+-- Purge de toute éventuelle ancienne politique RLS permissive non répertoriée sur public.profiles
+DO $$
+DECLARE
+  pol RECORD;
+BEGIN
+  FOR pol IN
+    SELECT policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'profiles'
+      AND policyname NOT IN (
+        'Lecture profils : soi-même ou admin',
+        'Mise a jour de son propre profil',
+        'Super Admins : gestion complète profils',
+        'Admins : insertion profils non admin',
+        'Admins : mise à jour profils non admin'
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.profiles', pol.policyname);
+  END LOOP;
+END;
+$$;
+
 DROP POLICY IF EXISTS "Mise a jour de son propre profil" ON public.profiles;
 CREATE POLICY "Mise a jour de son propre profil"
   ON public.profiles FOR UPDATE

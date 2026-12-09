@@ -167,12 +167,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           const ownedIds = ownedRows ? ownedRows.map(r => r.business_id) : [];
 
+          const isAdminProfile = profile?.role === 'admin' || profile?.role === 'super_admin';
+          const normalizedRole: UserAccount['role'] = isAdminProfile
+            ? 'admin'
+            : profile?.role === 'business_owner' || profile?.role === 'owner'
+            ? 'business_owner'
+            : profile
+            ? 'visitor'
+            : 'business_owner';
+          const normalizedAdminRole: UserAccount['adminRole'] = isAdminProfile
+            ? profile?.role === 'super_admin'
+              ? 'super_admin'
+              : profile?.admin_role || 'admin'
+            : undefined;
+
           const loggedInUser: UserAccount = {
             id: authData.user.id,
             name: profile?.name || cleanEmail.split('@')[0],
             email: cleanEmail,
-            role: profile?.role || 'business_owner',
-            adminRole: profile?.admin_role || undefined,
+            role: normalizedRole,
+            adminRole: normalizedAdminRole,
             favorites: profile?.favorites || [],
             ownedBusinessIds: ownedIds,
             emailConfirmed: Boolean(authData.user.email_confirmed_at || authData.user.confirmed_at),
