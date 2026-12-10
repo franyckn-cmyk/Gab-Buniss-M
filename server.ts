@@ -54,6 +54,13 @@ import {
   dbGetPlatformSettings,
   dbUpdatePlatformSettings,
   dbGetUsers,
+  dbCreateClaimRequest,
+  dbGetClaimRequests,
+  dbReviewClaimRequest,
+  ValidationError,
+  ForbiddenError,
+  ConflictError,
+  DatabaseError,
   filterBusinesses,
   sanitizeDbErrorMessage
 } from './src/server/db.ts';
@@ -123,7 +130,7 @@ app.use((req, res, next) => {
   } else {
     res.setHeader('Access-Control-Allow-Origin', '*');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
 
@@ -1236,6 +1243,96 @@ app.post('/api/businesses/:id/report', async (req: Request, res: Response) => {
   }
 });
 
+// Anti-spam en mémoire pour les demandes sur fiches entreprises
+const claimRequestRateWindowMs = 15 * 60 * 1000;
+const claimIpTimestamps = new Map<string, number[]>();
+const claimIpBizTimestamps = new Map<string, number[]>();
+
+function resolveClientIp(req: Request): string {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    return fwd.split(',')[0].trim();
+  }
+  if (Array.isArray(fwd) && fwd[0]) {
+    return String(fwd[0]).split(',')[0].trim();
+  }
+  return req.ip || req.socket?.remoteAddress || 'unknown';
+}
+
+function checkClaimRequestRateLimit(ip: string, businessId: string): { allowed: boolean; retryAfterSec?: number } {
+  const now = Date.now();
+  const cutoff = now - claimRequestRateWindowMs;
+
+  if (claimIpTimestamps.size > 2000) {
+    for (const [key, list] of claimIpTimestamps.entries()) {
+      const fresh = list.filter(t => t > cutoff);
+      if (fresh.length === 0) claimIpTimestamps.delete(key);
+      else claimIpTimestamps.set(key, fresh);
+    }
+  }
+  if (claimIpBizTimestamps.size > 2000) {
+    for (const [key, list] of claimIpBizTimestamps.entries()) {
+      const fresh = list.filter(t => t > cutoff);
+      if (fresh.length === 0) claimIpBizTimestamps.delete(key);
+      else claimIpBizTimestamps.set(key, fresh);
+    }
+  }
+
+  const ipList = (claimIpTimestamps.get(ip) || []).filter(t => t > cutoff);
+  if (ipList.length >= 5) {
+    const retryAfterSec = Math.max(1, Math.ceil((ipList[0] + claimRequestRateWindowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  const bizKey = `${ip}::${businessId}`;
+  const bizList = (claimIpBizTimestamps.get(bizKey) || []).filter(t => t > cutoff);
+  if (bizList.length >= 2) {
+    const retryAfterSec = Math.max(1, Math.ceil((bizList[0] + claimRequestRateWindowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  ipList.push(now);
+  bizList.push(now);
+  claimIpTimestamps.set(ip, ipList);
+  claimIpBizTimestamps.set(bizKey, bizList);
+  return { allowed: true };
+}
+
+// POST submit business claim / correction / removal request
+app.post('/api/businesses/:id/claim-request', async (req: Request, res: Response) => {
+  const businessId = req.params.id;
+  const clientIp = resolveClientIp(req);
+  const rate = checkClaimRequestRateLimit(clientIp, String(businessId || '').trim().toLowerCase());
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: `Trop de demandes envoyées récemment. Veuillez patienter ${Math.ceil((rate.retryAfterSec || 60) / 60)} minute(s) avant de réessayer.`
+    });
+    return;
+  }
+
+  try {
+    const user = await getAuthenticatedUser(req);
+    const created = await dbCreateClaimRequest(businessId, req.body, user);
+    if (!created) {
+      res.status(404).json({ error: 'Entreprise introuvable.' });
+      return;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'Votre demande a bien été transmise à l’équipe de modération de Gabon Business Map.',
+      claimRequest: created
+    });
+  } catch (error: any) {
+    if (error instanceof ValidationError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    const status = error instanceof DatabaseError && error.statusCode ? error.statusCode : 500;
+    res.status(status).json({ error: sanitizeDbErrorMessage(error) });
+  }
+});
+
 // GET promotions
 app.get('/api/promotions', async (_req: Request, res: Response) => {
   try {
@@ -1466,6 +1563,83 @@ app.put(
       )
   })
 );
+
+// GET /api/admin/claim-requests (requireAdmin)
+app.get('/api/admin/claim-requests', requireAdmin, async (req: Request, res: Response) => {
+  const admin = (req as any).user as ServerUser;
+  const statusFilter = typeof req.query.status === 'string' ? req.query.status : undefined;
+  try {
+    const list = await dbGetClaimRequests(admin, statusFilter);
+    res.json(list);
+  } catch (error: any) {
+    const status = error instanceof ForbiddenError ? 403 : 500;
+    res.status(status).json({ error: sanitizeDbErrorMessage(error) });
+  }
+});
+
+// PATCH /api/admin/claim-requests/:id (requireAdmin)
+app.patch('/api/admin/claim-requests/:id', requireAdmin, async (req: Request, res: Response) => {
+  const admin = (req as any).user as ServerUser;
+  const requestId = req.params.id;
+  const { status, adminNotes, admin_notes } = req.body || {};
+
+  try {
+    const result = await dbReviewClaimRequest(
+      requestId,
+      { status, adminNotes: adminNotes ?? admin_notes },
+      admin
+    );
+
+    if (!result) {
+      res.status(404).json({ error: 'Demande introuvable.' });
+      return;
+    }
+
+    const typeLabel =
+      result.claimRequest.requestType === 'claim'
+        ? 'revendication'
+        : result.claimRequest.requestType === 'correction'
+        ? 'correction'
+        : 'suppression';
+
+    const actionType: AdminAuditLog['action'] =
+      status === 'approved' && result.claimRequest.requestType === 'removal'
+        ? 'unpublish_business'
+        : 'update_business';
+
+    await logAdminAction(
+      admin,
+      actionType,
+      'business',
+      result.claimRequest.businessId,
+      result.businessName,
+      `Demande de ${typeLabel} (${result.claimRequest.requesterName}) ${
+        status === 'approved' ? 'approuvée' : 'rejetée'
+      }${result.claimRequest.adminNotes ? ` — Notes : ${result.claimRequest.adminNotes}` : ''}.`
+    );
+
+    res.json({
+      success: true,
+      claimRequest: result.claimRequest,
+      updatedBusinessStatus: result.updatedBusinessStatus,
+      businessClaimed: result.businessClaimed
+    });
+  } catch (error: any) {
+    if (error instanceof ValidationError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    if (error instanceof ForbiddenError) {
+      res.status(403).json({ error: error.message });
+      return;
+    }
+    if (error instanceof ConflictError) {
+      res.status(409).json({ error: error.message });
+      return;
+    }
+    res.status(500).json({ error: sanitizeDbErrorMessage(error) });
+  }
+});
 
 // GET /api/admin/settings (requireAdmin)
 app.get('/api/admin/settings', requireAdmin, async (_req: Request, res: Response) => {

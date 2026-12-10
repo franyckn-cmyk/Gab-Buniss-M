@@ -194,6 +194,29 @@ export interface BusinessReport {
   status: 'pending' | 'resolved';
 }
 
+export type BusinessClaimRequestType = 'claim' | 'correction' | 'removal';
+export type BusinessClaimRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface BusinessClaimRequest {
+  id: string;
+  businessId: string;
+  businessName?: string;
+  businessCity?: string;
+  businessStatus?: Business['status'];
+  businessClaimed?: boolean;
+  userId?: string | null;
+  requestType: BusinessClaimRequestType;
+  requesterName: string;
+  requesterRole: string;
+  contactPhone: string;
+  contactEmail: string;
+  details: string;
+  status: BusinessClaimRequestStatus;
+  adminNotes?: string | null;
+  createdAt: string;
+  reviewedAt?: string | null;
+}
+
 export type AdminRole = 'super_admin' | 'admin' | 'moderator';
 
 export interface UserAccount {

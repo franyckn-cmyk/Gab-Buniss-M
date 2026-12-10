@@ -41,11 +41,13 @@ import {
   Sliders,
   ChevronRight,
   Navigation,
-  Lock
+  Lock,
+  ClipboardCheck
 } from 'lucide-react';
 import { 
   Business, 
-  BusinessReport, 
+  BusinessReport,
+  BusinessClaimRequest,
   Review, 
   Agency, 
   AdminAuditLog, 
@@ -74,6 +76,7 @@ interface AdminDashboardProps {
   onResolveReport?: (id: string) => void;
   onUpdateBusiness?: (id: string, updated: Partial<Business>) => Promise<Business | null | void>;
   onUpdateStatus?: (id: string, status: Business['status'], reason?: string) => Promise<void>;
+  onRefreshBusinesses?: () => Promise<void> | void;
   onManageAsOwner?: (business: Business) => void;
   currentUser?: UserAccount;
   authToken?: string | null;
@@ -91,11 +94,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onResolveReport,
   onUpdateBusiness,
   onUpdateStatus,
+  onRefreshBusinesses,
   onManageAsOwner,
   currentUser,
   authToken
 }) => {
-  // Navigation tabs (13 Rubriques complètes)
+  // Navigation tabs (14 Rubriques complètes)
   const [activeTab, setActiveTab] = useState<
     | 'overview'
     | 'businesses'
@@ -107,6 +111,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     | 'users'
     | 'pending'
     | 'reports'
+    | 'claim_requests'
     | 'stats'
     | 'audit'
     | 'settings'
@@ -127,6 +132,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Users State
   const [usersList, setUsersList] = useState<UserAccount[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+
+  // Business Claim / Correction / Removal Requests State
+  const [claimRequests, setClaimRequests] = useState<BusinessClaimRequest[]>([]);
+  const [loadingClaimRequests, setLoadingClaimRequests] = useState(false);
+  const [claimFilterStatus, setClaimFilterStatus] = useState<'pending' | 'all' | 'approved' | 'rejected'>('pending');
+  const [claimNotesMap, setClaimNotesMap] = useState<Record<string, string>>({});
+  const [processingClaimId, setProcessingClaimId] = useState<string | null>(null);
 
   // Platform Settings State
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>({
@@ -202,11 +214,79 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  // Fetch Claim Requests
+  const fetchClaimRequests = async () => {
+    try {
+      setLoadingClaimRequests(true);
+      const res = await fetch('/api/admin/claim-requests', { headers: getAuthHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setClaimRequests(data);
+        }
+      }
+    } catch (e) {
+      console.warn('Could not load claim requests from API');
+    } finally {
+      setLoadingClaimRequests(false);
+    }
+  };
+
   useEffect(() => {
     fetchAuditLogs();
     fetchUsers();
     fetchSettings();
+    fetchClaimRequests();
   }, [authToken]);
+
+  const handleReviewClaimRequest = async (reqItem: BusinessClaimRequest, nextStatus: 'approved' | 'rejected') => {
+    if (processingClaimId) return;
+    try {
+      setProcessingClaimId(reqItem.id);
+      const res = await fetch(`/api/admin/claim-requests/${encodeURIComponent(reqItem.id)}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          status: nextStatus,
+          adminNotes: (claimNotesMap[reqItem.id] ?? '').trim() || undefined
+        })
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showNotice(payload.error || 'Impossible de traiter cette demande.', 'error');
+        return;
+      }
+
+      if (payload?.claimRequest) {
+        setClaimRequests(prev =>
+          prev.map(item => (item.id === reqItem.id ? payload.claimRequest : item))
+        );
+      } else {
+        await fetchClaimRequests();
+      }
+
+      const typeLabel =
+        reqItem.requestType === 'claim'
+          ? 'revendication'
+          : reqItem.requestType === 'correction'
+          ? 'correction'
+          : 'suppression';
+
+      showNotice(
+        `Demande de ${typeLabel} ${nextStatus === 'approved' ? 'approuvée' : 'rejetée'} pour « ${reqItem.businessName || reqItem.businessId} ».`
+      );
+      fetchAuditLogs();
+
+      if (nextStatus === 'approved' && (reqItem.requestType === 'claim' || reqItem.requestType === 'removal')) {
+        await onRefreshBusinesses?.();
+      }
+    } catch {
+      showNotice('Erreur réseau lors du traitement de la demande.', 'error');
+    } finally {
+      setProcessingClaimId(null);
+    }
+  };
 
   // Handle Status Change (Publish, Unpublish, Suspend, Pending)
   const handleChangeStatus = async (bizId: string, newStatus: Business['status'], reason?: string) => {
@@ -343,6 +423,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const suspendedCount = businesses.filter(b => b.status === 'suspended').length;
   const unverifiedCount = businesses.filter(b => b.status === 'unverified').length;
   const pendingReportsCount = reports.filter(r => r.status === 'pending').length;
+  const pendingClaimRequestsCount = claimRequests.filter(c => c.status === 'pending').length;
 
   // Extract all agencies across all businesses
   const allAgenciesList: { biz: Business; agency: Agency }[] = [];
@@ -673,6 +754,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
 
           <button
+            onClick={() => setActiveTab('claim_requests')}
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'claim_requests'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+            }`}
+          >
+            <ClipboardCheck className="w-4 h-4" />
+            <span>Demandes fiches ({pendingClaimRequestsCount})</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('stats')}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'stats'
@@ -743,6 +836,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <span className="text-[11px] text-rose-700 dark:text-rose-300/90">{pendingReportsCount} signalement(s) utilisateur</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('claim_requests')}
+                  className="w-full text-left p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/60 transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <div>
+                    <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200 block">Traiter les demandes de fiches</span>
+                    <span className="text-[11px] text-emerald-700 dark:text-emerald-300/90 tabular-nums">{pendingClaimRequestsCount} demande(s) (revendication, correction, retrait)</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </button>
 
                 <button
@@ -1766,6 +1870,218 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          TAB 10B: DEMANDES DE REVENDICATION, CORRECTION & SUPPRESSION DE FICHES
+         ========================================================================= */}
+      {activeTab === 'claim_requests' && (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
+                Demandes des Entreprises : Revendications, Corrections & Suppressions
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Validez l’attribution d’une fiche à son gérant, examinez les corrections demandées ou dépubliez une fiche suite à une demande vérifiée.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70">
+                {pendingClaimRequestsCount} en attente
+              </span>
+              <button
+                type="button"
+                onClick={fetchClaimRequests}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer transition-colors"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingClaimRequests ? 'animate-spin' : ''}`} />
+                <span>Actualiser</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Filter Bar */}
+          <div className="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+            {([
+              { id: 'pending', label: `En attente (${pendingClaimRequestsCount})` },
+              { id: 'all', label: `Toutes (${claimRequests.length})` },
+              { id: 'approved', label: `Approuvées (${claimRequests.filter(c => c.status === 'approved').length})` },
+              { id: 'rejected', label: `Rejetées (${claimRequests.filter(c => c.status === 'rejected').length})` }
+            ] as const).map(opt => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setClaimFilterStatus(opt.id)}
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer tabular-nums ${
+                  claimFilterStatus === opt.id
+                    ? 'bg-slate-900 dark:bg-emerald-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Requests List */}
+          <div className="space-y-3">
+            {loadingClaimRequests && claimRequests.length === 0 ? (
+              <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-medium text-xs">
+                Chargement des demandes en cours...
+              </div>
+            ) : claimRequests.filter(c => claimFilterStatus === 'all' || c.status === claimFilterStatus).length === 0 ? (
+              <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-medium text-xs">
+                Aucune demande dans cette catégorie pour le moment.
+              </div>
+            ) : (
+              claimRequests
+                .filter(c => claimFilterStatus === 'all' || c.status === claimFilterStatus)
+                .map(reqItem => {
+                  const targetBiz = businesses.find(b => b.id === reqItem.businessId);
+                  const typeLabel =
+                    reqItem.requestType === 'claim'
+                      ? 'Revendication'
+                      : reqItem.requestType === 'correction'
+                      ? 'Correction'
+                      : 'Suppression';
+                  const typeClass =
+                    reqItem.requestType === 'claim'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70'
+                      : reqItem.requestType === 'correction'
+                      ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/70'
+                      : 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800/70';
+                  const statusLabel =
+                    reqItem.status === 'pending'
+                      ? 'En attente'
+                      : reqItem.status === 'approved'
+                      ? 'Approuvée'
+                      : 'Rejetée';
+                  const statusClass =
+                    reqItem.status === 'pending'
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                      : reqItem.status === 'approved'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300';
+
+                  return (
+                    <div
+                      key={reqItem.id}
+                      className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4"
+                    >
+                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                        <div className="space-y-2 flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${typeClass}`}>
+                              {typeLabel}
+                            </span>
+                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${statusClass}`}>
+                              {statusLabel}
+                            </span>
+                            <h4 className="font-black text-slate-900 dark:text-white text-sm truncate">
+                              {reqItem.businessName || targetBiz?.name || reqItem.businessId}
+                            </h4>
+                            {(reqItem.businessCity || targetBiz?.location.city) && (
+                              <span className="text-xs text-slate-500 dark:text-slate-400">
+                                ({reqItem.businessCity || targetBiz?.location.city})
+                              </span>
+                            )}
+                            <span className="text-slate-400 dark:text-slate-500 text-[11px] tabular-nums">
+                              • {new Date(reqItem.createdAt).toLocaleString('fr-FR')}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 block font-bold">
+                                Demandeur
+                              </span>
+                              <span className="font-bold text-slate-900 dark:text-slate-100">{reqItem.requesterName}</span>
+                              <span className="block text-[11px] text-slate-500 dark:text-slate-400">{reqItem.requesterRole}</span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 block font-bold">
+                                Téléphone
+                              </span>
+                              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{reqItem.contactPhone}</span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 block font-bold">
+                                Email
+                              </span>
+                              <span className="font-mono text-slate-800 dark:text-slate-200 break-all">{reqItem.contactEmail}</span>
+                              {reqItem.userId && (
+                                <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                                  Compte utilisateur connecté lié
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                            {reqItem.details}
+                          </p>
+
+                          {reqItem.adminNotes && reqItem.status !== 'pending' && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                              <strong className="text-slate-700 dark:text-slate-200">Note admin :</strong> {reqItem.adminNotes}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-2 lg:w-72 shrink-0">
+                          {targetBiz && (
+                            <button
+                              type="button"
+                              onClick={() => onSelectBusiness(targetBiz)}
+                              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Examiner la fiche</span>
+                            </button>
+                          )}
+
+                          {reqItem.status === 'pending' && (
+                            <>
+                              <input
+                                type="text"
+                                value={claimNotesMap[reqItem.id] || ''}
+                                onChange={e =>
+                                  setClaimNotesMap(prev => ({ ...prev, [reqItem.id]: e.target.value }))
+                                }
+                                placeholder="Note de validation / motif (optionnel)..."
+                                className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={processingClaimId === reqItem.id}
+                                  onClick={() => handleReviewClaimRequest(reqItem, 'approved')}
+                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl transition-colors cursor-pointer shadow-xs"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>Approuver</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={processingClaimId === reqItem.id}
+                                  onClick={() => handleReviewClaimRequest(reqItem, 'rejected')}
+                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 disabled:opacity-60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  <span>Rejeter</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
             )}
           </div>
         </div>

@@ -781,6 +781,21 @@ export default function App() {
               onResolveReport={handleResolveReport}
               onUpdateBusiness={handleUpdateBusiness}
               onUpdateStatus={handleUpdateStatus}
+              onRefreshBusinesses={async () => {
+                try {
+                  const resBiz = await fetch('/api/businesses', {
+                    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
+                  });
+                  if (resBiz.ok) {
+                    const dataBiz = await resBiz.json();
+                    if (Array.isArray(dataBiz)) {
+                      setBusinesses(dataBiz);
+                    }
+                  }
+                } catch {
+                  // ignore refresh error
+                }
+              }}
               onManageAsOwner={(biz) => {
                 setAdminManagingBiz(biz);
                 setActiveTab('pro_dashboard');
@@ -884,6 +899,8 @@ export default function App() {
           onReportBusiness={handleReportBusiness}
           onRecordAction={handleRecordAction}
           reviews={reviews}
+          authToken={authToken}
+          currentUser={currentUser}
         />
       )}
 

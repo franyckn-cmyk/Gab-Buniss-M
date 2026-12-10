@@ -5,7 +5,10 @@ import type {
   Agency, 
   Review, 
   Promotion, 
-  BusinessReport, 
+  BusinessReport,
+  BusinessClaimRequest,
+  BusinessClaimRequestType,
+  BusinessClaimRequestStatus,
   AdminAuditLog, 
   PlatformSettings,
   UserAccount,
@@ -2012,4 +2015,402 @@ export async function dbUpdateUserRole(
     previousAdminRole: targetProfile.admin_role || null
   };
 }
+
+// ============================================================================
+// DEMANDES DE REVENDICATION, CORRECTION ET SUPPRESSION DE FICHES
+// ============================================================================
+
+const VALID_CLAIM_REQUEST_TYPES: BusinessClaimRequestType[] = ['claim', 'correction', 'removal'];
+const VALID_CLAIM_REVIEW_STATUSES: Array<'approved' | 'rejected'> = ['approved', 'rejected'];
+const CLAIM_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export interface NormalizedClaimRequestInput {
+  requestType: BusinessClaimRequestType;
+  requesterName: string;
+  requesterRole: string;
+  contactPhone: string;
+  contactEmail: string;
+  details: string;
+}
+
+export function validateAndSanitizeClaimRequestPayload(raw: any): NormalizedClaimRequestInput {
+  if (!raw || typeof raw !== 'object') {
+    throw new ValidationError('Données de demande invalides.');
+  }
+
+  const rawType = String(raw.requestType ?? raw.request_type ?? '').trim();
+  if (!VALID_CLAIM_REQUEST_TYPES.includes(rawType as BusinessClaimRequestType)) {
+    throw new ValidationError('Type de demande invalide (claim, correction ou removal attendu).');
+  }
+
+  const requesterName = String(raw.requesterName ?? raw.requester_name ?? '').replace(/\s+/g, ' ').trim();
+  if (requesterName.length < 2 || requesterName.length > 120) {
+    throw new ValidationError('Le nom complet du demandeur doit contenir entre 2 et 120 caractères.');
+  }
+
+  const requesterRole = String(raw.requesterRole ?? raw.requester_role ?? '').replace(/\s+/g, ' ').trim();
+  if (requesterRole.length < 2 || requesterRole.length > 100) {
+    throw new ValidationError('La fonction ou le lien avec l’entreprise doit contenir entre 2 et 100 caractères.');
+  }
+
+  const contactPhone = String(raw.contactPhone ?? raw.contact_phone ?? '').replace(/\s+/g, ' ').trim();
+  const phoneDigits = contactPhone.replace(/\D/g, '');
+  if (contactPhone.length < 6 || contactPhone.length > 40 || phoneDigits.length < 6) {
+    throw new ValidationError('Veuillez saisir un numéro de téléphone valide.');
+  }
+
+  const contactEmail = String(raw.contactEmail ?? raw.contact_email ?? '').trim().toLowerCase();
+  if (!contactEmail || contactEmail.length > 160 || !CLAIM_EMAIL_REGEX.test(contactEmail)) {
+    throw new ValidationError('Veuillez saisir une adresse e-mail professionnelle ou de contact valide.');
+  }
+
+  const details = String(raw.details ?? '').trim();
+  if (details.length < 5 || details.length > 2000) {
+    throw new ValidationError('Les précisions de votre demande doivent contenir entre 5 et 2000 caractères.');
+  }
+
+  return {
+    requestType: rawType as BusinessClaimRequestType,
+    requesterName,
+    requesterRole,
+    contactPhone,
+    contactEmail,
+    details
+  };
+}
+
+function rowToClaimRequest(
+  row: any,
+  bizMeta?: { name?: string; city?: string; status?: Business['status']; claimed?: boolean }
+): BusinessClaimRequest {
+  return {
+    id: String(row.id),
+    businessId: String(row.business_id),
+    businessName: bizMeta?.name || row.business_name || undefined,
+    businessCity: bizMeta?.city || undefined,
+    businessStatus: bizMeta?.status || undefined,
+    businessClaimed: typeof bizMeta?.claimed === 'boolean' ? bizMeta.claimed : undefined,
+    userId: row.user_id ?? null,
+    requestType: row.request_type as BusinessClaimRequestType,
+    requesterName: String(row.requester_name || ''),
+    requesterRole: String(row.requester_role || ''),
+    contactPhone: String(row.contact_phone || ''),
+    contactEmail: String(row.contact_email || ''),
+    details: String(row.details || ''),
+    status: (row.status || 'pending') as BusinessClaimRequestStatus,
+    adminNotes: row.admin_notes ?? null,
+    createdAt: row.created_at || new Date().toISOString(),
+    reviewedAt: row.reviewed_at ?? null
+  };
+}
+
+export async function dbCreateClaimRequest(
+  businessIdOrSlug: string,
+  rawPayload: any,
+  user?: { id?: string; email?: string } | null,
+  clientOverride?: any
+): Promise<BusinessClaimRequest | null> {
+  const cleanBizRef = String(businessIdOrSlug || '').trim();
+  if (!cleanBizRef) {
+    throw new ValidationError('Identifiant de la fiche entreprise requis.');
+  }
+
+  const sanitized = validateAndSanitizeClaimRequestPayload(rawPayload);
+  const client = clientOverride ?? getAuthoritativeClient();
+
+  let targetBiz: { id: string; name: string; city?: string; status?: Business['status']; claimed?: boolean } | null = null;
+
+  const { data: dbBiz, error: bizErr } = await client
+    .from('businesses')
+    .select('id, name, city, status, claimed')
+    .or(`id.eq.${cleanBizRef},slug.eq.${cleanBizRef}`)
+    .maybeSingle();
+
+  if (bizErr) {
+    handleDbError(bizErr, 'Recherche de la fiche entreprise ciblée');
+  }
+
+  if (dbBiz) {
+    targetBiz = {
+      id: dbBiz.id,
+      name: dbBiz.name,
+      city: dbBiz.city,
+      status: dbBiz.status,
+      claimed: Boolean(dbBiz.claimed)
+    };
+  } else {
+    const seedMatch = INITIAL_BUSINESSES.find(b => b.id === cleanBizRef || b.slug === cleanBizRef);
+    if (!seedMatch) {
+      return null;
+    }
+    const seedRow = businessToRow(seedMatch);
+    const { error: materializeErr } = await client.from('businesses').insert(seedRow);
+    if (materializeErr && materializeErr.code !== '23505') {
+      handleDbError(materializeErr, 'Initialisation de la fiche entreprise en base');
+    }
+    targetBiz = {
+      id: seedMatch.id,
+      name: seedMatch.name,
+      city: seedMatch.location.city,
+      status: seedMatch.status,
+      claimed: Boolean(seedMatch.claimed)
+    };
+  }
+
+  const insertRow = {
+    business_id: targetBiz.id,
+    user_id: user?.id && String(user.id).trim() ? String(user.id).trim() : null,
+    request_type: sanitized.requestType,
+    requester_name: sanitized.requesterName,
+    requester_role: sanitized.requesterRole,
+    contact_phone: sanitized.contactPhone,
+    contact_email: sanitized.contactEmail,
+    details: sanitized.details,
+    status: 'pending'
+  };
+
+  const { data: inserted, error: insertErr } = await client
+    .from('business_claim_requests')
+    .insert(insertRow)
+    .select()
+    .single();
+
+  if (insertErr) {
+    handleDbError(insertErr, 'Enregistrement de la demande sur la fiche entreprise');
+  }
+
+  return rowToClaimRequest(inserted, targetBiz);
+}
+
+export async function dbGetClaimRequests(
+  adminUser: { id?: string; role: string; status?: string },
+  statusFilter?: string,
+  clientOverride?: any
+): Promise<BusinessClaimRequest[]> {
+  if (!adminUser || adminUser.role !== 'admin' || adminUser.status === 'suspended') {
+    throw new ForbiddenError('Accès réservé aux administrateurs actifs.');
+  }
+
+  const client = clientOverride ?? getAuthoritativeClient();
+
+  let query = client
+    .from('business_claim_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (statusFilter && ['pending', 'approved', 'rejected'].includes(statusFilter)) {
+    query = query.eq('status', statusFilter);
+  }
+
+  const { data: rows, error } = await query;
+  if (error) {
+    handleDbError(error, 'Chargement des demandes de fiches entreprises');
+  }
+
+  const requests = rows || [];
+  if (requests.length === 0) {
+    return [];
+  }
+
+  const bizIds = Array.from(new Set(requests.map((r: any) => String(r.business_id))));
+  const bizMap = new Map<string, { name: string; city?: string; status?: Business['status']; claimed?: boolean }>();
+
+  const { data: bizRows, error: bizErr } = await client
+    .from('businesses')
+    .select('id, name, city, status, claimed')
+    .in('id', bizIds);
+
+  if (!bizErr && Array.isArray(bizRows)) {
+    for (const b of bizRows) {
+      bizMap.set(String(b.id), {
+        name: b.name,
+        city: b.city,
+        status: b.status,
+        claimed: Boolean(b.claimed)
+      });
+    }
+  }
+
+  const mapped = requests.map((row: any) => rowToClaimRequest(row, bizMap.get(String(row.business_id))));
+
+  // Trier les demandes en attente en priorité, puis par date décroissante
+  const statusRank = (s: BusinessClaimRequestStatus) => (s === 'pending' ? 0 : s === 'approved' ? 1 : 2);
+  return mapped.sort((a: BusinessClaimRequest, b: BusinessClaimRequest) => {
+    const rankDiff = statusRank(a.status) - statusRank(b.status);
+    if (rankDiff !== 0) return rankDiff;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+}
+
+export async function dbReviewClaimRequest(
+  requestId: string,
+  payload: { status: string; adminNotes?: string | null },
+  adminUser: { id: string; role: string; email: string; status?: string },
+  clientOverride?: any
+): Promise<{
+  claimRequest: BusinessClaimRequest;
+  businessName: string;
+  updatedBusinessStatus?: Business['status'];
+  businessClaimed?: boolean;
+} | null> {
+  if (!adminUser || adminUser.role !== 'admin' || adminUser.status === 'suspended') {
+    throw new ForbiddenError('Action réservée aux administrateurs actifs.');
+  }
+
+  const cleanId = String(requestId || '').trim();
+  if (!cleanId) {
+    throw new ValidationError('Identifiant de demande obligatoire.');
+  }
+
+  const nextStatus = String(payload?.status || '').trim() as 'approved' | 'rejected';
+  if (!VALID_CLAIM_REVIEW_STATUSES.includes(nextStatus)) {
+    throw new ValidationError('Statut de traitement invalide (approved ou rejected attendu).');
+  }
+
+  const cleanNotes = payload?.adminNotes !== undefined && payload?.adminNotes !== null
+    ? String(payload.adminNotes).trim().slice(0, 1000) || null
+    : null;
+
+  const client = clientOverride ?? getAuthoritativeClient();
+
+  const { data: existingReq, error: fetchErr } = await client
+    .from('business_claim_requests')
+    .select('*')
+    .eq('id', cleanId)
+    .maybeSingle();
+
+  if (fetchErr) {
+    handleDbError(fetchErr, 'Recherche de la demande sur fiche entreprise');
+  }
+  if (!existingReq) {
+    return null;
+  }
+
+  if (existingReq.status !== 'pending') {
+    throw new ConflictError(`Cette demande a déjà été traitée (statut : ${existingReq.status}).`);
+  }
+
+  const { data: targetBiz, error: bizFetchErr } = await client
+    .from('businesses')
+    .select('id, name, city, status, claimed, claimed_by_email')
+    .eq('id', existingReq.business_id)
+    .maybeSingle();
+
+  if (bizFetchErr) {
+    handleDbError(bizFetchErr, 'Vérification de l’entreprise associée à la demande');
+  }
+
+  const nowIso = new Date().toISOString();
+  let updatedBusinessStatus: Business['status'] | undefined = targetBiz?.status;
+  let businessClaimed: boolean | undefined = typeof targetBiz?.claimed === 'boolean' ? targetBiz.claimed : undefined;
+
+  if (nextStatus === 'approved' && targetBiz) {
+    if (existingReq.request_type === 'claim') {
+      const { error: claimBizErr } = await client
+        .from('businesses')
+        .update({
+          claimed: true,
+          claimed_by_email: existingReq.contact_email,
+          updated_at: nowIso
+        })
+        .eq('id', targetBiz.id);
+
+      if (claimBizErr) {
+        handleDbError(claimBizErr, 'Attribution de la fiche entreprise revendiquée');
+      }
+      businessClaimed = true;
+
+      if (existingReq.user_id) {
+        const claimUserId = String(existingReq.user_id).trim();
+        const { data: existingProfile } = await client
+          .from('profiles')
+          .select('id, role')
+          .eq('id', claimUserId)
+          .maybeSingle();
+
+        if (!existingProfile) {
+          await client.from('profiles').upsert(
+            {
+              id: claimUserId,
+              email: existingReq.contact_email,
+              name: existingReq.requester_name,
+              role: 'business_owner',
+              status: 'active',
+              updated_at: nowIso
+            },
+            { onConflict: 'id', ignoreDuplicates: true }
+          );
+        } else if (existingProfile.role === 'visitor') {
+          await client
+            .from('profiles')
+            .update({ role: 'business_owner', updated_at: nowIso })
+            .eq('id', claimUserId)
+            .eq('role', 'visitor');
+        }
+
+        const { error: ownerUpsertErr } = await client
+          .from('business_owners')
+          .upsert(
+            {
+              business_id: targetBiz.id,
+              user_id: claimUserId,
+              role: 'primary_owner',
+              is_primary: true,
+              granted_by: adminUser.id
+            },
+            { onConflict: 'business_id,user_id' }
+          );
+
+        if (ownerUpsertErr) {
+          handleDbError(ownerUpsertErr, 'Association du compte propriétaire à la fiche entreprise');
+        }
+
+        invalidateCachedTokensForUser(claimUserId);
+      }
+    } else if (existingReq.request_type === 'removal') {
+      const { error: unpubErr } = await client
+        .from('businesses')
+        .update({
+          status: 'unverified',
+          updated_at: nowIso
+        })
+        .eq('id', targetBiz.id);
+
+      if (unpubErr) {
+        handleDbError(unpubErr, 'Dépublication de la fiche entreprise suite à demande approuvée');
+      }
+      updatedBusinessStatus = 'unverified';
+    }
+  }
+
+  const { data: updatedReq, error: updateReqErr } = await client
+    .from('business_claim_requests')
+    .update({
+      status: nextStatus,
+      admin_notes: cleanNotes,
+      reviewed_at: nowIso
+    })
+    .eq('id', cleanId)
+    .select()
+    .single();
+
+  if (updateReqErr) {
+    handleDbError(updateReqErr, 'Mise à jour du statut de la demande');
+  }
+
+  const mapped = rowToClaimRequest(updatedReq, {
+    name: targetBiz?.name,
+    city: targetBiz?.city,
+    status: updatedBusinessStatus,
+    claimed: businessClaimed
+  });
+
+  return {
+    claimRequest: mapped,
+    businessName: targetBiz?.name || String(existingReq.business_id),
+    updatedBusinessStatus,
+    businessClaimed
+  };
+}
+
 

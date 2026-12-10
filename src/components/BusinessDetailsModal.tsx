@@ -29,9 +29,12 @@ import {
   Layers,
   Copy,
   Compass,
-  Search
+  Search,
+  FileEdit,
+  Trash2,
+  Loader2
 } from 'lucide-react';
-import { Business, Review, BusinessBranch } from '../types';
+import { Business, Review, BusinessBranch, UserAccount, BusinessClaimRequestType } from '../types';
 import { 
   getSectorPinColor, 
   isBusinessOpenNow, 
@@ -52,6 +55,8 @@ interface BusinessDetailsModalProps {
   onReportBusiness: (businessId: string, report: { reason: string; details: string; reporterEmail: string }) => void;
   onRecordAction: (businessId: string, action: 'phone' | 'whatsapp' | 'route') => void;
   reviews: Review[];
+  authToken?: string | null;
+  currentUser?: UserAccount | null;
 }
 
 export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
@@ -62,7 +67,9 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   onAddReview,
   onReportBusiness,
   onRecordAction,
-  reviews
+  reviews,
+  authToken,
+  currentUser
 }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'branches' | 'services' | 'reviews' | 'report'>('info');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -96,6 +103,71 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   const [reportDetails, setReportDetails] = useState('');
   const [reporterEmail, setReporterEmail] = useState('');
   const [reportSubmitted, setReportSubmitted] = useState(false);
+
+  // Claim / Correction / Removal Modal state
+  const isLoggedUser = Boolean(currentUser && currentUser.id && currentUser.id !== 'usr-guest');
+  const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [claimRequestType, setClaimRequestType] = useState<BusinessClaimRequestType>('claim');
+  const [claimRequesterName, setClaimRequesterName] = useState(isLoggedUser ? (currentUser?.name || '') : '');
+  const [claimRequesterRole, setClaimRequesterRole] = useState('');
+  const [claimPhone, setClaimPhone] = useState('');
+  const [claimEmail, setClaimEmail] = useState(isLoggedUser ? (currentUser?.email || '') : '');
+  const [claimDetails, setClaimDetails] = useState('');
+  const [claimSubmitting, setClaimSubmitting] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const [claimSuccess, setClaimSuccess] = useState(false);
+
+  const openClaimModal = (defaultType: BusinessClaimRequestType = 'claim') => {
+    setClaimRequestType(defaultType);
+    setClaimError(null);
+    setClaimSuccess(false);
+    if (isLoggedUser) {
+      if (!claimRequesterName && currentUser?.name) setClaimRequesterName(currentUser.name);
+      if (!claimEmail && currentUser?.email) setClaimEmail(currentUser.email);
+    }
+    setIsClaimModalOpen(true);
+  };
+
+  const handleSubmitClaimRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (claimSubmitting) return;
+    setClaimError(null);
+
+    try {
+      setClaimSubmitting(true);
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (authToken) {
+        headers['Authorization'] = `Bearer ${authToken}`;
+      }
+
+      const res = await fetch(`/api/businesses/${encodeURIComponent(business.id)}/claim-request`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          request_type: claimRequestType,
+          requester_name: claimRequesterName.trim(),
+          requester_role: claimRequesterRole.trim(),
+          contact_phone: claimPhone.trim(),
+          contact_email: claimEmail.trim(),
+          details: claimDetails.trim()
+        })
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setClaimError(payload.error || 'Impossible d’enregistrer votre demande pour le moment.');
+        return;
+      }
+
+      setClaimSuccess(true);
+      setClaimRequesterRole('');
+      setClaimDetails('');
+    } catch {
+      setClaimError('Erreur réseau lors de l’envoi de votre demande. Veuillez réessayer.');
+    } finally {
+      setClaimSubmitting(false);
+    }
+  };
 
   // Mini Map ref
   const miniMapRef = useRef<HTMLDivElement>(null);
@@ -1368,7 +1440,272 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           )}
 
         </div>
+
+        {/* Discrete Owner / Representative Management Strip */}
+        <div className="border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 bg-slate-50/90 dark:bg-slate-900/95 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {business.claimed
+              ? 'Établissement déjà revendiqué — vous souhaitez signaler une modification ou demander un retrait ?'
+              : 'Vous êtes propriétaire ou représentant de cet établissement ?'}
+          </p>
+          <button
+            type="button"
+            onClick={() => openClaimModal(business.claimed ? 'correction' : 'claim')}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>Gérer cette fiche (Revendiquer / Corriger / Supprimer)</span>
+          </button>
+        </div>
       </div>
+
+      {/* Claim / Correction / Removal Modal */}
+      {isClaimModalOpen && (
+        <div
+          className="fixed inset-0 z-60 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+          onClick={() => setIsClaimModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="claim-modal-title"
+        >
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-6"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+              <div>
+                <h3 id="claim-modal-title" className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Gérer cette fiche entreprise
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {business.name} • {business.location.city}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsClaimModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                aria-label="Fermer la fenêtre de demande"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {claimSuccess ? (
+              <div className="p-6 space-y-4">
+                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                      Demande transmise avec succès
+                    </p>
+                    <p className="text-xs text-emerald-800 dark:text-emerald-300/90 leading-relaxed">
+                      Votre demande concernant <strong>{business.name}</strong> a bien été enregistrée. L’équipe d’administration de Gabon Business Map la vérifiera et vous contactera via vos coordonnées fournies.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsClaimModalOpen(false)}
+                    className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Fermer
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitClaimRequest} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    Objet de votre demande *
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setClaimRequestType('claim')}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        claimRequestType === 'claim'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'
+                          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold text-xs">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>Revendiquer</span>
+                      </div>
+                      <p className="text-[11px] opacity-80 mt-1">Gérer cette fiche en tant que propriétaire</p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setClaimRequestType('correction')}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        claimRequestType === 'correction'
+                          ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 text-amber-900 dark:text-amber-200'
+                          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold text-xs">
+                        <FileEdit className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                        <span>Corriger</span>
+                      </div>
+                      <p className="text-[11px] opacity-80 mt-1">Téléphone, adresse, horaires, secteur...</p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setClaimRequestType('removal')}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        claimRequestType === 'removal'
+                          ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200'
+                          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold text-xs">
+                        <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                        <span>Supprimer</span>
+                      </div>
+                      <p className="text-[11px] opacity-80 mt-1">Dépublier ou retirer cette fiche</p>
+                    </button>
+                  </div>
+                </div>
+
+                {claimRequestType === 'claim' && !isLoggedUser && (
+                  <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed">
+                    Astuce : si vous êtes connecté à votre compte avant l’envoi, l’accès à votre Espace Entreprise sera activé automatiquement dès validation par l’administrateur.
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Nom complet *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      value={claimRequesterName}
+                      onChange={e => setClaimRequesterName(e.target.value)}
+                      placeholder="Ex: Jean-Marc Ndong"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Fonction / lien avec l’entreprise *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      value={claimRequesterRole}
+                      onChange={e => setClaimRequesterRole(e.target.value)}
+                      placeholder="Ex: Gérant, Directeur, Représentant"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Téléphone de contact *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      minLength={6}
+                      maxLength={40}
+                      value={claimPhone}
+                      onChange={e => setClaimPhone(e.target.value)}
+                      placeholder="+241 07 XX XX XX"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Email professionnel *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      maxLength={160}
+                      value={claimEmail}
+                      onChange={e => setClaimEmail(e.target.value)}
+                      placeholder="contact@entreprise.ga"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Précisions de la demande *
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    minLength={5}
+                    maxLength={2000}
+                    value={claimDetails}
+                    onChange={e => setClaimDetails(e.target.value)}
+                    placeholder={
+                      claimRequestType === 'claim'
+                        ? 'Indiquez votre justificatif de lien (NIF, RCCM, adresse officielle ou site web de l’établissement)...'
+                        : claimRequestType === 'correction'
+                        ? 'Précisez les informations exactes à mettre à jour (nouveau numéro, adresse, horaires, catégorie)...'
+                        : 'Expliquez le motif de la demande de suppression ou dépublication (fermeture définitive, doublon, opposition)...'
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                {claimError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"
+                  >
+                    {claimError}
+                  </div>
+                )}
+
+                <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsClaimModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={claimSubmitting}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+                  >
+                    {claimSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Envoi en cours...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Envoyer la demande</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Lightbox Modal */}
       {lightboxIndex !== null && business.images && (

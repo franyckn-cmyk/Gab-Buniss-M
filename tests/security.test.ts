@@ -69,11 +69,23 @@ function createSharedMockSupabaseClient(options?: {
         email_confirmed_at: '2026-11-05T08:00:00.000Z'
       }));
   const reviews: Array<Record<string, any>> = [];
+  const businesses: Array<Record<string, any>> = [];
+  const businessOwners: Array<Record<string, any>> = [];
+  const businessClaimRequests: Array<Record<string, any>> = [];
   let sqlAdvisoryLockActive = false;
+
+  const getTableStore = (table: string) => {
+    if (table === 'profiles') return profiles;
+    if (table === 'businesses') return businesses;
+    if (table === 'business_owners') return businessOwners;
+    if (table === 'business_claim_requests') return businessClaimRequests;
+    return reviews;
+  };
 
   const buildQuery = (table: string) => {
     const filters: Array<(row: any) => boolean> = [];
     let pendingInsert: any = null;
+    let pendingUpsert: { row: any; onConflict?: string } | null = null;
     let pendingUpdate: Record<string, any> | null = null;
 
     const executeQuery = async () => {
@@ -83,7 +95,23 @@ function createSharedMockSupabaseClient(options?: {
       if (table === 'profiles' && options?.simulateProfilesError) {
         return { data: null, error: { message: options.simulateProfilesError, code: 'PGRST205' } };
       }
-      const source = table === 'profiles' ? profiles : reviews;
+      const source = getTableStore(table);
+      if (pendingUpsert) {
+        const { row, onConflict } = pendingUpsert;
+        pendingUpsert = null;
+        const conflictCols = (onConflict || 'id').split(',').map((s) => s.trim()).filter(Boolean);
+        const existing = source.find((item) =>
+          conflictCols.every((col) => String(item[col] ?? '') === String(row[col] ?? ''))
+        );
+        if (existing) {
+          Object.assign(existing, row);
+          return { data: [existing], error: null };
+        }
+        const inserted = { id: row.id || `mock-${table}-${source.length + 1}`, ...row };
+        source.push(inserted);
+        return { data: [inserted], error: null };
+      }
+
       const matched = source.filter((item) => filters.every((fn) => fn(item)));
       if (pendingUpdate) {
         matched.forEach((row) => Object.assign(row, pendingUpdate));
@@ -100,6 +128,22 @@ function createSharedMockSupabaseClient(options?: {
         filters.push((row) => String(row[col] ?? '').toLowerCase() === String(val ?? '').toLowerCase());
         return builder;
       },
+      in: (col: string, vals: any[]) => {
+        const set = new Set((vals || []).map((v) => String(v)));
+        filters.push((row) => set.has(String(row[col] ?? '')));
+        return builder;
+      },
+      or: (expr: string) => {
+        const clauses = expr.split(',').map((c) => c.trim()).filter(Boolean);
+        filters.push((row) =>
+          clauses.some((clause) => {
+            const parts = clause.split('.eq.');
+            if (parts.length !== 2) return false;
+            return String(row[parts[0]] ?? '').toLowerCase() === String(parts[1]).toLowerCase();
+          })
+        );
+        return builder;
+      },
       order: () => builder,
       limit: () => executeQuery(),
       maybeSingle: async () => {
@@ -109,8 +153,13 @@ function createSharedMockSupabaseClient(options?: {
       },
       single: async () => {
         if (pendingInsert) {
-          reviews.push(pendingInsert);
-          const inserted = pendingInsert;
+          const source = getTableStore(table);
+          const inserted = {
+            id: pendingInsert.id || `mock-${table}-${source.length + 1}`,
+            created_at: pendingInsert.created_at || new Date().toISOString(),
+            ...pendingInsert
+          };
+          source.push(inserted);
           pendingInsert = null;
           return { data: inserted, error: null };
         }
@@ -119,6 +168,10 @@ function createSharedMockSupabaseClient(options?: {
       },
       insert: (row: any) => {
         pendingInsert = { ...row };
+        return builder;
+      },
+      upsert: (row: any, opts?: { onConflict?: string }) => {
+        pendingUpsert = { row: { ...row }, onConflict: opts?.onConflict };
         return builder;
       },
       update: (patch: Record<string, any>) => {
@@ -135,6 +188,9 @@ function createSharedMockSupabaseClient(options?: {
     authUsers,
     profiles,
     reviews,
+    businesses,
+    businessOwners,
+    businessClaimRequests,
     auth: {
       admin: {
         getUserById: async (id: string) => {
@@ -344,9 +400,13 @@ async function runSecurityTests() {
     dbAddBusinessOwner,
     dbModerateReview,
     dbUpdateUserRole,
+    dbCreateClaimRequest,
+    dbGetClaimRequests,
+    dbReviewClaimRequest,
     DatabaseError,
     ForbiddenError,
-    ConflictError
+    ConflictError,
+    ValidationError
   } = await import('../src/server/db.ts');
 
   const { createUpdateUserRoleHandler } = await import('../src/server/roleUpdateHandler.ts');
@@ -1299,6 +1359,180 @@ async function runSecurityTests() {
     );
   }
 
+  // 8. Workflow de revendication, correction et suppression de fiches entreprises
+  console.log('\n8. Workflow sécurisé des demandes de revendication, correction et suppression de fiches...');
+  {
+    const claimClient = createSharedMockSupabaseClient({
+      initialProfiles: [
+        { id: 'usr-claim-admin', email: 'admin-claim@gabonbusinessmap.ga', name: 'Admin Gabon', role: 'admin', admin_role: 'admin', status: 'active' },
+        { id: 'usr-claim-user', email: 'gerant@komo.ga', name: 'Marc Komo', role: 'visitor', status: 'active' }
+      ]
+    });
+    claimClient.businesses.push({
+      id: 'biz-komo-bakery',
+      slug: 'boulangerie-du-komo',
+      name: 'Boulangerie du Komo',
+      city: 'Libreville',
+      status: 'verified',
+      claimed: false,
+      claimed_by_email: null
+    });
+
+    // 8.1 Rejet des données invalides (400 ValidationError) et entreprise inexistante (null -> 404)
+    let badTypeRejected = false;
+    let badEmailRejected = false;
+    try {
+      await dbCreateClaimRequest('biz-komo-bakery', {
+        request_type: 'hack',
+        requester_name: 'Marc',
+        requester_role: 'Gérant',
+        contact_phone: '+241 07 11 22 33',
+        contact_email: 'gerant@komo.ga',
+        details: 'Demande de test'
+      }, null, claimClient);
+    } catch (err: any) {
+      badTypeRejected = err instanceof ValidationError && err.statusCode === 400;
+    }
+    try {
+      await dbCreateClaimRequest('biz-komo-bakery', {
+        request_type: 'claim',
+        requester_name: 'Marc',
+        requester_role: 'Gérant',
+        contact_phone: '+241 07 11 22 33',
+        contact_email: 'pas-un-email',
+        details: 'Justificatif NIF 700142A'
+      }, null, claimClient);
+    } catch (err: any) {
+      badEmailRejected = err instanceof ValidationError && err.statusCode === 400;
+    }
+    const missingBizRes = await dbCreateClaimRequest('biz-inconnue-xyz', {
+      request_type: 'claim',
+      requester_name: 'Marc Komo',
+      requester_role: 'Gérant',
+      contact_phone: '+241 07 11 22 33',
+      contact_email: 'gerant@komo.ga',
+      details: 'Justificatif officiel'
+    }, null, claimClient);
+    assert(
+      'UNITAIRE',
+      badTypeRejected && badEmailRejected && missingBizRes === null,
+      'dbCreateClaimRequest valide strictement les champs (ValidationError 400) et retourne null sur entreprise inconnue'
+    );
+
+    // 8.2 Création d'une demande de revendication avec utilisateur connecté
+    const createdClaim = await dbCreateClaimRequest(
+      'biz-komo-bakery',
+      {
+        request_type: 'claim',
+        requester_name: '  Marc   Komo ',
+        requester_role: 'Gérant',
+        contact_phone: '+241 07 11 22 33',
+        contact_email: 'GERANT@KOMO.GA',
+        details: 'Je suis le gérant officiel inscrit au RCCM.'
+      },
+      { id: 'usr-claim-user', email: 'gerant@komo.ga' },
+      claimClient
+    );
+    assert(
+      'UNITAIRE',
+      Boolean(createdClaim?.id) &&
+        createdClaim?.status === 'pending' &&
+        createdClaim?.userId === 'usr-claim-user' &&
+        createdClaim?.contactEmail === 'gerant@komo.ga' &&
+        createdClaim?.requesterName === 'Marc Komo',
+      'dbCreateClaimRequest enregistre la demande en pending, assainit les champs et attache user_id'
+    );
+
+    // 8.3 Accès admin strict sur lecture et traitement des demandes
+    let nonAdminListBlocked = false;
+    let nonAdminReviewBlocked = false;
+    try {
+      await dbGetClaimRequests({ id: 'usr-claim-user', role: 'visitor', status: 'active' }, undefined, claimClient);
+    } catch (err: any) {
+      nonAdminListBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    try {
+      await dbReviewClaimRequest(
+        createdClaim!.id,
+        { status: 'approved' },
+        { id: 'usr-claim-user', role: 'business_owner', email: 'gerant@komo.ga', status: 'active' },
+        claimClient
+      );
+    } catch (err: any) {
+      nonAdminReviewBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    assert(
+      'UNITAIRE',
+      nonAdminListBlocked && nonAdminReviewBlocked,
+      'GET/PATCH demandes fiches interdisent strictement tout appelant non administrateur (ForbiddenError 403)'
+    );
+
+    // 8.4 Approbation par admin : revendique la fiche, lie business_owners et promeut visitor -> business_owner
+    const adminActor = { id: 'usr-claim-admin', role: 'admin', email: 'admin-claim@gabonbusinessmap.ga', status: 'active' };
+    const listed = await dbGetClaimRequests(adminActor, undefined, claimClient);
+    const approvedRes = await dbReviewClaimRequest(
+      createdClaim!.id,
+      { status: 'approved', adminNotes: 'RCCM vérifié' },
+      adminActor,
+      claimClient
+    );
+    const bizAfterClaim = claimClient.businesses.find((b) => b.id === 'biz-komo-bakery');
+    const ownerLink = claimClient.businessOwners.find((o) => o.business_id === 'biz-komo-bakery' && o.user_id === 'usr-claim-user');
+    const userAfterClaim = claimClient.profiles.find((p) => p.id === 'usr-claim-user');
+
+    // Double traitement bloqué (ConflictError 409)
+    let doubleReviewBlocked = false;
+    try {
+      await dbReviewClaimRequest(createdClaim!.id, { status: 'rejected' }, adminActor, claimClient);
+    } catch (err: any) {
+      doubleReviewBlocked = err instanceof ConflictError && err.statusCode === 409;
+    }
+
+    assert(
+      'UNITAIRE',
+      listed.length === 1 &&
+        approvedRes?.claimRequest.status === 'approved' &&
+        bizAfterClaim?.claimed === true &&
+        bizAfterClaim?.claimed_by_email === 'gerant@komo.ga' &&
+        ownerLink?.role === 'primary_owner' &&
+        userAfterClaim?.role === 'business_owner' &&
+        doubleReviewBlocked,
+      'L’approbation d’une revendication associe le propriétaire (claimed, business_owners, business_owner) et interdit le double traitement (409)'
+    );
+
+    // 8.5 Approbation d'une demande de suppression -> dépublie proprement la fiche (status = unverified)
+    const removalReq = await dbCreateClaimRequest(
+      'biz-komo-bakery',
+      {
+        request_type: 'removal',
+        requester_name: 'Marc Komo',
+        requester_role: 'Gérant',
+        contact_phone: '+241 07 11 22 33',
+        contact_email: 'gerant@komo.ga',
+        details: 'Cessation d’activité confirmée.'
+      },
+      { id: 'usr-claim-user' },
+      claimClient
+    );
+    const removalRes = await dbReviewClaimRequest(
+      removalReq!.id,
+      { status: 'approved', adminNotes: 'Dépublication effectuée' },
+      adminActor,
+      claimClient
+    );
+    const serverTsContent = fs.readFileSync(path.resolve(__dirname, '../server.ts'), 'utf8');
+    assert(
+      'UNITAIRE',
+      removalRes?.claimRequest.status === 'approved' &&
+        claimClient.businesses.find((b) => b.id === 'biz-komo-bakery')?.status === 'unverified' &&
+        serverTsContent.includes('GET, POST, PUT, PATCH, DELETE, OPTIONS') &&
+        serverTsContent.includes('checkClaimRequestRateLimit') &&
+        serverTsContent.includes("app.get('/api/admin/claim-requests', requireAdmin") &&
+        serverTsContent.includes("app.patch('/api/admin/claim-requests/:id', requireAdmin"),
+      'L’approbation d’une demande de suppression dépublie la fiche (unverified), et server.ts expose PATCH CORS, rate-limiting 429 et routes admin protégées'
+    );
+  }
+
   // =========================================================================
   // GROUPE B : VÉRIFICATIONS STATIQUES SQL (FICHIERS DU DÉPÔT)
   // =========================================================================
@@ -1458,6 +1692,25 @@ async function runSecurityTests() {
         incrementalContent.includes('session_user IN') &&
         incrementalContent.includes('CREATE POLICY "Super Admins : gestion complète profils"'),
       'Migration incrémentale idempotente 20261209000000_protect_super_admin_rbac.sql présente et cohérente'
+    );
+
+    // S10. Présence et sécurité de la table et migration business_claim_requests
+    const claimMigrationPath = path.resolve(
+      __dirname,
+      '../supabase/migrations/20261210000000_business_claim_requests.sql'
+    );
+    const hasClaimMigration = fs.existsSync(claimMigrationPath);
+    const claimMigrationContent = hasClaimMigration ? fs.readFileSync(claimMigrationPath, 'utf8') : '';
+    assert(
+      'STATIQUE_SQL',
+      hasClaimMigration &&
+        sqlContent.includes('CREATE TABLE IF NOT EXISTS public.business_claim_requests') &&
+        claimMigrationContent.includes('business_id TEXT NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE') &&
+        claimMigrationContent.includes("request_type TEXT NOT NULL CHECK (request_type IN ('claim', 'correction', 'removal'))") &&
+        claimMigrationContent.includes('ALTER TABLE public.business_claim_requests ENABLE ROW LEVEL SECURITY;') &&
+        claimMigrationContent.includes('USING (public.is_admin())') &&
+        claimMigrationContent.includes('REVOKE ALL ON TABLE public.business_claim_requests FROM PUBLIC, anon;'),
+      'Migration 20261210000000_business_claim_requests.sql et schema.sql définissent business_claim_requests avec FK TEXT, RLS is_admin() et privilèges stricts'
     );
   }
 

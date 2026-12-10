@@ -13,6 +13,7 @@ ALTER TABLE public.agencies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.promotions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.business_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.business_claim_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bootstrap_security_state ENABLE ROW LEVEL SECURITY;
@@ -184,6 +185,18 @@ CREATE POLICY "Résolution signalements réservée aux admins"
   ON public.business_reports FOR UPDATE
   USING (public.is_admin());
 
+-- --- POLITIQUES BUSINESS_CLAIM_REQUESTS ---
+DROP POLICY IF EXISTS "Lecture demandes fiches réservée aux admins" ON public.business_claim_requests;
+CREATE POLICY "Lecture demandes fiches réservée aux admins"
+  ON public.business_claim_requests FOR SELECT
+  USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Traitement demandes fiches réservé aux admins" ON public.business_claim_requests;
+CREATE POLICY "Traitement demandes fiches réservé aux admins"
+  ON public.business_claim_requests FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
 -- --- POLITIQUES ADMIN_AUDIT_LOGS (STRICTEMENT IMMUABLES) ---
 DROP POLICY IF EXISTS "Consultation journal audit réservée aux admins" ON public.admin_audit_logs;
 CREATE POLICY "Consultation journal audit réservée aux admins"
@@ -234,6 +247,10 @@ GRANT SELECT ON public.promotions TO anon;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.business_reports TO authenticated, service_role;
 GRANT INSERT ON public.business_reports TO anon;
+
+REVOKE ALL ON TABLE public.business_claim_requests FROM PUBLIC, anon;
+GRANT SELECT, UPDATE ON TABLE public.business_claim_requests TO authenticated;
+GRANT ALL ON TABLE public.business_claim_requests TO service_role;
 
 GRANT SELECT, UPDATE ON public.platform_settings TO authenticated, service_role;
 GRANT SELECT ON public.platform_settings TO anon;

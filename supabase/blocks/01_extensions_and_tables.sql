@@ -205,6 +205,27 @@ CREATE TABLE IF NOT EXISTS public.business_reports (
 
 CREATE INDEX IF NOT EXISTS idx_reports_status ON public.business_reports(status);
 
+-- G2. Table des Demandes de Revendication, Correction et Suppression de Fiches
+CREATE TABLE IF NOT EXISTS public.business_claim_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id TEXT NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  request_type TEXT NOT NULL CHECK (request_type IN ('claim', 'correction', 'removal')),
+  requester_name TEXT NOT NULL,
+  requester_role TEXT NOT NULL,
+  contact_phone TEXT NOT NULL,
+  contact_email TEXT NOT NULL,
+  details TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  admin_notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_claim_requests_business ON public.business_claim_requests(business_id);
+CREATE INDEX IF NOT EXISTS idx_claim_requests_status ON public.business_claim_requests(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_claim_requests_user ON public.business_claim_requests(user_id);
+
 -- H. Table des Logs d'Audit Administrateur (Strictement Immuable)
 CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
   id TEXT PRIMARY KEY,
