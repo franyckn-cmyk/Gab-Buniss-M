@@ -398,11 +398,11 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2.5 md:p-4">
       <div 
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-[95vw] md:max-w-4xl max-h-[90dvh] md:max-h-[90vh] my-auto flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-[95vw] md:max-w-4xl max-h-[92dvh] md:max-h-[90vh] my-auto flex flex-col overflow-y-auto md:overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header Cover */}
-        <div className="relative h-48 sm:h-64 w-full bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 shrink-0">
+        <div className="relative h-44 sm:h-52 md:h-64 w-full bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 shrink-0">
           {business.coverImage && business.coverImage.trim() && !coverError ? (
             <img
               src={business.coverImage}
@@ -558,7 +558,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center space-x-4 sm:space-x-6 text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 overflow-x-auto scrollbar-none shrink-0">
+        <div className="sticky top-0 z-20 md:static border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm flex items-center shrink-0">
+          <div className="flex-1 min-w-0 px-4 sm:px-6 flex items-center space-x-4 sm:space-x-6 text-xs sm:text-sm font-bold overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('info')}
             className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
@@ -626,10 +627,19 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             <AlertTriangle className="w-3.5 h-3.5" />
             <span>Signaler une erreur</span>
           </button>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer la fiche"
+            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border-l border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        <div className="md:flex-1 md:overflow-y-auto p-4 sm:p-6 space-y-6">
           
           {/* TAB 1: INFO & HORAIRES */}
           {activeTab === 'info' && (
