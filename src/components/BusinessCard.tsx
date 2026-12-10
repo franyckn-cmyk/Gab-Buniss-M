@@ -108,7 +108,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
                 e.stopPropagation();
                 onToggleCompare(business);
               }}
-              className={`p-2 rounded-xl backdrop-blur-md transition-all ${
+              className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-2 rounded-xl backdrop-blur-md transition-all flex items-center justify-center ${
                 isCompared
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
@@ -125,7 +125,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
                 e.stopPropagation();
                 onToggleFavorite(business.id);
               }}
-              className={`p-2 rounded-xl backdrop-blur-md transition-all ${
+              className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-2 rounded-xl backdrop-blur-md transition-all flex items-center justify-center ${
                 isFavorite
                   ? 'bg-rose-500 text-white shadow-sm'
                   : 'bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-500 dark:hover:text-rose-400'
@@ -241,7 +241,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
           <button
             type="button"
             onClick={handlePhoneClick}
-            className="flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
+            className="min-h-[44px] md:min-h-0 flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
             title={`Appeler (${formatGabonPhone(business.contact.phone)})`}
           >
             <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -252,7 +252,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
           <button
             type="button"
             onClick={handleWhatsAppClick}
-            className="flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
+            className="min-h-[44px] md:min-h-0 flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
             title="Envoyer un message WhatsApp"
           >
             <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -263,7 +263,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
           <button
             type="button"
             onClick={handleRouteClick}
-            className="flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
+            className="min-h-[44px] md:min-h-0 flex items-center justify-center gap-1 py-2 px-1 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-400 rounded-lg text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
             title="Calculer l'itinéraire GPS"
           >
             <Navigation className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -274,7 +274,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
           <button
             type="button"
             onClick={() => onSelect(business)}
-            className="flex items-center justify-center gap-1 py-2 px-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors font-bold shadow-2xs"
+            className="min-h-[44px] md:min-h-0 flex items-center justify-center gap-1 py-2 px-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors font-bold shadow-2xs"
             title="Consulter la fiche détaillée"
           >
             <span>Fiche</span>

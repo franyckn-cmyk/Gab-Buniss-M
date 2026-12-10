@@ -104,22 +104,22 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Page Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
             Annuaire des Entreprises au Gabon
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Trouvez les meilleurs prestataires, commerces et industries parmi {businesses.length} entreprises répertoriées.
           </p>
         </div>
 
         <button
           onClick={onOpenMap}
-          className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/80 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs"
+          className="w-full md:w-auto min-h-[44px] md:min-h-0 px-4 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/80 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-2xs"
         >
           <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>Afficher sur la carte interactive</span>
@@ -138,7 +138,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Nom, produit, service..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             />
           </div>
 
@@ -147,7 +147,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
             <select
               value={selectedProvince}
               onChange={e => setSelectedProvince(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             >
               <option value="all">Toutes les provinces (9)</option>
               {PROVINCES.map(p => (
@@ -161,7 +161,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
             <select
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             >
               <option value="all">Tous les secteurs (12)</option>
               {CATEGORIES.map(c => (
@@ -175,7 +175,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
             <select
               value={sortBy}
               onChange={e => setSortBy(e.target.value as any)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full min-h-[44px] md:min-h-0 px-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             >
               <option value="rating">Trier par : Meilleures notes</option>
               <option value="views">Trier par : Plus consultées</option>
@@ -190,7 +190,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`px-3 py-1.5 rounded-lg border font-semibold flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-lg border font-semibold flex items-center gap-1.5 transition-colors ${
                 verifiedOnly
                   ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -202,7 +202,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
 
             <button
               onClick={() => setMinRating(minRating === 4.5 ? 0 : 4.5)}
-              className={`px-3 py-1.5 rounded-lg border font-semibold flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-lg border font-semibold flex items-center gap-1.5 transition-colors ${
                 minRating >= 4.5
                   ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -221,7 +221,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
                   setVerifiedOnly(false);
                   setMinRating(0);
                 }}
-                className="text-rose-600 dark:text-rose-400 hover:underline font-semibold ml-2"
+                className="min-h-[44px] md:min-h-0 px-2 text-rose-600 dark:text-rose-400 hover:underline font-semibold"
               >
                 Réinitialiser les filtres
               </button>
@@ -236,14 +236,14 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-md ${viewMode === 'grid' ? 'bg-white dark:bg-slate-700 shadow-2xs text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
+                className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 rounded-md ${viewMode === 'grid' ? 'bg-white dark:bg-slate-700 shadow-2xs text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
                 title="Affichage grille"
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-md ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow-2xs text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
+                className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 rounded-md ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow-2xs text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}
                 title="Affichage liste"
               >
                 <List className="w-4 h-4" />

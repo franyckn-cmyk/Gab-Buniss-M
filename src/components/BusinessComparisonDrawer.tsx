@@ -34,7 +34,7 @@ export const BusinessComparisonDrawer: React.FC<BusinessComparisonDrawerProps> =
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Scale className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -49,7 +49,7 @@ export const BusinessComparisonDrawer: React.FC<BusinessComparisonDrawerProps> =
 
         <button
           onClick={onClearComparison}
-          className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:underline"
+          className="min-h-[44px] sm:min-h-0 self-start sm:self-auto px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:underline rounded-lg"
         >
           Effacer la comparaison
         </button>

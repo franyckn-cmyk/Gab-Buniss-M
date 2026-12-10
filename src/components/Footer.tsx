@@ -42,10 +42,10 @@ export const Footer: React.FC<FooterProps> = ({
               Plateforme nationale de géolocalisation, référencement et mise en relation avec les entreprises au Gabon. Couvrant l'ensemble des 9 provinces, de Libreville à Port-Gentil, en passant par Franceville et Lambaréné.
             </p>
 
-            <div className="pt-2 flex items-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center gap-2.5">
               <button
                 onClick={onOpenAiAssistant}
-                className="px-3 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-xs font-bold rounded-lg border border-amber-400/40 flex items-center gap-1.5 transition-colors"
+                className="min-h-[44px] sm:min-h-0 px-3.5 py-2 bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-xs font-bold rounded-lg border border-amber-400/40 flex items-center gap-1.5 transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Consulter l'Assistant IA</span>
@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({
 
               <button
                 onClick={onOpenRegisterModal}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors"
+                className="min-h-[44px] sm:min-h-0 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors"
               >
                 + Inscrire mon entreprise
               </button>

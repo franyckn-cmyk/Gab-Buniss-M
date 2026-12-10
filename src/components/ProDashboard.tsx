@@ -1060,18 +1060,18 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
   const openStatus = isBusinessOpenNow(openingHours);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 lg:px-8 py-5 md:py-8 space-y-6 w-full min-w-0">
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold border border-emerald-500/40 animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-20 right-3 left-3 sm:left-auto sm:right-6 max-w-md z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold border border-emerald-500/40 animate-in fade-in slide-in-from-top-4">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {errorToastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-rose-950 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold border border-rose-500/50 animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-20 right-3 left-3 sm:left-auto sm:right-6 max-w-md z-50 bg-rose-950 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold border border-rose-500/50 animate-in fade-in slide-in-from-top-4">
           <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           <span>{errorToastMessage}</span>
         </div>
@@ -1079,7 +1079,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* Admin Delegation Banner */}
       {isAdminMode && (
-        <div className="bg-gradient-to-r from-rose-950 via-rose-900 to-amber-950 text-white rounded-3xl p-5 shadow-2xl border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
+        <div className="bg-gradient-to-r from-rose-950 via-rose-900 to-amber-950 text-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-rose-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="p-3 rounded-2xl bg-rose-600/30 border border-rose-500/50 text-rose-300 shrink-0">
               <ShieldCheck className="w-6 h-6 text-rose-400" />
@@ -1109,7 +1109,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           {onExitAdminMode && (
             <button
               onClick={onExitAdminMode}
-              className="px-4 py-2.5 bg-white text-rose-950 hover:bg-rose-50 font-bold text-xs rounded-xl shadow-lg transition-all shrink-0 flex items-center gap-2 cursor-pointer border border-white/60"
+              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] sm:min-h-0 bg-white text-rose-950 hover:bg-rose-50 font-bold text-xs rounded-xl shadow-lg transition-all shrink-0 flex items-center justify-center gap-2 cursor-pointer border border-white/60"
             >
               <span>← Retour au Tableau Administrateur</span>
             </button>
@@ -1118,7 +1118,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl border border-slate-700/50">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl text-white p-4 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 shadow-xl border border-slate-700/50">
         <div className="flex items-center gap-4">
           <div className="relative group">
             {logo && logo.trim() ? (
@@ -1181,10 +1181,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 w-full md:w-auto">
           <button
             onClick={() => onSelectBusiness(ownedBusiness)}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
+            className="w-full md:w-auto px-4 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Aperçu Fiche Publique</span>
@@ -1228,7 +1228,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] sm:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -1266,7 +1266,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <button
               onClick={handleSaveAllImages}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center gap-2 transition-all hover:scale-[1.02] cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Enregistrer et Publier les Images</span>
@@ -1432,19 +1432,19 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 </div>
 
                 {/* Add by URL */}
-                <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
                   <input
                     type="url"
                     value={newImageUrl}
                     onChange={e => setNewImageUrl(e.target.value)}
                     placeholder="Coller l'URL d'une photo de produit ou service..."
-                    className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="flex-1 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                   <button
                     type="button"
                     onClick={handleAddImageUrl}
                     disabled={!newImageUrl.trim()}
-                    className="px-3 py-1.5 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer"
+                    className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer"
                   >
                     Ajouter URL
                   </button>
@@ -1630,8 +1630,8 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 2: INFORMATIONS & CONTACTS --- */}
       {activeTab === 'coords' && (
-        <form onSubmit={handleSaveCoords} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <form onSubmit={handleSaveCoords} className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Informations Générales & Contacts Professionnels
@@ -1642,7 +1642,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             </div>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
             >
               Enregistrer les coordonnées
             </button>
@@ -1656,7 +1656,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 required
                 value={bizName}
                 onChange={e => setBizName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
@@ -1666,7 +1666,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 type="text"
                 value={legalName}
                 onChange={e => setLegalName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
               />
             </div>
           </div>
@@ -1677,7 +1677,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value as BusinessCategory)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               >
                 {CATEGORIES.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -1691,7 +1691,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 type="text"
                 value={subCategory}
                 onChange={e => setSubCategory(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
               />
             </div>
 
@@ -1702,7 +1702,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={nif}
                 onChange={e => setNif(e.target.value)}
                 placeholder="GA-XXXXXXX-LIB"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
@@ -1713,7 +1713,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               rows={4}
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
+              className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-1 focus:ring-emerald-500"
             />
           </div>
 
@@ -1730,7 +1730,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                 />
               </div>
 
@@ -1740,7 +1740,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="text"
                   value={whatsapp}
                   onChange={e => setWhatsapp(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                 />
               </div>
 
@@ -1750,7 +1750,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg"
                 />
               </div>
             </div>
@@ -1769,7 +1769,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={website}
                   onChange={e => setWebsite(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -1780,7 +1780,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={facebook}
                   onChange={e => setFacebook(e.target.value)}
                   placeholder="https://facebook.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -1791,7 +1791,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={instagram}
                   onChange={e => setInstagram(e.target.value)}
                   placeholder="https://instagram.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -1802,7 +1802,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={linkedin}
                   onChange={e => setLinkedin(e.target.value)}
                   placeholder="https://linkedin.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
@@ -1812,11 +1812,11 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 3: POSITION GPS & CARTE --- */}
       {activeTab === 'location' && (
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <MapPin className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Localisation & Positionnement GPS sur la Carte
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1826,7 +1826,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <button
               onClick={handleSaveLocation}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
             >
               Enregistrer la position GPS
             </button>
@@ -1851,7 +1851,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     }
                   }
                 }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               >
                 {PROVINCES.map(p => (
                   <option key={p.id} value={p.id}>{p.name} ({p.capital})</option>
@@ -1866,7 +1866,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 required
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
               />
             </div>
 
@@ -1877,7 +1877,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={arrondissement}
                 onChange={e => setArrondissement(e.target.value)}
                 placeholder="Ex : 1er, 2e, 3e..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
@@ -1889,7 +1889,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={district}
                 onChange={e => setDistrict(e.target.value)}
                 placeholder="Ex : Batterie IV, Oloumi, Glass..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
@@ -1902,7 +1902,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={address}
                 onChange={e => setAddress(e.target.value)}
                 placeholder="Ex : Face à l'immeuble Horizon, Boulevard de l'Indépendance..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
@@ -1914,7 +1914,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   step="0.000001"
                   value={coordsLat}
                   onChange={e => handleManualCoordsChange(parseFloat(e.target.value), coordsLng)}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
+                  className="w-full px-2.5 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
                 />
               </div>
               <div>
@@ -1924,7 +1924,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   step="0.000001"
                   value={coordsLng}
                   onChange={e => handleManualCoordsChange(coordsLat, parseFloat(e.target.value))}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
+                  className="w-full px-2.5 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono"
                 />
               </div>
             </div>
@@ -2005,7 +2005,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="button"
                   onClick={handleReverseGeocodeCurrent}
                   disabled={isReverseGeocoding}
-                  className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg font-bold flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg font-bold flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   title="Détecter l'adresse depuis les coordonnées du marqueur"
                 >
                   <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -2016,7 +2016,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={isLocating}
-                  className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded-lg font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded-lg font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
                 >
                   <Crosshair className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin' : ''}`} />
                   <span>{isLocating ? 'Détection...' : 'Ma position GPS actuelle'}</span>
@@ -2026,7 +2026,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <div
               ref={proMapContainerRef}
-              className="w-full h-80 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner z-0"
+              className="w-full h-72 sm:h-80 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner z-0"
             />
 
             {/* Coordinates Formatting Strip & External Tools */}
@@ -2034,19 +2034,19 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               <div className="font-mono">
                 <span className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold block">Coordonnées GPS Actuelles :</span>
                 <span className="text-slate-900 dark:text-white font-bold">{coordsLat.toFixed(6)}, {coordsLng.toFixed(6)}</span>
-                <span className="text-slate-500 dark:text-slate-400 text-[11px] ml-2 font-normal">
+                <span className="text-slate-500 dark:text-slate-400 text-[11px] block sm:inline sm:ml-2 font-normal">
                   ({formatGpsCoordinates(coordsLat, coordsLng).dms})
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={async () => {
                     const ok = await copyCoordinatesToClipboard(coordsLat, coordsLng);
                     if (ok) showToast('Coordonnées GPS copiées dans le presse-papier !');
                   }}
-                  className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copier GPS</span>
@@ -2056,7 +2056,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   href={getGoogleMapsSearchUrl(coordsLat, coordsLng)}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors"
+                  className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-bold flex items-center gap-1 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Tester Google Maps</span>
@@ -2087,9 +2087,9 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       {activeTab === 'branches' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Header Card */}
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800/70">
                   Système Multi-Agences
                 </span>
@@ -2097,8 +2097,8 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   Réseau national au Gabon
                 </span>
               </div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Agences & Points de Présence ({branches.length})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl mt-1">
@@ -2109,7 +2109,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
             <button
               type="button"
               onClick={handleOpenAddBranch}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
+              className="w-full md:w-auto px-4 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 shrink-0 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Ajouter une agence</span>
@@ -2338,12 +2338,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
           {/* BRANCH EDIT / ADD MODAL */}
           {isBranchModalOpen && (
-            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 duration-200">
+            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[95vw] md:max-w-2xl max-h-[90dvh] md:max-h-[90vh] my-auto overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 duration-200">
                 {/* Modal Header */}
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
-                  <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">
+                <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-slate-900 dark:text-white truncate">
                       {editingBranchId ? 'Modifier l’agence' : 'Ajouter une agence au réseau'}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2353,14 +2353,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsBranchModalOpen(false)}
-                    className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                    className="p-2 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSaveBranchForm} className="p-6 space-y-5">
+                <form onSubmit={handleSaveBranchForm} className="p-4 sm:p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom de l’agence *</label>
@@ -2370,7 +2370,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bName}
                         onChange={e => setBName(e.target.value)}
                         placeholder="Ex : Agence Franceville Poto-Poto"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -2381,7 +2381,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bCode}
                         onChange={e => setBCode(e.target.value)}
                         placeholder="Ex : LIB-HO-02"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -2403,7 +2403,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       <select
                         value={bStatus}
                         onChange={e => setBStatus(e.target.value as BranchStatus)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                        className="w-full px-2.5 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                       >
                         <option value="open">Ouverte / En activité</option>
                         <option value="temporarily_closed">Fermée temporairement</option>
@@ -2432,7 +2432,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             }
                           }
                         }}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold"
                       >
                         {PROVINCES.map(p => (
                           <option key={p.id} value={p.id}>{p.name}</option>
@@ -2448,7 +2448,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bCity}
                         onChange={e => setBCity(e.target.value)}
                         placeholder="Ex : Franceville"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -2459,7 +2459,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bDistrict}
                         onChange={e => setBDistrict(e.target.value)}
                         placeholder="Ex : Poto-Poto"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -2472,18 +2472,18 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       value={bAddress}
                       onChange={e => setBAddress(e.target.value)}
                       placeholder="Ex : Avenue de l'Indépendance, face à la pharmacie"
-                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   {/* GPS Precision Choice */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Niveau de précision GPS de l'agence *</label>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setBGpsPrecision('exact')}
-                        className={`p-2.5 rounded-lg border text-left font-bold transition-all cursor-pointer ${
+                        className={`p-2.5 min-h-[44px] sm:min-h-0 rounded-lg border text-left font-bold transition-all cursor-pointer ${
                           bGpsPrecision === 'exact'
                             ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 ring-1 ring-emerald-300 dark:ring-emerald-700'
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -2494,7 +2494,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => setBGpsPrecision('approximate')}
-                        className={`p-2.5 rounded-lg border text-left font-bold transition-all cursor-pointer ${
+                        className={`p-2.5 min-h-[44px] sm:min-h-0 rounded-lg border text-left font-bold transition-all cursor-pointer ${
                           bGpsPrecision === 'approximate'
                             ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 ring-1 ring-amber-300 dark:ring-amber-700'
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -2507,16 +2507,16 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
                   {/* Interactive Pin Placement Map */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
                       <span className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         Déplacez le marqueur sur le toit du bâtiment de l'agence
                       </span>
                       <button
                         type="button"
                         onClick={handleDetectGPSBranch}
                         disabled={bIsLocating}
-                        className="px-2 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded text-[11px] font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 rounded text-[11px] font-bold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
                       >
                         <Crosshair className={`w-3 h-3 ${bIsLocating ? 'animate-spin' : ''}`} />
                         <span>{bIsLocating ? 'Détection...' : 'GPS appareil'}</span>
@@ -2528,7 +2528,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                       className="w-full h-56 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden z-0"
                     />
 
-                    <div className="flex items-center justify-between text-[11px] font-mono bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                       <span>Lat: {bLat.toFixed(6)} | Lng: {bLng.toFixed(6)}</span>
                       <a
                         href={getGoogleMapsSearchUrl(bLat, bLng)}
@@ -2552,7 +2552,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bPhone}
                         onChange={e => setBPhone(e.target.value)}
                         placeholder="Ex : +241 11 67 20 40"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -2563,7 +2563,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bWhatsapp}
                         onChange={e => setBWhatsapp(e.target.value)}
                         placeholder="Ex : +241 66 12 40 50"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -2574,7 +2574,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bEmail}
                         onChange={e => setBEmail(e.target.value)}
                         placeholder="agence.franceville@entreprise.ga"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -2585,7 +2585,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         value={bManagerName}
                         onChange={e => setBManagerName(e.target.value)}
                         placeholder="Ex : Mme Sylvie Ondounet"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
@@ -2601,7 +2601,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                             type="text"
                             value={hours}
                             onChange={e => setBHours({ ...bHours, [days]: e.target.value })}
-                            className="w-full px-2 py-1 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded"
+                            className="w-full px-2 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded"
                           />
                         </div>
                       ))}
@@ -2609,17 +2609,17 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 sticky bottom-0 bg-white dark:bg-slate-900">
+                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 sticky bottom-0 bg-white dark:bg-slate-900">
                     <button
                       type="button"
                       onClick={() => setIsBranchModalOpen(false)}
-                      className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                      className="px-4 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                      className="px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                     >
                       {editingBranchId ? 'Enregistrer les modifications' : 'Ajouter l’agence'}
                     </button>
@@ -2633,11 +2633,11 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 4: HORAIRES D'OUVERTURE --- */}
       {activeTab === 'hours' && (
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200 max-w-3xl">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200 max-w-3xl">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Horaires d'Ouverture Hebdomadaires
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2647,14 +2647,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <button
               onClick={handleSaveHours}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
             >
               Enregistrer les horaires
             </button>
           </div>
 
           {/* Current Live Status */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
             <span className="font-bold text-slate-700 dark:text-slate-300">Statut en direct selon l'heure du Gabon (UTC+1) :</span>
             <span className={`px-2.5 py-1 rounded-lg font-bold flex items-center gap-1.5 ${
               openStatus.isOpen
@@ -2675,21 +2675,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('standard')}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Bureaux standard (08h00 - 17h30)
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('retail')}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Commerce & Magasin (08h30 - 19h30)
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPresetHours('24h')}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Continu 24h/24 (Hôtels, Urgences)
               </button>
@@ -2699,14 +2699,14 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
           {/* Form Fields */}
           <div className="space-y-3 pt-2">
             {Object.entries(openingHours).map(([dayKey, hoursStr]) => (
-              <div key={dayKey} className="grid grid-cols-3 items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div key={dayKey} className="grid grid-cols-1 sm:grid-cols-3 items-stretch sm:items-center gap-2 sm:gap-3 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700">
                 <span className="font-bold text-xs text-slate-800 dark:text-slate-200">{dayKey}</span>
                 <input
                   type="text"
                   value={hoursStr}
                   onChange={e => setOpeningHours({ ...openingHours, [dayKey]: e.target.value })}
                   placeholder="Ex : 08:00 - 18:00 ou Fermé"
-                  className="col-span-2 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="col-span-1 sm:col-span-2 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
             ))}
@@ -2716,11 +2716,11 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
       {/* --- TAB 5: SERVICES & PAIEMENTS --- */}
       {activeTab === 'services' && (
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Prestations, Moyens de Paiement & Commodités
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2730,7 +2730,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
 
             <button
               onClick={handleSaveServices}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
             >
               Enregistrer les prestations
             </button>
@@ -2743,19 +2743,19 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 Prestations & Services proposés
               </h3>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <input
                   type="text"
                   value={newServiceInput}
                   onChange={e => setNewServiceInput(e.target.value)}
                   placeholder="Ex : Livraison à domicile, Vente au détail..."
-                  className="flex-1 px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="flex-1 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddService(); } }}
                 />
                 <button
                   type="button"
                   onClick={handleAddService}
-                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
                 >
                   Ajouter
                 </button>
@@ -2768,7 +2768,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveService(idx)}
-                      className="text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-1 cursor-pointer"
+                      className="text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-2 sm:p-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2784,7 +2784,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
                   Moyens de paiement acceptés
                 </h3>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {[
                     'Airtel Money',
                     'Moov Money',
@@ -2799,7 +2799,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         key={method}
                         onClick={() => handleTogglePayment(method)}
-                        className={`p-2.5 rounded-xl border text-left font-bold flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`p-2.5 min-h-[44px] sm:min-h-0 rounded-xl border text-left font-bold flex items-center justify-between transition-colors cursor-pointer ${
                           checked
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300'
                             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70'
@@ -2818,7 +2818,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
                   Équipements & Commodités
                 </h3>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {[
                     'Climatisation',
                     'Wi-Fi gratuit',
@@ -2833,7 +2833,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         type="button"
                         key={fac}
                         onClick={() => handleToggleFacility(fac)}
-                        className={`p-2 rounded-xl border text-left font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`p-2 min-h-[44px] sm:min-h-0 rounded-xl border text-left font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                           checked
                             ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800/70 text-blue-800 dark:text-blue-300'
                             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70'
@@ -2993,18 +2993,18 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                         <p className="text-slate-700 dark:text-slate-300 italic">"{r.businessResponse.comment}"</p>
                       </div>
                     ) : (
-                      <div className="pt-2 flex items-center gap-2">
+                      <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <input
                           type="text"
                           value={replyTextMap[r.id] || ''}
                           onChange={e => setReplyTextMap({ ...replyTextMap, [r.id]: e.target.value })}
                           placeholder="Rédiger une réponse officielle bienveillante..."
-                          className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                          className="flex-1 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         />
                         <button
                           type="button"
                           onClick={() => handleSendReply(r.id)}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
                           <span>Répondre</span>
@@ -3036,11 +3036,11 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={promoTitle}
                 onChange={e => setPromoTitle(e.target.value)}
                 placeholder="Ex : -25% sur les séjours week-end, Pack Rentrée..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Badge de réduction</label>
                 <input
@@ -3048,7 +3048,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   value={promoBadge}
                   onChange={e => setPromoBadge(e.target.value)}
                   placeholder="Ex : -20%, Offert, Pack Pro"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
@@ -3058,7 +3058,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                   type="date"
                   value={promoDate}
                   onChange={e => setPromoDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
             </div>
@@ -3071,13 +3071,13 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
                 value={promoDesc}
                 onChange={e => setPromoDesc(e.target.value)}
                 placeholder="Conditions, avantages et modalités pour en profiter..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full px-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Publier la promotion</span>

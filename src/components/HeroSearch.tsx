@@ -62,28 +62,28 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
         </p>
 
         {/* Advanced Omni-Search Form */}
-        <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-slate-100 transition-colors">
-          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-center gap-2">
+        <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-2.5 md:p-3 shadow-2xl border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-slate-100 transition-colors">
+          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
             
             {/* Input Keyword */}
-            <div className="relative flex-1 w-full">
+            <div className="relative flex-1 w-full min-w-0">
               <Search className="w-5 h-5 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Ex : Clinique, Restaurant, Comilog, SETRAG, BTP..."
-                className="w-full pl-10 pr-4 py-3 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full min-h-[44px] md:min-h-0 pl-10 pr-4 py-3 text-base md:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
             {/* Province selector */}
-            <div className="relative w-full md:w-52">
+            <div className="relative w-full md:w-52 shrink-0">
               <Compass className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={province}
                 onChange={e => setProvince(e.target.value)}
-                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
+                className="w-full min-h-[44px] md:min-h-0 pl-9 pr-8 py-3 text-base md:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
               >
                 <option value="all">Toutes les 9 provinces</option>
                 {PROVINCES.map(p => (
@@ -95,12 +95,12 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
             </div>
 
             {/* Category selector */}
-            <div className="relative w-full md:w-52">
+            <div className="relative w-full md:w-52 shrink-0">
               <Building className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
-                className="w-full pl-9 pr-8 py-3 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
+                className="w-full min-h-[44px] md:min-h-0 pl-9 pr-8 py-3 text-base md:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border-0 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-700 dark:text-slate-200 truncate"
               >
                 <option value="all">Tous les secteurs</option>
                 {CATEGORIES.map(c => (
@@ -114,7 +114,7 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
             {/* Submit search button */}
             <button
               type="submit"
-              className="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 shrink-0 hover:scale-[1.02]"
+              className="w-full md:w-auto min-h-[44px] md:min-h-0 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 shrink-0 hover:scale-[1.02]"
             >
               <span>Trouver</span>
               <ArrowRight className="w-4 h-4" />

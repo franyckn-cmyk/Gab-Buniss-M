@@ -503,13 +503,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-in fade-in duration-200">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 lg:px-8 py-5 md:py-8 space-y-6 w-full min-w-0 animate-in fade-in duration-200">
       
       {/* Action Notice Toast */}
       {actionNotice && (
         <div
           role={actionNotice.type === 'error' ? 'alert' : 'status'}
-          className={`fixed top-20 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold border animate-in fade-in slide-in-from-top-4 ${
+          className={`fixed top-20 right-3 left-3 md:left-auto md:right-6 max-w-md z-50 bg-slate-900 text-white px-4 md:px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold border animate-in fade-in slide-in-from-top-4 ${
             actionNotice.type === 'error' ? 'border-rose-500/70' : 'border-emerald-500/50'
           }`}
         >
@@ -523,9 +523,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Admin Top Header Banner */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-rose-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-rose-950 text-white rounded-3xl p-4 md:p-8 shadow-xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
         <div>
-          <div className="flex items-center gap-2.5 mb-2">
+          <div className="flex items-center gap-2.5 mb-2 flex-wrap">
             <span className="p-2 rounded-xl bg-rose-600/30 text-rose-300 border border-rose-500/40">
               <ShieldCheck className="w-6 h-6 text-rose-400" />
             </span>
@@ -536,22 +536,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ? 'Modérateur Plateforme'
                 : 'Administrateur Plateforme'}
             </span>
-            <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+            <span className="text-xs text-slate-400 font-mono hidden md:inline">
               Portail Officiel GBM
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          <h1 className="text-xl md:text-3xl font-black text-white tracking-tight">
             Système Central d'Administration
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-1 leading-relaxed">
+          <p className="text-xs md:text-sm text-slate-300 max-w-2xl mt-1 leading-relaxed">
             Contrôle complet des fiches d'entreprises, modération des agences à travers les 9 provinces, gestion des médias, traçabilité des modifications et audit sécurisé.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap w-full md:w-auto shrink-0">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all shadow-sm cursor-pointer"
+            className="flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] md:min-h-0 text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all shadow-sm cursor-pointer"
             title="Exporter l'annuaire au format CSV"
           >
             <Download className="w-4 h-4 text-emerald-400" />
@@ -560,7 +560,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={handleExportJSON}
-            className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all shadow-sm cursor-pointer"
+            className="flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] md:min-h-0 text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all shadow-sm cursor-pointer"
             title="Sauvegarde JSON de la base"
           >
             <FileSpreadsheet className="w-4 h-4 text-blue-400" />
@@ -569,7 +569,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={onOpenRegisterModal}
-            className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-all cursor-pointer"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] md:min-h-0 w-full md:w-auto text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Créer une entreprise</span>
@@ -578,7 +578,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Quick Status KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
         <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
           <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
             Total Entreprises
@@ -635,7 +635,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -647,7 +647,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('businesses')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'businesses'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -659,7 +659,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('agencies')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'agencies'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -671,7 +671,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('categories')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'categories'
                 ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -683,7 +683,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('provinces')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'provinces'
                 ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -695,7 +695,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('media')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'media'
                 ? 'bg-amber-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -707,7 +707,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('reviews')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'reviews'
                 ? 'bg-amber-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -719,7 +719,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('users')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'users'
                 ? 'bg-purple-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -731,7 +731,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('pending')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'pending'
                 ? 'bg-rose-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -743,7 +743,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('reports')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'reports'
                 ? 'bg-rose-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -755,7 +755,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('claim_requests')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'claim_requests'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -767,7 +767,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'stats'
                 ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -779,7 +779,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('audit')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'audit'
                 ? 'bg-indigo-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -791,7 +791,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             onClick={() => setActiveTab('settings')}
-            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 min-h-[44px] md:min-h-0 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'settings'
                 ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
@@ -904,7 +904,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <FileSpreadsheet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 Conversions & Trafic Visiteurs
               </h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-100 dark:border-slate-700/80 text-center">
                   <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Vues Globales</span>
                   <span className="text-xl font-black text-slate-900 dark:text-white">{totalViews.toLocaleString()}</span>
@@ -936,7 +936,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'businesses' && (
         <div className="space-y-4">
           {/* Search and Filters Bar */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-3.5 md:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="relative flex-1 w-full md:max-w-md">
               <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -944,15 +944,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Rechercher par nom, raison sociale, ville, quartier, téléphone..."
-                className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="w-full pl-10 pr-4 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-2 w-full md:w-auto flex-wrap">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 w-full md:w-auto flex-wrap">
               <select
                 value={selectedProvince}
                 onChange={e => setSelectedProvince(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="w-full md:w-auto px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Toutes les provinces (9)</option>
                 {PROVINCES.map(p => (
@@ -963,7 +963,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="w-full md:w-auto px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Tous les secteurs (12)</option>
                 {CATEGORIES.map(c => (
@@ -974,7 +974,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
-                className="px-3 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="w-full md:w-auto px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">Tous les statuts</option>
                 <option value="verified">Publiée (Vérifiée)</option>
@@ -988,7 +988,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Business Table */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full min-w-[720px] md:min-w-0 text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3.5 px-4">Entreprise & Siège</th>
@@ -1213,7 +1213,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Agencies Table */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full min-w-[720px] md:min-w-0 text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3 px-4">Agence</th>
@@ -1306,7 +1306,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {CATEGORIES.map(cat => {
               const count = businesses.filter(b => b.category === cat.id).length;
               return (
@@ -1404,7 +1404,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {businesses.map(b => (
               <div key={b.id} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
                 <div>
@@ -1590,7 +1590,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full min-w-[720px] md:min-w-0 text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                       <th className="py-3 px-4">Utilisateur</th>
@@ -1696,7 +1696,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     else if (val === 'business_owner') handleUpdateUserRole(u.id, 'business_owner', undefined);
                                     else handleUpdateUserRole(u.id, 'visitor', undefined);
                                   }}
-                                  className={`text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 py-1 ${
+                                  className={`text-base md:text-xs font-bold min-h-[44px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 py-1 ${
                                     isLastActiveSuperAdmin ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                                   }`}
                                 >
@@ -1770,17 +1770,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
                     <button
                       onClick={() => onSelectBusiness(b)}
-                      className="px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
                     >
                       Examiner la fiche
                     </button>
 
                     <button
                       onClick={() => handleChangeStatus(b.id, 'verified', 'Validation par administrateur')}
-                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Publier / Valider</span>
@@ -1789,7 +1789,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {b.status !== 'suspended' && (
                       <button
                         onClick={() => handleChangeStatus(b.id, 'suspended', 'Suspension administrative')}
-                        className="px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-xl transition-colors cursor-pointer border border-rose-200 dark:border-rose-800/70"
+                        className="px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 rounded-xl transition-colors cursor-pointer border border-rose-200 dark:border-rose-800/70"
                       >
                         Suspendre
                       </button>
@@ -1916,7 +1916,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setClaimFilterStatus(opt.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer tabular-nums ${
+                className={`px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold rounded-xl transition-colors cursor-pointer tabular-nums ${
                   claimFilterStatus === opt.id
                     ? 'bg-slate-900 dark:bg-emerald-600 text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -2032,12 +2032,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           )}
                         </div>
 
-                        <div className="flex flex-col gap-2 lg:w-72 shrink-0">
+                        <div className="flex flex-col gap-2 w-full lg:w-72 shrink-0">
                           {targetBiz && (
                             <button
                               type="button"
                               onClick={() => onSelectBusiness(targetBiz)}
-                              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Examiner la fiche</span>
@@ -2053,14 +2053,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   setClaimNotesMap(prev => ({ ...prev, [reqItem.id]: e.target.value }))
                                 }
                                 placeholder="Note de validation / motif (optionnel)..."
-                                className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                                className="w-full px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                               />
                               <div className="flex items-center gap-2">
                                 <button
                                   type="button"
                                   disabled={processingClaimId === reqItem.id}
                                   onClick={() => handleReviewClaimRequest(reqItem, 'approved')}
-                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl transition-colors cursor-pointer shadow-xs"
+                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl transition-colors cursor-pointer shadow-xs"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>Approuver</span>
@@ -2069,7 +2069,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   type="button"
                                   disabled={processingClaimId === reqItem.id}
                                   onClick={() => handleReviewClaimRequest(reqItem, 'rejected')}
-                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 disabled:opacity-60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+                                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-950/80 disabled:opacity-60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
                                 >
                                   <XCircle className="w-3.5 h-3.5" />
                                   <span>Rejeter</span>
@@ -2206,7 +2206,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Audit Filters */}
-          <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 w-full sm:max-w-md">
               <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -2214,14 +2214,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={auditSearch}
                 onChange={e => setAuditSearch(e.target.value)}
                 placeholder="Rechercher par administrateur, cible ou motif..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-9 pr-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <select
               value={auditFilterAction}
               onChange={e => setAuditFilterAction(e.target.value)}
-              className="px-3 py-1.5 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="w-full sm:w-auto px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               <option value="all">Toutes les actions</option>
               <option value="publish_business">Publication d'entreprise</option>
@@ -2237,7 +2237,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Audit Logs Table */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full min-w-[720px] md:min-w-0 text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3 px-4">Date & Heure</th>
@@ -2305,7 +2305,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </p>
           </div>
 
-          <form onSubmit={handleSaveSettings} className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 max-w-3xl">
+          <form onSubmit={handleSaveSettings} className="p-4 sm:p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-6 max-w-3xl">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Nom de la Plateforme</label>
@@ -2313,7 +2313,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={platformSettings.siteName}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, siteName: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -2323,7 +2323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="email"
                   value={platformSettings.contactEmail}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, contactEmail: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -2333,7 +2333,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={platformSettings.contactPhone}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, contactPhone: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -2343,7 +2343,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="number"
                   value={platformSettings.maxPhotosPerGallery}
                   onChange={e => setPlatformSettings(prev => ({ ...prev, maxPhotosPerGallery: parseInt(e.target.value, 10) || 12 }))}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
@@ -2389,7 +2389,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
               >
                 Enregistrer la configuration
               </button>
@@ -2649,21 +2649,21 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-          <div>
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[95vw] md:max-w-4xl p-4 md:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-4 md:my-8 max-h-[90dvh] md:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="min-w-0">
             <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/70">
               Édition Administrateur Directe
             </span>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white mt-1">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 truncate">
               Modifier la Fiche : {business.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -2684,7 +2684,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   required
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
@@ -2694,7 +2694,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   type="text"
                   value={legalName}
                   onChange={e => setLegalName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
@@ -2705,7 +2705,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={nif}
                   onChange={e => setNif(e.target.value)}
                   placeholder="Ex: 700142A"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl font-mono"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl font-mono"
                 />
               </div>
 
@@ -2718,7 +2718,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={creationYear}
                   onChange={e => setCreationYear(e.target.value)}
                   placeholder="Ex: 2015"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
@@ -2729,7 +2729,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value as BusinessCategory)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
                 >
                   {CATEGORIES.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -2743,7 +2743,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   type="text"
                   value={subCategory}
                   onChange={e => setSubCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
             </div>
@@ -2754,7 +2754,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 rows={3}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
           </div>
@@ -2770,7 +2770,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 <select
                   value={status}
                   onChange={e => setStatus(e.target.value as Business['status'])}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-bold cursor-pointer"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-bold cursor-pointer"
                 >
                   <option value="verified">Publiée (Vérifiée)</option>
                   <option value="pending">En attente de validation</option>
@@ -2779,7 +2779,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center pt-5">
+              <div className="flex items-center pt-1 sm:pt-5">
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2809,7 +2809,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
 
@@ -2819,7 +2819,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   type="text"
                   value={phoneSecondary}
                   onChange={e => setPhoneSecondary(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
 
@@ -2829,7 +2829,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   type="text"
                   value={whatsapp}
                   onChange={e => setWhatsapp(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl font-mono"
                 />
               </div>
             </div>
@@ -2842,7 +2842,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   required
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
@@ -2853,7 +2853,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={website}
                   onChange={e => setWebsite(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
@@ -2864,7 +2864,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={facebook}
                   onChange={e => setFacebook(e.target.value)}
                   placeholder="https://facebook.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
@@ -2875,7 +2875,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={instagram}
                   onChange={e => setInstagram(e.target.value)}
                   placeholder="https://instagram.com/..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
@@ -2902,7 +2902,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                       setLng(Math.round(prov.coordinates.lng * 1000000) / 1000000);
                     }
                   }}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
                 >
                   {PROVINCES.map(p => (
                     <option key={p.id} value={p.id}>{p.name}</option>
@@ -2917,7 +2917,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   required
                   value={city}
                   onChange={e => setCity(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
                 />
               </div>
 
@@ -2928,7 +2928,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={arrondissement}
                   onChange={e => setArrondissement(e.target.value)}
                   placeholder="Ex: 1er, 3e..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
 
@@ -2939,7 +2939,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                   value={district}
                   onChange={e => setDistrict(e.target.value)}
                   placeholder="Ex: Louis, Oloumi, Glass..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
                 />
               </div>
             </div>
@@ -2950,7 +2950,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 type="text"
                 value={address}
                 onChange={e => setAddress(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
 
@@ -2982,7 +2982,7 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
                 type="text"
                 value={servicesStr}
                 onChange={e => setServicesStr(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
 
@@ -3043,29 +3043,29 @@ const BusinessEditModal: React.FC<BusinessEditModalProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <button
               type="button"
               onClick={onPreview}
-              className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
             >
               <Eye className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>Aperçu de la Fiche</span>
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
               <button
                 type="button"
                 disabled={isSaving}
                 onClick={onClose}
-                className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl shadow-md transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-6 py-2.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl shadow-md transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Check className="w-4 h-4" />
                 <span>{isSaving ? 'Enregistrement...' : 'Enregistrer & Appliquer'}</span>
@@ -3134,20 +3134,20 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-          <div>
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[95vw] md:max-w-2xl p-4 md:p-8 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-4 md:my-8 max-h-[90dvh] md:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div className="min-w-0">
             <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/70 px-2 py-0.5 rounded">
               Localisation & Coordonnées GPS
             </span>
-            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1">
+            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1 truncate">
               Modifier l'Agence : {agency.name}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -3162,7 +3162,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
                 required
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
             <div>
@@ -3170,7 +3170,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
               <select
                 value={status}
                 onChange={e => setStatus(e.target.value as BranchStatus)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 <option value="open">Ouverte</option>
                 <option value="temporarily_closed">Fermée temporairement</option>
@@ -3194,7 +3194,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
                     setLng(Math.round(prov.coordinates.lng * 1000000) / 1000000);
                   }
                 }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 {PROVINCES.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -3208,7 +3208,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
                 required
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
             <div>
@@ -3217,7 +3217,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
                 type="text"
                 value={district}
                 onChange={e => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
           </div>
@@ -3228,7 +3228,7 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
               type="text"
               value={address}
               onChange={e => setAddress(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
+              className="w-full px-3 py-2 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl"
             />
           </div>
 
@@ -3250,17 +3250,17 @@ const AgencyEditModal: React.FC<AgencyEditModalProps> = ({
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-colors cursor-pointer"
+              className="px-5 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-colors cursor-pointer"
             >
               Enregistrer l'Agence
             </button>
@@ -3391,21 +3391,21 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-          <div>
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[95vw] md:max-w-2xl p-4 md:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-4 md:my-8 max-h-[90dvh] md:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div className="min-w-0">
             <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 px-2 py-0.5 rounded">
               Gestionnaire des Images (Bucket business-media)
             </span>
-            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1">
+            <h2 className="text-base font-black text-slate-900 dark:text-white mt-1 truncate">
               Médias : {business.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            className="p-2 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -3420,12 +3420,12 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
 
         <div className="space-y-4">
           {/* Logo */}
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {logo && logo.trim() ? (
-                <img src={logo} alt="" className="w-14 h-14 rounded-xl object-cover bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                <img src={logo} alt="" className="w-14 h-14 rounded-xl object-cover bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0" />
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">
+                <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center shrink-0">
                   {(business.name || 'G').slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -3438,7 +3438,7 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
               type="button"
               disabled={uploading}
               onClick={() => logoRef.current?.click()}
-              className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
+              className="w-full sm:w-auto px-3.5 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
             >
               {uploading ? 'Envoi...' : 'Remplacer Logo'}
             </button>
@@ -3453,7 +3453,7 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
 
           {/* Cover */}
           <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Photo de Couverture</span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400">Bannière principale 16:9</span>
@@ -3462,7 +3462,7 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
                 type="button"
                 disabled={uploading}
                 onClick={() => coverRef.current?.click()}
-                className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
+                className="w-full sm:w-auto px-3.5 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer disabled:opacity-50 transition-colors"
               >
                 {uploading ? 'Envoi...' : 'Remplacer Couverture'}
               </button>
@@ -3485,13 +3485,13 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
 
           {/* Gallery */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Galerie Photos ({images.length})</span>
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => galleryRef.current?.click()}
-                className="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-xs font-bold rounded-lg cursor-pointer transition-colors"
+                className="w-full sm:w-auto px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-xs font-bold rounded-lg cursor-pointer transition-colors"
               >
                 + Téléverser photos
               </button>
@@ -3504,32 +3504,32 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
                 onChange={handleUploadGallery}
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="url"
                 value={newUrl}
                 onChange={e => setNewUrl(e.target.value)}
                 placeholder="Ou coller une URL d'image..."
-                className="flex-1 px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
+                className="flex-1 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl"
               />
               <button
                 type="button"
                 onClick={handleAddImageUrl}
-                className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
+                className="px-3 py-1.5 min-h-[44px] sm:min-h-0 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
               >
                 Ajouter
               </button>
             </div>
-            <div className="grid grid-cols-4 gap-2 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
               {images.filter(img => Boolean(img && img.trim())).map((img, i) => (
                 <div key={i} className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
                   <img src={img} alt="" className="w-full h-20 object-cover" />
                   <button
                     type="button"
                     onClick={() => handleDeleteImage(i)}
-                    className="absolute top-1 right-1 p-1 bg-rose-600 text-white rounded-md opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute top-1 right-1 p-1.5 bg-rose-600 text-white rounded-md opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ))}
@@ -3537,12 +3537,12 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row justify-end gap-2">
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             Annuler
           </button>
@@ -3550,7 +3550,7 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
             type="button"
             disabled={uploading || saving}
             onClick={handleConfirmSave}
-            className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md cursor-pointer transition-colors"
+            className="px-5 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md cursor-pointer transition-colors"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer les Modifications'}
           </button>

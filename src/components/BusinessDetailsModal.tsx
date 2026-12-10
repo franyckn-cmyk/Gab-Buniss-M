@@ -396,9 +396,9 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2.5 md:p-4">
       <div 
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-[95vw] md:max-w-4xl max-h-[90dvh] md:max-h-[90vh] my-auto flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header Cover */}
@@ -418,13 +418,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/40 to-transparent"></div>
 
           {/* Close & Action Buttons */}
-          <div className="absolute top-4 right-4 flex items-center gap-2">
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => {
                 const shareText = encodeURIComponent(`Découvrez ${business.name} sur Gabon Business Map : ${window.location.href}`);
                 window.open(`https://wa.me/?text=${shareText}`, '_blank');
               }}
-              className="p-2.5 rounded-full bg-green-600/90 hover:bg-green-600 text-white backdrop-blur-md transition-colors"
+              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2.5 rounded-full bg-green-600/90 hover:bg-green-600 text-white backdrop-blur-md transition-colors flex items-center justify-center"
               title="Partager sur WhatsApp"
             >
               <MessageSquare className="w-4 h-4" />
@@ -432,7 +432,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
             <button
               onClick={handleShare}
-              className="p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md transition-colors"
+              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md transition-colors flex items-center justify-center"
               title="Copier le lien de la fiche"
             >
               {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
@@ -440,7 +440,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
             <button
               onClick={() => onToggleFavorite(business.id)}
-              className={`p-2.5 rounded-full backdrop-blur-md transition-colors ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2.5 rounded-full backdrop-blur-md transition-colors flex items-center justify-center ${
                 isFavorite ? 'bg-rose-600 text-white' : 'bg-slate-900/70 hover:bg-slate-900 text-white'
               }`}
               title={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
@@ -450,23 +450,24 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md transition-colors"
+              aria-label="Fermer"
+              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md transition-colors flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Business Core Info over Cover Bottom */}
-          <div className="absolute bottom-4 left-4 right-4 flex items-end gap-4">
+          <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-end gap-3 sm:gap-4">
             {business.logo && business.logo.trim() && !logoError ? (
               <img
                 src={business.logo}
                 alt=""
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white p-1 border-2 border-white shadow-xl shrink-0"
+                className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white p-1 border-2 border-white shadow-xl shrink-0"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-600 text-white font-black text-xl flex items-center justify-center border-2 border-white shadow-xl shrink-0">
+              <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-emerald-600 text-white font-black text-lg sm:text-xl flex items-center justify-center border-2 border-white shadow-xl shrink-0">
                 {(business.name || 'G').slice(0, 2).toUpperCase()}
               </div>
             )}
@@ -504,13 +505,13 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
         </div>
 
         {/* Quick Contact Action Strip */}
-        <div className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-          <div className="flex items-center gap-3">
+        <div className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             {/* Direct Phone Call */}
             <a
               href={`tel:${business.contact.phone}`}
               onClick={() => onRecordAction(business.id, 'phone')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors shadow-2xs"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors shadow-2xs"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>{formatGabonPhone(business.contact.phone)}</span>
@@ -522,21 +523,21 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               target="_blank"
               rel="noreferrer"
               onClick={() => onRecordAction(business.id, 'whatsapp')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-2xs"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors shadow-2xs"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>WhatsApp Direct</span>
             </a>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {/* Itinerary */}
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${business.location.coordinates.lat},${business.location.coordinates.lng}`}
               target="_blank"
               rel="noreferrer"
               onClick={() => onRecordAction(business.id, 'route')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-2xs"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-2xs"
             >
               <Navigation className="w-3.5 h-3.5" />
               <span>Itinéraire GPS</span>
@@ -547,7 +548,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 href={business.contact.website}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg transition-colors"
+                className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg transition-colors"
               >
                 <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span className="hidden sm:inline">Site Web</span>
@@ -557,10 +558,10 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="border-b border-slate-200 dark:border-slate-800 px-6 flex items-center space-x-6 text-sm font-bold bg-white dark:bg-slate-900 overflow-x-auto scrollbar-none">
+        <div className="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center space-x-4 sm:space-x-6 text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 overflow-x-auto scrollbar-none shrink-0">
           <button
             onClick={() => setActiveTab('info')}
-            className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'info'
                 ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -572,7 +573,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           {/* Tab: Nos Agences au Gabon (if branches exist) */}
           <button
             onClick={() => setActiveTab('branches')}
-            className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'branches'
                 ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -591,7 +592,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
           <button
             onClick={() => setActiveTab('services')}
-            className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'services'
                 ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -602,7 +603,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
           <button
             onClick={() => setActiveTab('reviews')}
-            className={`py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
               activeTab === 'reviews'
                 ? 'border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -616,14 +617,14 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
           <button
             onClick={() => setActiveTab('report')}
-            className={`py-3 border-b-2 transition-all flex items-center gap-1.5 ml-auto text-xs font-semibold whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] py-3 border-b-2 transition-all flex items-center gap-1.5 ml-auto text-xs font-semibold whitespace-nowrap shrink-0 ${
               activeTab === 'report'
                 ? 'border-rose-500 text-rose-600 dark:text-rose-400'
                 : 'border-transparent text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Signaler une erreur</span>
+            <span>Signaler une erreur</span>
           </button>
         </div>
 
@@ -770,12 +771,12 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   </div>
 
                   {/* Google Maps Actions */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <a
                       href={getGoogleMapsDirUrl(business.location.coordinates.lat, business.location.coordinates.lng)}
                       target="_blank"
                       rel="noreferrer"
-                      className="py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                      className="min-h-[44px] sm:min-h-0 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                     >
                       <Navigation className="w-3.5 h-3.5" />
                       <span>Guidage GPS</span>
@@ -784,7 +785,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       href={getGoogleMapsSearchUrl(business.location.coordinates.lat, business.location.coordinates.lng)}
                       target="_blank"
                       rel="noreferrer"
-                      className="py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                      className="min-h-[44px] sm:min-h-0 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                       <span>Google Maps</span>
@@ -957,21 +958,21 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
                   {/* Filter & Search Bar */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-                    <div className="relative flex-1 max-w-sm">
+                    <div className="relative flex-1 sm:max-w-sm">
                       <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={branchSearch}
                         onChange={e => setBranchSearch(e.target.value)}
                         placeholder="Rechercher une agence, ville, quartier..."
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                        className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-3 py-2 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                       />
                     </div>
 
                     <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
                       <button
                         onClick={() => setSelectedBranchProvince('all')}
-                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
+                        className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                           selectedBranchProvince === 'all'
                             ? 'bg-slate-900 dark:bg-emerald-600 text-white'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -987,7 +988,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           <button
                             key={provCode}
                             onClick={() => setSelectedBranchProvince(provCode)}
-                            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
+                            className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
                               selectedBranchProvince === provCode
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1101,11 +1102,11 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             <button
                               type="button"
                               onClick={() => handleZoomToBranch(br)}
-                              className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700"
+                              className="min-h-[44px] sm:min-h-0 py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700"
                             >
                               <MapPin className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
                               <span>Voir sur la carte</span>
@@ -1115,7 +1116,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                               href={getGoogleMapsDirUrl(br.location.coordinates.lat, br.location.coordinates.lng)}
                               target="_blank"
                               rel="noreferrer"
-                              className="py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                              className="min-h-[44px] sm:min-h-0 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                             >
                               <Navigation className="w-3.5 h-3.5" />
                               <span>Itinéraire Google Maps</span>
@@ -1245,7 +1246,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={authorName}
                       onChange={e => setAuthorName(e.target.value)}
                       placeholder="Ex : Guy Ondo"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
 
@@ -1256,7 +1257,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={authorCity}
                       onChange={e => setAuthorCity(e.target.value)}
                       placeholder="Ex : Libreville, Port-Gentil, Franceville..."
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
@@ -1264,20 +1265,20 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 {/* Rating selection */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Votre évaluation globale</label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
                     {[1, 2, 3, 4, 5].map(st => (
                       <button
                         type="button"
                         key={st}
                         onClick={() => setRating(st)}
-                        className={`p-1.5 rounded-lg transition-transform hover:scale-110 ${
+                        className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1.5 rounded-lg transition-transform hover:scale-110 flex items-center justify-center ${
                           st <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'
                         }`}
                       >
                         <Star className="w-6 h-6 fill-current" />
                       </button>
                     ))}
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-2">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-1">
                       {rating} / 5 étoiles
                     </span>
                   </div>
@@ -1292,7 +1293,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     value={comment}
                     onChange={e => setComment(e.target.value)}
                     placeholder="Qualité de service, accueil, ponctualité, respect des tarifs..."
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1306,7 +1307,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-2xs flex items-center gap-2"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-2xs flex items-center justify-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{submittingReview ? 'Publication...' : 'Envoyer mon avis'}</span>
@@ -1372,8 +1373,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
           {/* TAB 4: SIGNALEMENT D'ERREURS */}
           {activeTab === 'report' && (
-            <div className="max-w-xl mx-auto py-4">
-              <form onSubmit={handleReportSubmit} className="bg-slate-50 dark:bg-slate-800/70 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div className="max-w-xl mx-auto py-2 sm:py-4">
+              <form onSubmit={handleReportSubmit} className="bg-slate-50 dark:bg-slate-800/70 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
                 <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -1390,7 +1391,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   <select
                     value={reportReason}
                     onChange={e => setReportReason(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   >
                     <option value="wrong_address">Adresse ou localisation GPS erronée</option>
                     <option value="wrong_phone">Numéro de téléphone non fonctionnel</option>
@@ -1408,7 +1409,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     value={reportDetails}
                     onChange={e => setReportDetails(e.target.value)}
                     placeholder="Précisez la bonne adresse, le bon numéro ou la raison de votre signalement..."
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1419,7 +1420,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     value={reporterEmail}
                     onChange={e => setReporterEmail(e.target.value)}
                     placeholder="votre-email@domaine.ga"
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1430,7 +1431,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                 ) : (
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shadow-2xs"
+                    className="w-full min-h-[44px] sm:min-h-0 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shadow-2xs"
                   >
                     Transmettre le signalement
                   </button>
@@ -1451,7 +1452,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           <button
             type="button"
             onClick={() => openClaimModal(business.claimed ? 'correction' : 'claim')}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Gérer cette fiche (Revendiquer / Corriger / Supprimer)</span>
@@ -1462,29 +1463,29 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
       {/* Claim / Correction / Removal Modal */}
       {isClaimModalOpen && (
         <div
-          className="fixed inset-0 z-60 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+          className="fixed inset-0 z-60 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto animate-in fade-in duration-150"
           onClick={() => setIsClaimModalOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="claim-modal-title"
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-6"
+            className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-[95vw] md:max-w-xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90dvh] md:max-h-[90vh] my-auto flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
-              <div>
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
                 <h3 id="claim-modal-title" className="text-base font-extrabold text-slate-900 dark:text-white">
                   Gérer cette fiche entreprise
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                   {business.name} • {business.location.city}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsClaimModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 aria-label="Fermer la fenêtre de demande"
               >
                 <X className="w-4 h-4" />
@@ -1492,7 +1493,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
             </div>
 
             {claimSuccess ? (
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
                 <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
@@ -1508,14 +1509,14 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsClaimModalOpen(false)}
-                    className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer"
                   >
                     Fermer
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmitClaimRequest} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+              <form onSubmit={handleSubmitClaimRequest} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
                     Objet de votre demande *
@@ -1524,7 +1525,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setClaimRequestType('claim')}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[44px] p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         claimRequestType === 'claim'
                           ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -1540,7 +1541,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setClaimRequestType('correction')}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[44px] p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         claimRequestType === 'correction'
                           ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 text-amber-900 dark:text-amber-200'
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -1556,7 +1557,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setClaimRequestType('removal')}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[44px] p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         claimRequestType === 'removal'
                           ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200'
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -1590,7 +1591,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={claimRequesterName}
                       onChange={e => setClaimRequesterName(e.target.value)}
                       placeholder="Ex: Jean-Marc Ndong"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
 
@@ -1606,7 +1607,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={claimRequesterRole}
                       onChange={e => setClaimRequesterRole(e.target.value)}
                       placeholder="Ex: Gérant, Directeur, Représentant"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
@@ -1624,7 +1625,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={claimPhone}
                       onChange={e => setClaimPhone(e.target.value)}
                       placeholder="+241 07 XX XX XX"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
 
@@ -1639,7 +1640,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       value={claimEmail}
                       onChange={e => setClaimEmail(e.target.value)}
                       placeholder="contact@entreprise.ga"
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
@@ -1662,7 +1663,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                         ? 'Précisez les informations exactes à mettre à jour (nouveau numéro, adresse, horaires, catégorie)...'
                         : 'Expliquez le motif de la demande de suppression ou dépublication (fermeture définitive, doublon, opposition)...'
                     }
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-base md:text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -1675,18 +1676,18 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   </div>
                 )}
 
-                <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => setIsClaimModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={claimSubmitting}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
                     {claimSubmitting ? (
                       <>
@@ -1714,16 +1715,17 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
           onClick={() => setLightboxIndex(null)}
         >
           {/* Top Bar */}
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-white z-10">
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm">{business.name}</span>
-              <span className="text-xs text-slate-400">
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-white z-10 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-extrabold text-sm truncate">{business.name}</span>
+              <span className="text-xs text-slate-400 shrink-0">
                 Photo {lightboxIndex + 1} / {business.images.length}
               </span>
             </div>
             <button
               onClick={() => setLightboxIndex(null)}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              aria-label="Fermer la galerie"
+              className="min-h-[44px] min-w-[44px] p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center shrink-0"
             >
               <X className="w-6 h-6" />
             </button>
@@ -1731,14 +1733,14 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
 
           {/* Main Image */}
           <div 
-            className="relative max-w-4xl max-h-[80vh] flex items-center justify-center"
+            className="relative max-w-4xl max-h-[80dvh] flex items-center justify-center"
             onClick={e => e.stopPropagation()}
           >
             {business.images[lightboxIndex] && business.images[lightboxIndex].trim() ? (
               <img
                 src={business.images[lightboxIndex]}
                 alt=""
-                className="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl"
+                className="max-w-full max-h-[80dvh] object-contain rounded-2xl shadow-2xl"
               />
             ) : null}
           </div>
@@ -1749,7 +1751,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               e.stopPropagation();
               setLightboxIndex((lightboxIndex - 1 + business.images.length) % business.images.length);
             }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors"
+            className="min-h-[44px] min-w-[44px] absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors flex items-center justify-center"
             title="Photo précédente"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -1760,7 +1762,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
               e.stopPropagation();
               setLightboxIndex((lightboxIndex + 1) % business.images.length);
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors"
+            className="min-h-[44px] min-w-[44px] absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors flex items-center justify-center"
             title="Photo suivante"
           >
             <ChevronRight className="w-6 h-6" />

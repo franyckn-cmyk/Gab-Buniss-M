@@ -669,7 +669,7 @@ export default function App() {
   ) || null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       
       {/* 1. TOP GLOBAL NAVBAR */}
       <Navbar
@@ -690,7 +690,7 @@ export default function App() {
       />
 
       {/* 2. DYNAMIC PAGE VIEW */}
-      <main className="flex-1">
+      <main className="flex-1 w-full min-w-0">
         {activeTab === 'home' && (
           <HomeView
             businesses={businesses}
@@ -804,7 +804,7 @@ export default function App() {
               authToken={authToken}
             />
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+            <div className="w-full max-w-[95vw] md:max-w-md mx-auto my-8 md:my-16 p-5 md:p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-200 dark:border-rose-800/70">
                 <ShieldCheck className="w-7 h-7" />
               </div>
@@ -817,7 +817,7 @@ export default function App() {
                   setAuthModalInitialRole('admin');
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+                className="w-full min-h-[44px] py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
               >
                 Se connecter en tant qu'Administrateur
               </button>
@@ -846,7 +846,7 @@ export default function App() {
                 }}
               />
             ) : (
-              <div className="max-w-lg mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+              <div className="w-full max-w-[95vw] md:max-w-lg mx-auto my-8 md:my-16 p-5 md:p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200 dark:border-blue-800/70">
                   <Building className="w-7 h-7" />
                 </div>
@@ -857,14 +857,14 @@ export default function App() {
                 </p>
                 <button
                   onClick={() => setIsRegisterModalOpen(true)}
-                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
                 >
                   + Référencer mon Entreprise au Gabon
                 </button>
               </div>
             )
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
+            <div className="w-full max-w-[95vw] md:max-w-md mx-auto my-8 md:my-16 p-5 md:p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl text-center space-y-4">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200 dark:border-blue-800/70">
                 <Building className="w-7 h-7" />
               </div>
@@ -877,7 +877,7 @@ export default function App() {
                   setAuthModalInitialRole('business_owner');
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 Se connecter ou créer un compte Propriétaire
               </button>
