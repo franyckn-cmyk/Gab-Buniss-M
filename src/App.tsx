@@ -14,6 +14,7 @@ import { RegisterBusinessModal } from './components/RegisterBusinessModal';
 import { AiAssistantModal } from './components/AiAssistantModal';
 import { AuthModal } from './components/AuthModal';
 import { Footer } from './components/Footer';
+import { LegalPolicyModal, LegalModalSection } from './components/LegalPolicyModal';
 import { ShieldCheck, Building, Lock } from 'lucide-react';
 
 import { Business, Review, Promotion, UserAccount, BusinessCategory, BusinessReport } from './types';
@@ -65,6 +66,13 @@ export default function App() {
   const [pendingRegisterAfterAuth, setPendingRegisterAfterAuth] = useState(false);
   const [isAiAssistantOpen, setIsAiAssistantOpen] = useState(false);
   const [adminManagingBiz, setAdminManagingBiz] = useState<Business | null>(null);
+  const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
+  const [legalModalSection, setLegalModalSection] = useState<LegalModalSection>('legal');
+
+  const handleOpenLegalModal = (section: LegalModalSection = 'legal') => {
+    setLegalModalSection(section);
+    setIsLegalModalOpen(true);
+  };
 
   // Theme State (Light / Dark)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -901,6 +909,7 @@ export default function App() {
           reviews={reviews}
           authToken={authToken}
           currentUser={currentUser}
+          onOpenLegalModal={handleOpenLegalModal}
         />
       )}
 
@@ -940,6 +949,13 @@ export default function App() {
         onLoginSuccess={handleLoginSuccess}
       />
 
+      {/* E. Mentions Légales & Politique de Gestion des Fiches */}
+      <LegalPolicyModal
+        isOpen={isLegalModalOpen}
+        initialSection={legalModalSection}
+        onClose={() => setIsLegalModalOpen(false)}
+      />
+
       {/* 4. FOOTER (except when in full-screen map mode) */}
       {activeTab !== 'map' && (
         <Footer
@@ -947,6 +963,7 @@ export default function App() {
           onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
           onOpenAiAssistant={() => setIsAiAssistantOpen(true)}
           setActiveTab={setActiveTab}
+          onOpenLegalModal={handleOpenLegalModal}
         />
       )}
 

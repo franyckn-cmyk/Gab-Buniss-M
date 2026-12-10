@@ -57,6 +57,7 @@ interface BusinessDetailsModalProps {
   reviews: Review[];
   authToken?: string | null;
   currentUser?: UserAccount | null;
+  onOpenLegalModal?: (section?: 'legal' | 'policy') => void;
 }
 
 export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
@@ -69,7 +70,8 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
   onRecordAction,
   reviews,
   authToken,
-  currentUser
+  currentUser,
+  onOpenLegalModal
 }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'branches' | 'services' | 'reviews' | 'report'>('info');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -1686,7 +1688,22 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                   </div>
                 )}
 
-                <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-2 flex flex-col gap-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Traitement par l’administration sous 24 à 72h ouvrées.</span>
+                    {onOpenLegalModal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegalModal('policy')}
+                        className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                        <span>Politique de gestion des fiches</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setIsClaimModalOpen(false)}
@@ -1711,6 +1728,7 @@ export const BusinessDetailsModal: React.FC<BusinessDetailsModalProps> = ({
                       </>
                     )}
                   </button>
+                  </div>
                 </div>
               </form>
             )}
