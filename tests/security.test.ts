@@ -70,6 +70,7 @@ function createSharedMockSupabaseClient(options?: {
       }));
   const reviews: Array<Record<string, any>> = [];
   const businesses: Array<Record<string, any>> = [];
+  const agencies: Array<Record<string, any>> = [];
   const businessOwners: Array<Record<string, any>> = [];
   const businessClaimRequests: Array<Record<string, any>> = [];
   let sqlAdvisoryLockActive = false;
@@ -77,6 +78,7 @@ function createSharedMockSupabaseClient(options?: {
   const getTableStore = (table: string) => {
     if (table === 'profiles') return profiles;
     if (table === 'businesses') return businesses;
+    if (table === 'agencies') return agencies;
     if (table === 'business_owners') return businessOwners;
     if (table === 'business_claim_requests') return businessClaimRequests;
     return reviews;
@@ -87,6 +89,7 @@ function createSharedMockSupabaseClient(options?: {
     let pendingInsert: any = null;
     let pendingUpsert: { row: any; onConflict?: string } | null = null;
     let pendingUpdate: Record<string, any> | null = null;
+    let rangeSlice: [number, number] | null = null;
 
     const executeQuery = async () => {
       if (options?.throwOnCall) {
@@ -96,6 +99,18 @@ function createSharedMockSupabaseClient(options?: {
         return { data: null, error: { message: options.simulateProfilesError, code: 'PGRST205' } };
       }
       const source = getTableStore(table);
+      if (pendingInsert !== null) {
+        const items = Array.isArray(pendingInsert) ? pendingInsert : [pendingInsert];
+        pendingInsert = null;
+        const insertedRows = items.map((row: any) => ({
+          id: row.id || `mock-${table}-${source.length + 1}`,
+          created_at: row.created_at || new Date().toISOString(),
+          ...row
+        }));
+        source.push(...insertedRows);
+        return { data: insertedRows, error: null };
+      }
+
       if (pendingUpsert) {
         const { row, onConflict } = pendingUpsert;
         pendingUpsert = null;
@@ -119,7 +134,8 @@ function createSharedMockSupabaseClient(options?: {
         pendingUpdate = null;
         return { data: matched.map((r) => ({ ...r, ...upd })), error: null };
       }
-      return { data: matched, error: null };
+      const sliced = rangeSlice ? matched.slice(rangeSlice[0], rangeSlice[1] + 1) : matched;
+      return { data: sliced, error: null };
     };
 
     const builder: any = {
@@ -145,6 +161,16 @@ function createSharedMockSupabaseClient(options?: {
         return builder;
       },
       order: () => builder,
+      like: (col: string, pattern: string) => {
+        const regex = new RegExp('^' + String(pattern || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*') + '$');
+        filters.push((row) => regex.test(String(row[col] ?? '')));
+        return builder;
+      },
+      range: (from: number, to: number) => {
+        const cappedTo = Math.min(to, from + 999);
+        rangeSlice = [from, cappedTo];
+        return builder;
+      },
       limit: () => executeQuery(),
       maybeSingle: async () => {
         const res = await executeQuery();
@@ -167,7 +193,7 @@ function createSharedMockSupabaseClient(options?: {
         return { data: res.data?.[0] || null, error: res.error };
       },
       insert: (row: any) => {
-        pendingInsert = { ...row };
+        pendingInsert = Array.isArray(row) ? row.map((r) => ({ ...r })) : { ...row };
         return builder;
       },
       upsert: (row: any, opts?: { onConflict?: string }) => {
@@ -189,6 +215,7 @@ function createSharedMockSupabaseClient(options?: {
     profiles,
     reviews,
     businesses,
+    agencies,
     businessOwners,
     businessClaimRequests,
     auth: {
@@ -403,6 +430,7 @@ async function runSecurityTests() {
     dbCreateClaimRequest,
     dbGetClaimRequests,
     dbReviewClaimRequest,
+    dbImportBusinesses,
     DatabaseError,
     ForbiddenError,
     ConflictError,
@@ -1530,6 +1558,91 @@ async function runSecurityTests() {
         serverTsContent.includes("app.get('/api/admin/claim-requests', requireAdmin") &&
         serverTsContent.includes("app.patch('/api/admin/claim-requests/:id', requireAdmin"),
       'L’approbation d’une demande de suppression dépublie la fiche (unverified), et server.ts expose PATCH CORS, rate-limiting 429 et routes admin protégées'
+    );
+  }
+
+  // 9. Importation CSV en masse : contrôle admin strict, normalisation GPS, agences multi-villes et déduplication
+  console.log('\n9. Importation CSV en masse : RBAC admin, normalisation et déduplication...');
+  {
+    const importClient = createSharedMockSupabaseClient();
+    const sampleCsv = [
+      'name,category,subcategory,city,phone,email,website,bp_address',
+      '"TEST BANQUE GABON","Banques & Assurances","Banque commerciale","Libreville & Port-Gentil","+241 11 70 00 01","contact@testbanque.ga","https://testbanque.ga","BP 100 Libreville"',
+      '"CLINIQUE KOMO","Secteur Médical","Clinique privée","Oyem","+241 07 80 00 02","","","BP 200 Oyem"'
+    ].join('\n');
+
+    let nonAdminBlocked = false;
+    try {
+      await dbImportBusinesses({ csvText: sampleCsv }, ownerA, importClient);
+    } catch (err: any) {
+      nonAdminBlocked = err instanceof ForbiddenError && err.statusCode === 403;
+    }
+    assert(
+      'UNITAIRE',
+      nonAdminBlocked,
+      'dbImportBusinesses refuse strictement tout appelant non administrateur (ForbiddenError 403)'
+    );
+
+    const adminImporter = {
+      id: 'usr-admin-importer',
+      role: 'admin',
+      email: 'admin-import@gabonbusinessmap.ga',
+      status: 'active'
+    };
+
+    const firstImport = await dbImportBusinesses(
+      { csvText: sampleCsv, defaultStatus: 'verified' },
+      adminImporter,
+      importClient
+    );
+
+    // Re-importer les mêmes données -> doit tout ignorer en doublons
+    const duplicateImport = await dbImportBusinesses(
+      { csvText: sampleCsv, defaultStatus: 'verified' },
+      adminImporter,
+      importClient
+    );
+
+    const serverSrc = fs.readFileSync(path.resolve(__dirname, '../server.ts'), 'utf8');
+    assert(
+      'UNITAIRE',
+      firstImport.importedCount === 2 &&
+        firstImport.agenciesCreated === 1 &&
+        importClient.businesses.length === 2 &&
+        importClient.businesses.every((b) => b.claimed === false) &&
+        duplicateImport.importedCount === 0 &&
+        duplicateImport.skippedCount === 2 &&
+        serverSrc.includes("app.post('/api/admin/businesses/import', requireAdmin"),
+      'dbImportBusinesses importe avec claimed=false, crée les agences multi-villes, ignore les doublons et est protégé par requireAdmin'
+    );
+
+    // 9.2 Vérification de la pagination au-delà de 1 000 lignes (limite PostgREST)
+    const paginatedClient = createSharedMockSupabaseClient();
+    for (let idx = 0; idx < 1050; idx++) {
+      paginatedClient.businesses.push({
+        id: `imp-seed-${idx}`,
+        slug: `entreprise-seed-${idx}`,
+        name: `ENTREPRISE SEED ${idx}`,
+        city: 'Libreville',
+        category: 'services_conseil'
+      });
+    }
+    const paginatedCsv = [
+      'name,category,subcategory,city,phone,email,website,bp_address',
+      '"ENTREPRISE SEED 1025","Professions libérales","Conseil","Libreville","+241 01 00 00 00","","","Libreville"',
+      '"NOUVELLE SOCIETE PAGINEE","Banques & Assurances","Banque","Port-Gentil","+241 01 00 00 01","","","Port-Gentil"'
+    ].join('\n');
+    const paginatedRes = await dbImportBusinesses(
+      { csvText: paginatedCsv, defaultStatus: 'verified' },
+      adminImporter,
+      paginatedClient
+    );
+    assert(
+      'UNITAIRE',
+      paginatedRes.skippedCount === 1 &&
+        paginatedRes.importedCount === 1 &&
+        paginatedClient.businesses.length === 1051,
+      'La pagination PostgREST (.range) détecte les doublons au-delà de 1 000 entreprises (ligne 1025 ignorée, nouvelle importée)'
     );
   }
 

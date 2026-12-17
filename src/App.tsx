@@ -39,6 +39,13 @@ export default function App() {
   // Navigation State
   const [activeTab, setActiveTab] = useState<string>('home');
   const [mapTargetProvince, setMapTargetProvince] = useState<string>('all');
+  const [mapTargetCategory, setMapTargetCategory] = useState<string>('all');
+  const [directoryFilters, setDirectoryFilters] = useState<{
+    query: string;
+    province: string;
+    category: string;
+    trigger: number;
+  }>({ query: '', province: 'all', category: 'all', trigger: 0 });
 
   // Application Data
   const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES);
@@ -626,25 +633,71 @@ export default function App() {
     }
   };
 
+  const scrollToTopSmooth = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Top-level tab navigation handler (resets directory/map filters when navigating directly)
+  const handleNavigateTab = (tab: string) => {
+    if (tab === 'directory') {
+      setDirectoryFilters(prev => ({
+        query: '',
+        province: 'all',
+        category: 'all',
+        trigger: prev.trigger + 1
+      }));
+    } else if (tab === 'map') {
+      setMapTargetProvince('all');
+      setMapTargetCategory('all');
+    }
+    setActiveTab(tab);
+    scrollToTopSmooth();
+  };
+
   // Search handler from Home
   const handleSearchSubmit = (params: { query: string; province: string; category: string }) => {
+    setDirectoryFilters(prev => ({
+      query: params.query || '',
+      province: params.province || 'all',
+      category: params.category || 'all',
+      trigger: prev.trigger + 1
+    }));
     setActiveTab('directory');
+    scrollToTopSmooth();
   };
 
   // Select Province handler
   const handleSelectProvince = (provId: string) => {
+    setDirectoryFilters(prev => ({
+      query: '',
+      province: provId || 'all',
+      category: 'all',
+      trigger: prev.trigger + 1
+    }));
     setActiveTab('directory');
+    scrollToTopSmooth();
   };
 
-  // Open Map with specific Province
-  const handleOpenMapWithProvince = (provId: string) => {
-    setMapTargetProvince(provId);
+  // Open Map with specific Province (and optional Category)
+  const handleOpenMapWithProvince = (provId: string = 'all', catId: string = 'all') => {
+    setMapTargetProvince(provId || 'all');
+    setMapTargetCategory(catId || 'all');
     setActiveTab('map');
+    scrollToTopSmooth();
   };
 
   // Select Category handler
   const handleSelectCategory = (catId: BusinessCategory) => {
+    setDirectoryFilters(prev => ({
+      query: '',
+      province: 'all',
+      category: catId,
+      trigger: prev.trigger + 1
+    }));
     setActiveTab('directory');
+    scrollToTopSmooth();
   };
 
   // Geolocate user
@@ -682,7 +735,7 @@ export default function App() {
       {/* 1. TOP GLOBAL NAVBAR */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleNavigateTab}
         currentUser={currentUser}
         setCurrentUser={setCurrentUser}
         onOpenAiAssistant={() => setIsAiAssistantOpen(true)}
@@ -708,7 +761,7 @@ export default function App() {
             comparedBusinesses={comparedBusinesses}
             onToggleCompare={handleToggleCompare}
             onRecordAction={handleRecordAction}
-            onOpenMap={() => setActiveTab('map')}
+            onOpenMap={() => handleOpenMapWithProvince('all', 'all')}
             onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
             onOpenAiAssistant={() => setIsAiAssistantOpen(true)}
             onSearchSubmit={handleSearchSubmit}
@@ -727,6 +780,7 @@ export default function App() {
             userCoords={userCoords}
             setUserCoords={setUserCoords}
             initialProvinceId={mapTargetProvince}
+            initialCategoryId={mapTargetCategory}
           />
         )}
 
@@ -740,7 +794,8 @@ export default function App() {
             onToggleCompare={handleToggleCompare}
             onRecordAction={handleRecordAction}
             userCoords={userCoords}
-            onOpenMap={() => setActiveTab('map')}
+            onOpenMap={(prov, cat) => handleOpenMapWithProvince(prov || 'all', cat || 'all')}
+            initialFilters={directoryFilters}
           />
         )}
 
@@ -962,7 +1017,7 @@ export default function App() {
           onSelectProvince={handleSelectProvince}
           onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
           onOpenAiAssistant={() => setIsAiAssistantOpen(true)}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleNavigateTab}
           onOpenLegalModal={handleOpenLegalModal}
         />
       )}

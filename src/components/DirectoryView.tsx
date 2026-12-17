@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, 
   Filter, 
@@ -10,7 +10,9 @@ import {
   SlidersHorizontal,
   Compass,
   ArrowUpDown,
-  Building
+  Building,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Business } from '../types';
 import { PROVINCES, CATEGORIES } from '../data/gabonData';
@@ -26,7 +28,13 @@ interface DirectoryViewProps {
   onToggleCompare: (business: Business) => void;
   onRecordAction: (businessId: string, action: 'phone' | 'whatsapp' | 'route') => void;
   userCoords: { lat: number; lng: number } | null;
-  onOpenMap: () => void;
+  onOpenMap: (province?: string, category?: string) => void;
+  initialFilters?: {
+    query?: string;
+    province?: string;
+    category?: string;
+    trigger?: number;
+  };
 }
 
 export const DirectoryView: React.FC<DirectoryViewProps> = ({
@@ -38,15 +46,31 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
   onToggleCompare,
   onRecordAction,
   userCoords,
-  onOpenMap
+  onOpenMap,
+  initialFilters
 }) => {
-  const [search, setSearch] = useState('');
-  const [selectedProvince, setSelectedProvince] = useState('all');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [search, setSearch] = useState(initialFilters?.query ?? '');
+  const [selectedProvince, setSelectedProvince] = useState(initialFilters?.province ?? 'all');
+  const [selectedCategory, setSelectedCategory] = useState(initialFilters?.category ?? 'all');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'rating' | 'views' | 'name' | 'distance'>('rating');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    if (!initialFilters) return;
+    setSearch(initialFilters.query ?? '');
+    setSelectedProvince(initialFilters.province ?? 'all');
+    setSelectedCategory(initialFilters.category ?? 'all');
+    setVerifiedOnly(false);
+    setMinRating(0);
+    setCurrentPage(1);
+  }, [initialFilters?.trigger, initialFilters?.category, initialFilters?.province, initialFilters?.query]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedProvince, selectedCategory, verifiedOnly, minRating, sortBy]);
 
   // Filter
   const filtered = businesses.filter(b => {
@@ -103,6 +127,18 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
     return b.rating - a.rating;
   });
 
+  const ITEMS_PER_PAGE = 24;
+  const totalPages = Math.max(1, Math.ceil(processed.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedBusinesses = processed.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE);
+
+  const handlePageChange = (nextPage: number) => {
+    setCurrentPage(Math.min(totalPages, Math.max(1, nextPage)));
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 space-y-6">
       
@@ -118,7 +154,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
         </div>
 
         <button
-          onClick={onOpenMap}
+          onClick={() => onOpenMap(selectedProvince, selectedCategory)}
           className="w-full md:w-auto min-h-[44px] md:min-h-0 px-4 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/80 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-2xs"
         >
           <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -270,7 +306,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
             ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
             : 'grid-cols-1'
         }`}>
-          {processed.map(biz => (
+          {paginatedBusinesses.map(biz => (
             <BusinessCard
               key={biz.id}
               business={biz}
@@ -283,6 +319,38 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
               distance={biz.distance}
             />
           ))}
+        </div>
+      )}
+
+      {/* Pagination Bar */}
+      {processed.length > ITEMS_PER_PAGE && (
+        <div className="bg-white dark:bg-slate-900 p-3.5 md:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <span className="text-slate-500 dark:text-slate-400 font-medium">
+            Affichage <strong className="text-slate-900 dark:text-slate-100">{(safePage - 1) * ITEMS_PER_PAGE + 1}</strong>–<strong className="text-slate-900 dark:text-slate-100">{Math.min(safePage * ITEMS_PER_PAGE, processed.length)}</strong> sur <strong className="text-slate-900 dark:text-slate-100">{processed.length}</strong> entreprises
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => handlePageChange(safePage - 1)}
+              className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Précédent</span>
+            </button>
+            <span className="px-3 py-1.5 font-mono font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-lg">
+              Page {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => handlePageChange(safePage + 1)}
+              className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1 transition-colors"
+            >
+              <span>Suivant</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

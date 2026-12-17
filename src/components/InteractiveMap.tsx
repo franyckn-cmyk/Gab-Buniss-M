@@ -23,6 +23,24 @@ import { Business, Province, BusinessCategory } from '../types';
 import { PROVINCES, CATEGORIES } from '../data/gabonData';
 import { calculateDistanceKm, getSectorPinColor, isBusinessOpenNow } from '../utils/geo';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeSafeUrl(value: unknown, fallback: string): string {
+  const raw = String(value ?? '').trim();
+  if (!raw) return fallback;
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {
+    return escapeHtml(raw);
+  }
+  return fallback;
+}
+
 interface InteractiveMapProps {
   businesses: Business[];
   selectedBusiness?: Business | null;
@@ -30,6 +48,7 @@ interface InteractiveMapProps {
   userCoords: { lat: number; lng: number } | null;
   setUserCoords: (coords: { lat: number; lng: number } | null) => void;
   initialProvinceId?: string;
+  initialCategoryId?: string;
 }
 
 export const InteractiveMap: React.FC<InteractiveMapProps> = ({
@@ -38,15 +57,18 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   onSelectBusiness,
   userCoords,
   setUserCoords,
-  initialProvinceId
+  initialProvinceId,
+  initialCategoryId
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const highlightLayerRef = useRef<L.LayerGroup | null>(null);
+  const canvasRendererRef = useRef<L.Canvas | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
 
   const [activeProvince, setActiveProvince] = useState<string>(initialProvinceId || 'all');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategoryId || 'all');
   const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAgencies, setShowAgencies] = useState<boolean>(true);
@@ -54,6 +76,23 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const [geoError, setGeoError] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [mobileViewMode, setMobileViewMode] = useState<'map' | 'list'>('map');
+  const [visibleSidebarCount, setVisibleSidebarCount] = useState<number>(50);
+
+  useEffect(() => {
+    if (initialProvinceId !== undefined) {
+      setActiveProvince(initialProvinceId || 'all');
+    }
+  }, [initialProvinceId]);
+
+  useEffect(() => {
+    if (initialCategoryId !== undefined) {
+      setSelectedCategory(initialCategoryId || 'all');
+    }
+  }, [initialCategoryId]);
+
+  useEffect(() => {
+    setVisibleSidebarCount(50);
+  }, [activeProvince, selectedCategory, verifiedOnly, searchQuery]);
 
   // Filter businesses for map markers
   const filteredBusinesses = businesses.filter(b => {
@@ -126,12 +165,19 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     L.control.zoom({ position: 'topright' }).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
+    const highlightLayer = L.layerGroup().addTo(map);
+    const canvasRenderer = L.canvas({ padding: 0.5 });
     markersLayerRef.current = markersLayer;
+    highlightLayerRef.current = highlightLayer;
+    canvasRendererRef.current = canvasRenderer;
     mapInstanceRef.current = map;
 
     return () => {
       map.remove();
       mapInstanceRef.current = null;
+      markersLayerRef.current = null;
+      highlightLayerRef.current = null;
+      canvasRendererRef.current = null;
     };
   }, []);
 
@@ -162,111 +208,130 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     };
   }, [mobileViewMode, isSidebarOpen]);
 
-  // Update Markers on filteredBusinesses change
+  // Update Markers on filteredBusinesses change (Canvas mode above 150 markers for 60fps performance)
   useEffect(() => {
     const map = mapInstanceRef.current;
     const markersLayer = markersLayerRef.current;
+    const canvasRenderer = canvasRendererRef.current;
     if (!map || !markersLayer) return;
 
     markersLayer.clearLayers();
+    const useCanvasMode = filteredBusinesses.length > 150 && Boolean(canvasRenderer);
 
     filteredBusinesses.forEach(business => {
       const pinColor = getSectorPinColor(business.category);
-      const isSelected = selectedBusiness?.id === business.id;
+      const safeDomId = business.id.replace(/[^a-zA-Z0-9_-]/g, '');
 
-      // Custom SVG Pin Icon
-      const customIcon = L.divIcon({
-        className: 'custom-map-marker',
-        html: `
-          <div style="position: relative; width: 36px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: ${isSelected ? 'scale(1.2)' : 'scale(1)'}; transition: transform 0.2s ease;">
-            <svg viewBox="0 0 36 42" width="36" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 0C8.05887 0 0 8.05887 0 18C0 27.5 18 42 18 42C18 42 36 27.5 36 18C36 8.05887 27.9411 0 18 0Z" fill="${pinColor}"/>
-              <circle cx="18" cy="16" r="10" fill="white"/>
-              <circle cx="18" cy="16" r="6" fill="${pinColor}"/>
-            </svg>
-            ${business.status === 'verified' ? `
-              <div style="position: absolute; top: -2px; right: -2px; background: #009e60; border-radius: 50%; width: 14px; height: 14px; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; font-weight: bold;">
-                ✓
+      const marker: L.Layer & { bindPopup: Function; on: Function; addTo: Function } = useCanvasMode
+        ? L.circleMarker(
+            [business.location.coordinates.lat, business.location.coordinates.lng],
+            {
+              renderer: canvasRenderer!,
+              radius: 7,
+              fillColor: pinColor,
+              color: '#ffffff',
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.92
+            }
+          )
+        : L.marker(
+            [business.location.coordinates.lat, business.location.coordinates.lng],
+            {
+              icon: L.divIcon({
+                className: 'custom-map-marker',
+                html: `
+                  <div style="position: relative; width: 36px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                    <svg viewBox="0 0 36 42" width="36" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 0C8.05887 0 0 8.05887 0 18C0 27.5 18 42 18 42C18 42 36 27.5 36 18C36 8.05887 27.9411 0 18 0Z" fill="${pinColor}"/>
+                      <circle cx="18" cy="16" r="10" fill="white"/>
+                      <circle cx="18" cy="16" r="6" fill="${pinColor}"/>
+                    </svg>
+                    ${business.status === 'verified' ? `
+                      <div style="position: absolute; top: -2px; right: -2px; background: #009e60; border-radius: 50%; width: 14px; height: 14px; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; font-weight: bold;">
+                        ✓
+                      </div>
+                    ` : ''}
+                  </div>
+                `,
+                iconSize: [36, 42],
+                iconAnchor: [18, 42],
+                popupAnchor: [0, -40]
+              })
+            }
+          );
+
+      // Lazy Popup Builder (generates DOM string only when clicked)
+      marker.bindPopup(() => {
+        const openStatus = isBusinessOpenNow(business.details.openingHours);
+        const defaultCover = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400';
+        const coverUrl = sanitizeSafeUrl(business.coverImage, defaultCover);
+        const safeName = escapeHtml(business.name);
+        const safeCity = escapeHtml(business.location.city);
+        const safeSector = escapeHtml(business.subCategory || business.category);
+        const safeDistrict = business.location.district ? `${escapeHtml(business.location.district)}, ` : '';
+        const safeAddress = escapeHtml(business.location.address);
+        const safeStatusText = escapeHtml(openStatus.statusText);
+
+        return `
+          <div class="gbm-popup-surface" style="width: 270px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
+            <div style="position: relative; height: 100px; width: 100%; overflow: hidden; background: #1e293b;">
+              <img src="${coverUrl}" alt="${safeName}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='${defaultCover}'" />
+              <div style="position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">
+                ${safeCity}
               </div>
-            ` : ''}
-          </div>
-        `,
-        iconSize: [36, 42],
-        iconAnchor: [18, 42],
-        popupAnchor: [0, -40]
-      });
-
-      const marker = L.marker(
-        [business.location.coordinates.lat, business.location.coordinates.lng],
-        { icon: customIcon }
-      );
-
-      // Popup Content
-      const openStatus = isBusinessOpenNow(business.details.openingHours);
-      const coverUrl = business.coverImage && business.coverImage.trim()
-        ? business.coverImage
-        : 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400';
-      const popupHtml = `
-        <div class="gbm-popup-surface" style="width: 270px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
-          <div style="position: relative; height: 100px; width: 100%; overflow: hidden; background: #1e293b;">
-            <img src="${coverUrl}" alt="${business.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400'" />
-            <div style="position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">
-              ${business.location.city}
+              ${business.status === 'verified' ? `
+                <div style="position: absolute; top: 8px; right: 8px; background: #009e60; color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: flex; align-items: center; gap: 3px;">
+                  Vérifié
+                </div>
+              ` : ''}
             </div>
-            ${business.status === 'verified' ? `
-              <div style="position: absolute; top: 8px; right: 8px; background: #009e60; color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: flex; align-items: center; gap: 3px;">
-                Vérifié
+            <div style="padding: 12px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                <span style="font-size: 11px; font-weight: 600; color: ${pinColor}; text-transform: uppercase;">
+                  ${safeSector}
+                </span>
+                <div style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #f59e0b;">
+                  ★ ${business.rating} <span class="gbm-popup-muted" style="font-size: 10px; font-weight: normal;">(${business.reviewsCount})</span>
+                </div>
               </div>
-            ` : ''}
-          </div>
-          <div style="padding: 12px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-              <span style="font-size: 11px; font-weight: 600; color: ${pinColor}; text-transform: uppercase;">
-                ${business.subCategory || business.category}
-              </span>
-              <div style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #f59e0b;">
-                ★ ${business.rating} <span class="gbm-popup-muted" style="font-size: 10px; font-weight: normal;">(${business.reviewsCount})</span>
+              <h4 class="gbm-popup-title" style="font-size: 14px; font-weight: 700; margin: 0 0 4px 0; line-height: 1.2;">
+                ${safeName}
+              </h4>
+              <p class="gbm-popup-muted" style="font-size: 11px; margin: 0 0 8px 0; line-height: 1.3;">
+                📍 ${safeDistrict}${safeAddress}
+              </p>
+              <div style="font-size: 11px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: ${openStatus.isOpen ? '#10b981' : '#ef4444'};"></span>
+                <span style="color: ${openStatus.isOpen ? '#10b981' : '#ef4444'}; font-weight: 600;">
+                  ${safeStatusText}
+                </span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button 
+                  id="popup-btn-view-${safeDomId}"
+                  style="background: #009e60; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: background 0.15s;"
+                >
+                  Voir la fiche
+                </button>
+                <a 
+                  href="https://www.google.com/maps/dir/?api=1&destination=${business.location.coordinates.lat},${business.location.coordinates.lng}"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="gbm-popup-route-btn"
+                  style="text-decoration: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px;"
+                >
+                  Itinéraire
+                </a>
               </div>
             </div>
-            <h4 class="gbm-popup-title" style="font-size: 14px; font-weight: 700; margin: 0 0 4px 0; line-height: 1.2;">
-              ${business.name}
-            </h4>
-            <p class="gbm-popup-muted" style="font-size: 11px; margin: 0 0 8px 0; line-height: 1.3;">
-              📍 ${business.location.district ? business.location.district + ', ' : ''}${business.location.address}
-            </p>
-            <div style="font-size: 11px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: ${openStatus.isOpen ? '#10b981' : '#ef4444'};"></span>
-              <span style="color: ${openStatus.isOpen ? '#10b981' : '#ef4444'}; font-weight: 600;">
-                ${openStatus.statusText}
-              </span>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-              <button 
-                id="popup-btn-view-${business.id}"
-                style="background: #009e60; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: background 0.15s;"
-              >
-                Voir la fiche
-              </button>
-              <a 
-                href="https://www.google.com/maps/dir/?api=1&destination=${business.location.coordinates.lat},${business.location.coordinates.lng}"
-                target="_blank"
-                rel="noreferrer"
-                class="gbm-popup-route-btn"
-                style="text-decoration: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px;"
-              >
-                Itinéraire
-              </a>
-            </div>
           </div>
-        </div>
-      `;
+        `;
+      }, { maxWidth: 280, closeButton: true });
 
-      marker.bindPopup(popupHtml, { maxWidth: 280, closeButton: true });
-
-      // When popup opens, attach click event to "Voir la fiche"
       marker.on('popupopen', () => {
         setTimeout(() => {
-          const btn = document.getElementById(`popup-btn-view-${business.id}`);
+          const btn = document.getElementById(`popup-btn-view-${safeDomId}`);
           if (btn) {
             btn.onclick = () => {
               onSelectBusiness(business);
@@ -280,10 +345,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       // Render Agency / Branch Markers if enabled
       if (showAgencies && business.branches && business.branches.length > 0) {
         business.branches.forEach(branch => {
-          // Check province filter
           if (activeProvince !== 'all' && branch.location.provinceCode !== activeProvince) return;
 
-          // Check search query
           if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase();
             const matchBranch = branch.name.toLowerCase().includes(q) ||
@@ -293,84 +356,105 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             if (!matchBranch) return;
           }
 
-          // Branch pin icon (with an agency badge)
-          const branchIcon = L.divIcon({
-            className: 'custom-map-branch-marker',
-            html: `
-              <div style="position: relative; width: 32px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                <svg viewBox="0 0 36 42" width="32" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M18 0C8.05887 0 0 8.05887 0 18C0 27.5 18 42 18 42C18 42 36 27.5 36 18C36 8.05887 27.9411 0 18 0Z" fill="#1e293b"/>
-                  <circle cx="18" cy="16" r="10" fill="white"/>
-                  <circle cx="18" cy="16" r="6" fill="${pinColor}"/>
-                </svg>
-                <div style="position: absolute; top: -3px; right: -3px; background: #2563eb; border-radius: 50%; width: 15px; height: 15px; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; font-weight: 800;" title="Agence locale">
-                  AG
-                </div>
-              </div>
-            `,
-            iconSize: [32, 38],
-            iconAnchor: [16, 38],
-            popupAnchor: [0, -36]
-          });
+          const safeBranchDomId = branch.id.replace(/[^a-zA-Z0-9_-]/g, '');
 
-          const branchMarker = L.marker(
-            [branch.location.coordinates.lat, branch.location.coordinates.lng],
-            { icon: branchIcon }
-          );
+          const branchMarker: L.Layer & { bindPopup: Function; on: Function; addTo: Function } = useCanvasMode
+            ? L.circleMarker(
+                [branch.location.coordinates.lat, branch.location.coordinates.lng],
+                {
+                  renderer: canvasRenderer!,
+                  radius: 5,
+                  fillColor: '#2563eb',
+                  color: '#ffffff',
+                  weight: 1.5,
+                  opacity: 1,
+                  fillOpacity: 0.9
+                }
+              )
+            : L.marker(
+                [branch.location.coordinates.lat, branch.location.coordinates.lng],
+                {
+                  icon: L.divIcon({
+                    className: 'custom-map-branch-marker',
+                    html: `
+                      <div style="position: relative; width: 32px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <svg viewBox="0 0 36 42" width="32" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M18 0C8.05887 0 0 8.05887 0 18C0 27.5 18 42 18 42C18 42 36 27.5 36 18C36 8.05887 27.9411 0 18 0Z" fill="#1e293b"/>
+                          <circle cx="18" cy="16" r="10" fill="white"/>
+                          <circle cx="18" cy="16" r="6" fill="${pinColor}"/>
+                        </svg>
+                        <div style="position: absolute; top: -3px; right: -3px; background: #2563eb; border-radius: 50%; width: 15px; height: 15px; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; font-weight: 800;" title="Agence locale">
+                          AG
+                        </div>
+                      </div>
+                    `,
+                    iconSize: [32, 38],
+                    iconAnchor: [16, 38],
+                    popupAnchor: [0, -36]
+                  })
+                }
+              );
 
-          const branchPopupHtml = `
-            <div style="width: 270px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
-              <div style="background: #0f172a; padding: 10px 12px; color: white; border-radius: 8px 8px 0 0;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
-                  <span style="font-size: 10px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">
-                    Agence locale
-                  </span>
-                  <span style="font-size: 9px; font-weight: 700; background: ${branch.gpsPrecision === 'exact' ? '#059669' : '#d97706'}; color: white; padding: 1px 5px; border-radius: 4px;">
-                    ${branch.gpsPrecision === 'exact' ? 'GPS Exact' : 'GPS Approx'}
-                  </span>
+          branchMarker.bindPopup(() => {
+            const safeBranchName = escapeHtml(branch.name);
+            const safeParentName = escapeHtml(business.name);
+            const safeBrDistrict = branch.location.district ? `${escapeHtml(branch.location.district)}, ` : '';
+            const safeBrAddress = escapeHtml(branch.location.address);
+            const safeBrCity = escapeHtml(branch.location.city);
+            const safeBrPhone = branch.contact?.phone ? escapeHtml(branch.contact.phone) : '';
+
+            return `
+              <div style="width: 270px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
+                <div style="background: #0f172a; padding: 10px 12px; color: white; border-radius: 8px 8px 0 0;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+                    <span style="font-size: 10px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">
+                      Agence locale
+                    </span>
+                    <span style="font-size: 9px; font-weight: 700; background: ${branch.gpsPrecision === 'exact' ? '#059669' : '#d97706'}; color: white; padding: 1px 5px; border-radius: 4px;">
+                      ${branch.gpsPrecision === 'exact' ? 'GPS Exact' : 'GPS Approx'}
+                    </span>
+                  </div>
+                  <div style="font-size: 13px; font-weight: 800; color: white; line-height: 1.2;">
+                    ${safeBranchName}
+                  </div>
+                  <div style="font-size: 10px; color: #94a3b8;">
+                    Rattachée à : ${safeParentName}
+                  </div>
                 </div>
-                <div style="font-size: 13px; font-weight: 800; color: white; line-height: 1.2;">
-                  ${branch.name}
-                </div>
-                <div style="font-size: 10px; color: #94a3b8;">
-                  Rattachée à : ${business.name}
-                </div>
-              </div>
-              <div class="gbm-popup-surface" style="padding: 12px; border-radius: 0 0 8px 8px;">
-                <p class="gbm-popup-muted" style="font-size: 11px; margin: 0 0 6px 0; line-height: 1.3;">
-                  📍 ${branch.location.district ? branch.location.district + ', ' : ''}${branch.location.address}, <strong>${branch.location.city}</strong>
-                </p>
-                ${branch.contact?.phone ? `
-                  <p style="font-size: 11px; color: #38bdf8; margin: 0 0 8px 0; font-weight: 600;">
-                    📞 ${branch.contact.phone}
+                <div class="gbm-popup-surface" style="padding: 12px; border-radius: 0 0 8px 8px;">
+                  <p class="gbm-popup-muted" style="font-size: 11px; margin: 0 0 6px 0; line-height: 1.3;">
+                    📍 ${safeBrDistrict}${safeBrAddress}, <strong>${safeBrCity}</strong>
                   </p>
-                ` : ''}
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                  <button 
-                    id="popup-btn-branch-view-${branch.id}"
-                    style="background: #009e60; color: white; border: none; border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;"
-                  >
-                    Fiche société
-                  </button>
-                  <a 
-                    href="https://www.google.com/maps/dir/?api=1&destination=${branch.location.coordinates.lat},${branch.location.coordinates.lng}"
-                    target="_blank"
-                    rel="noreferrer"
-                    class="gbm-popup-route-btn"
-                    style="text-decoration: none; border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 3px;"
-                  >
-                    Itinéraire
-                  </a>
+                  ${safeBrPhone ? `
+                    <p style="font-size: 11px; color: #38bdf8; margin: 0 0 8px 0; font-weight: 600;">
+                      📞 ${safeBrPhone}
+                    </p>
+                  ` : ''}
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button 
+                      id="popup-btn-branch-view-${safeBranchDomId}"
+                      style="background: #009e60; color: white; border: none; border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;"
+                    >
+                      Fiche société
+                    </button>
+                    <a 
+                      href="https://www.google.com/maps/dir/?api=1&destination=${branch.location.coordinates.lat},${branch.location.coordinates.lng}"
+                      target="_blank"
+                      rel="noreferrer"
+                      class="gbm-popup-route-btn"
+                      style="text-decoration: none; border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 3px;"
+                    >
+                      Itinéraire
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-          `;
-
-          branchMarker.bindPopup(branchPopupHtml, { maxWidth: 280, closeButton: true });
+            `;
+          }, { maxWidth: 280, closeButton: true });
 
           branchMarker.on('popupopen', () => {
             setTimeout(() => {
-              const btn = document.getElementById(`popup-btn-branch-view-${branch.id}`);
+              const btn = document.getElementById(`popup-btn-branch-view-${safeBranchDomId}`);
               if (btn) {
                 btn.onclick = () => {
                   onSelectBusiness(business);
@@ -383,7 +467,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         });
       }
     });
-  }, [filteredBusinesses, selectedBusiness, onSelectBusiness, showAgencies, activeProvince, searchQuery]);
+  }, [filteredBusinesses, onSelectBusiness, showAgencies, activeProvince, searchQuery]);
 
   // Fly to province when activeProvince changes
   const handleSelectProvince = (provId: string) => {
@@ -403,10 +487,37 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     }
   };
 
-  // Fly to selected business
+  // Highlight & fly to selected business without rebuilding all markers
   useEffect(() => {
-    if (!selectedBusiness || !mapInstanceRef.current) return;
-    mapInstanceRef.current.flyTo(
+    const map = mapInstanceRef.current;
+    const highlightLayer = highlightLayerRef.current;
+    if (!map || !highlightLayer) return;
+
+    highlightLayer.clearLayers();
+    if (!selectedBusiness) return;
+
+    const pinColor = getSectorPinColor(selectedBusiness.category);
+    const highlightIcon = L.divIcon({
+      className: 'custom-map-marker-selected',
+      html: `
+        <div style="position: relative; width: 42px; height: 48px; display: flex; align-items: center; justify-content: center; transform: scale(1.15);">
+          <svg viewBox="0 0 36 42" width="36" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 0C8.05887 0 0 8.05887 0 18C0 27.5 18 42 18 42C18 42 36 27.5 36 18C36 8.05887 27.9411 0 18 0Z" fill="${pinColor}"/>
+            <circle cx="18" cy="16" r="10" fill="white"/>
+            <circle cx="18" cy="16" r="6" fill="${pinColor}"/>
+          </svg>
+        </div>
+      `,
+      iconSize: [42, 48],
+      iconAnchor: [21, 48]
+    });
+
+    L.marker(
+      [selectedBusiness.location.coordinates.lat, selectedBusiness.location.coordinates.lng],
+      { icon: highlightIcon, interactive: false, zIndexOffset: 1000 }
+    ).addTo(highlightLayer);
+
+    map.flyTo(
       [selectedBusiness.location.coordinates.lat, selectedBusiness.location.coordinates.lng],
       14,
       { duration: 1.2 }
@@ -752,84 +863,97 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 </div>
               </div>
             ) : (
-              businessesWithDistance.map(b => {
-                const pinColor = getSectorPinColor(b.category);
-                const isSelected = selectedBusiness?.id === b.id;
-                const openStatus = isBusinessOpenNow(b.details.openingHours);
+              <>
+                {businessesWithDistance.slice(0, visibleSidebarCount).map(b => {
+                  const pinColor = getSectorPinColor(b.category);
+                  const isSelected = selectedBusiness?.id === b.id;
+                  const openStatus = isBusinessOpenNow(b.details.openingHours);
 
-                return (
-                  <div
-                    key={b.id}
-                    onClick={() => onSelectBusiness(b)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/40 shadow-xs'
-                        : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/70 dark:hover:bg-slate-800/60 bg-white dark:bg-slate-900'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      {(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) ? (
-                        <img
-                          src={(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) || ''}
-                          alt={b.name}
-                          className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800"
-                          onError={(e: any) => {
-                            e.target.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=100';
-                          }}
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
-                          {(b.name || 'G').slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <span 
-                            className="text-[10px] font-bold uppercase truncate"
-                            style={{ color: pinColor }}
-                          >
-                            {b.subCategory || b.category}
-                          </span>
-                          <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">
-                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                            <span>{b.rating}</span>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">({b.reviewsCount})</span>
+                  return (
+                    <div
+                      key={b.id}
+                      onClick={() => onSelectBusiness(b)}
+                      className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/40 shadow-xs'
+                          : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/70 dark:hover:bg-slate-800/60 bg-white dark:bg-slate-900'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        {(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) ? (
+                          <img
+                            src={(b.logo && b.logo.trim()) || (b.coverImage && b.coverImage.trim()) || ''}
+                            alt={b.name}
+                            className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800"
+                            onError={(e: any) => {
+                              e.target.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=100';
+                            }}
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
+                            {(b.name || 'G').slice(0, 2).toUpperCase()}
                           </div>
-                        </div>
+                        )}
 
-                        <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
-                          {b.name}
-                          {b.status === 'verified' && (
-                            <span title="Vérifié">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1 mb-0.5">
+                            <span 
+                              className="text-[10px] font-bold uppercase truncate"
+                              style={{ color: pinColor }}
+                            >
+                              {b.subCategory || b.category}
                             </span>
-                          )}
-                        </h4>
-
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          📍 {b.location.city} • {b.location.district || b.location.province}
-                        </p>
-
-                        <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`w-1.5 h-1.5 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                            <span className={openStatus.isOpen ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}>
-                              {openStatus.statusText}
-                            </span>
+                            <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">
+                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                              <span>{b.rating}</span>
+                              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">({b.reviewsCount})</span>
+                            </div>
                           </div>
 
-                          {b.distance !== undefined && b.distance !== null && (
-                            <span className="font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded">
-                              à {b.distance} km
-                            </span>
-                          )}
+                          <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate flex items-center gap-1">
+                            {b.name}
+                            {b.status === 'verified' && (
+                              <span title="Vérifié">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              </span>
+                            )}
+                          </h4>
+
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            📍 {b.location.city} • {b.location.district || b.location.province}
+                          </p>
+
+                          <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px]">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`w-1.5 h-1.5 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                              <span className={openStatus.isOpen ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}>
+                                {openStatus.statusText}
+                              </span>
+                            </div>
+
+                            {b.distance !== undefined && b.distance !== null && (
+                              <span className="font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded">
+                                à {b.distance} km
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
+                  );
+                })}
+                {businessesWithDistance.length > visibleSidebarCount && (
+                  <div className="p-2 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleSidebarCount(prev => prev + 50)}
+                      className="w-full min-h-[44px] md:min-h-0 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                    >
+                      Afficher 50 de plus ({businessesWithDistance.length - visibleSidebarCount} restante(s))
+                    </button>
                   </div>
-                );
-              })
+                )}
+              </>
             )}
           </div>
         </aside>

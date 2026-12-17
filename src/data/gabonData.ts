@@ -1,4 +1,6 @@
 import type { Province, CategoryInfo, Business, Promotion, Review, AgentContribution, UserAccount } from '../types/index.ts';
+import { hydrateCompactCsvDirectory } from '../utils/businessCsvImport.ts';
+import { IMPORTED_CSV_RECORDS } from './importedDirectory.ts';
 
 export const PROVINCES: Province[] = [
   {
@@ -1532,6 +1534,14 @@ export const INITIAL_BUSINESSES: Business[] = [
     claimed: true
   }
 ];
+
+// Hydrater et intégrer les 1 003 entreprises issues de l'annuaire CSV officiel du Gabon
+const hydratedDirectoryBusinesses = hydrateCompactCsvDirectory(
+  IMPORTED_CSV_RECORDS,
+  INITIAL_BUSINESSES.map(b => b.slug),
+  INITIAL_BUSINESSES.map(b => b.id)
+);
+INITIAL_BUSINESSES.push(...hydratedDirectoryBusinesses);
 
 // Synchroniser automatiquement agencies et branches pour garantir l'interopérabilité
 INITIAL_BUSINESSES.forEach(b => {

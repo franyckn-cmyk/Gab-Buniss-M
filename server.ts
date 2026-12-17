@@ -57,6 +57,8 @@ import {
   dbCreateClaimRequest,
   dbGetClaimRequests,
   dbReviewClaimRequest,
+  dbImportBusinesses,
+  ensureImportedCsvDirectorySeeded,
   ValidationError,
   ForbiddenError,
   ConflictError,
@@ -71,6 +73,7 @@ import {
   mapBootstrapErrorToHttpStatus
 } from './src/server/bootstrapAdmin.ts';
 import { INITIAL_BUSINESSES } from './src/data/gabonData.ts';
+import { IMPORTED_CSV_RECORDS } from './src/data/importedDirectory.ts';
 
 dotenv.config();
 
@@ -1670,6 +1673,63 @@ app.put('/api/admin/settings', requireAdmin, async (req: Request, res: Response)
   }
 });
 
+// POST /api/admin/businesses/import (requireAdmin)
+app.post('/api/admin/businesses/import', requireAdmin, async (req: Request, res: Response) => {
+  const admin = (req as any).user as ServerUser;
+  const { csvText, rows, useBundledDirectory, defaultStatus } = req.body || {};
+
+  try {
+    const effectiveRows = useBundledDirectory
+      ? IMPORTED_CSV_RECORDS.map(r => ({
+          name: r.n,
+          category: r.c,
+          subcategory: r.sc,
+          city: r.ct,
+          phone: r.p,
+          email: r.e,
+          website: r.w,
+          bp_address: r.a
+        }))
+      : Array.isArray(rows)
+      ? rows
+      : undefined;
+
+    const result = await dbImportBusinesses(
+      {
+        csvText: typeof csvText === 'string' ? csvText : undefined,
+        rows: effectiveRows,
+        defaultStatus
+      },
+      admin
+    );
+
+    await logAdminAction(
+      admin,
+      'create_business',
+      'platform',
+      'bulk-csv-import',
+      `Import CSV (${result.importedCount} ajoutées)`,
+      `Importation en masse : ${result.importedCount} entreprise(s) ajoutée(s), ${result.skippedCount} doublon(s) ignoré(s), ${result.agenciesCreated} agence(s) rattachée(s).`
+    );
+
+    res.status(201).json({
+      success: true,
+      ...result
+    });
+  } catch (error: any) {
+    if (error instanceof ValidationError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    if (error instanceof ForbiddenError) {
+      res.status(403).json({ error: error.message });
+      return;
+    }
+    const status = error instanceof DatabaseError && error.statusCode ? error.statusCode : 500;
+    res.status(status).json({ error: sanitizeDbErrorMessage(error) });
+  }
+});
+
 // POST AI Assistant query grounded in real database
 app.post('/api/ai-assistant', async (req: Request, res: Response) => {
   try {
@@ -1690,10 +1750,33 @@ app.post('/api/ai-assistant', async (req: Request, res: Response) => {
       businesses = filterBusinesses(INITIAL_BUSINESSES, { verifiedOnly: true });
     }
     console.log('[AI] Businesses count:', businesses.length);
-    const businessesContext = businesses.map(b => ({
+    const queryTokens = message
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .split(/[^a-z0-9]+/)
+      .filter(t => t.length >= 2);
+
+    const scoredBusinesses = businesses
+      .map(b => {
+        const haystack = `${b.name} ${b.category} ${b.subCategory || ''} ${b.location.city} ${b.location.province} ${b.location.district} ${b.details.services.join(' ')} ${b.description}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        let score = b.featured ? 1 : 0;
+        for (const tok of queryTokens) {
+          if (haystack.includes(tok)) score += 3;
+        }
+        return { b, score };
+      })
+      .sort((a, b) => b.score - a.score || b.b.rating - a.b.rating)
+      .slice(0, 60)
+      .map(item => item.b);
+
+    const businessesContext = scoredBusinesses.map(b => ({
       id: b.id,
       nom: b.name,
-      secteur: b.category,
+      secteur: b.subCategory ? `${b.category} (${b.subCategory})` : b.category,
       province: b.location.province,
       ville: b.location.city,
       quartier: b.location.district,
@@ -1702,7 +1785,7 @@ app.post('/api/ai-assistant', async (req: Request, res: Response) => {
       telephone: b.contact.phone,
       whatsapp: b.contact.whatsapp,
       services: b.details.services.join(', '),
-      description: b.description,
+      description: b.description.slice(0, 220),
       coordonnees: b.location.coordinates
     }));
 
@@ -1710,14 +1793,14 @@ app.post('/api/ai-assistant', async (req: Request, res: Response) => {
 Mission : Aider les citoyens, touristes, professionnels et investisseurs à trouver avec exactitude des entreprises au Gabon.
 
 RÈGLES STRICTES :
-1. Tu dois UNIQUEMENT t'appuyer sur la base de données réelle fournie ci-dessous pour recommander des entreprises et donner des coordonnées ou des localisations.
+1. Tu dois UNIQUEMENT t'appuyer sur l'extrait pertinent de la base de données réelle fourni ci-dessous (${businesses.length} entreprises au total dans l'annuaire national) pour recommander des entreprises et donner des coordonnées ou des localisations.
 2. NE JAMAIS inventer une entreprise imaginaire, ni un faux numéro de téléphone. Si aucune entreprise de la base ne correspond exactement, explique cordialement que la plateforme s'enrichit continuellement et propose les alternatives les plus proches.
 3. Sois chaleureux, professionnel, précis, fier des atouts du Gabon (9 provinces : Estuaire, Haut-Ogooué, Moyen-Ogooué, Ngounié, Nyanga, Ogooué-Ivindo, Ogooué-Lolo, Ogooué-Maritime, Woleu-Ntem).
 4. Quand tu recommandes une entreprise de la base, mentionne son nom exact, sa ville, son quartier, ses coordonnées de contact, et mentionne que l'utilisateur peut la visualiser directement sur la carte interactive.
 5. Inclus à la fin de ta réponse un bloc JSON sous la balise [MATCHED_BUSINESS_IDS: ["id1", "id2"]] listant les IDs exacts des entreprises mentionnées pour que l'interface puisse afficher les boutons d'accès rapide.
 
-BASE DE DONNÉES DES ENTREPRISES ENREGISTRÉES AU GABON :
-${JSON.stringify(businessesContext, null, 2)}
+EXTRAIT DES ENTREPRISES CORRESPONDANTES ENREGISTRÉES AU GABON :
+${JSON.stringify(businessesContext)}
 `;
 
     const aiClient = getGeminiClient();
@@ -1860,6 +1943,9 @@ async function startServer() {
 
   httpServer.listen(PORT, HOST, () => {
     console.log(`🇬🇦 Gabon Business Map server running on http://${HOST}:${PORT}`);
+    if (isServerSupabaseConfigured()) {
+      ensureImportedCsvDirectorySeeded().catch(() => {});
+    }
   });
 }
 

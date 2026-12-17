@@ -40,9 +40,12 @@ import {
   PauseCircle,
   Sliders,
   ChevronRight,
+  ChevronLeft,
   Navigation,
   Lock,
-  ClipboardCheck
+  ClipboardCheck,
+  Upload,
+  CheckCheck
 } from 'lucide-react';
 import { 
   Business, 
@@ -62,6 +65,7 @@ import { PROVINCES, CATEGORIES } from '../data/gabonData';
 import { formatGabonPhone, formatGpsCoordinates } from '../utils/geo';
 import { uploadOrProcessImage } from '../utils/imageUpload';
 import { isSuperAdminUser } from '../utils/rbac';
+import { parseCsvText, type CsvBusinessRowInput } from '../utils/businessCsvImport';
 import { GpsLocationPicker } from './GpsLocationPicker';
 
 interface AdminDashboardProps {
@@ -117,11 +121,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     | 'settings'
   >('overview');
 
-  // Business filters
+  // Business filters & pagination
   const [search, setSearch] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [bizPage, setBizPage] = useState(1);
+  const [agencyPage, setAgencyPage] = useState(1);
+  const [mediaPage, setMediaPage] = useState(1);
+  const [mediaSearch, setMediaSearch] = useState('');
 
   // Audit Logs State
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
@@ -156,6 +164,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [editingBusiness, setEditingBusiness] = useState<Business | null>(null);
   const [editingAgency, setEditingAgency] = useState<{ bizId: string; agency: Agency } | null>(null);
   const [mediaModalBiz, setMediaModalBiz] = useState<Business | null>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const showNotice = (msg: string, type: 'success' | 'error' = 'success') => {
@@ -425,6 +434,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const pendingReportsCount = reports.filter(r => r.status === 'pending').length;
   const pendingClaimRequestsCount = claimRequests.filter(c => c.status === 'pending').length;
 
+  // Pagination helpers for large directories (1000+ records)
+  useEffect(() => {
+    setBizPage(1);
+  }, [search, selectedProvince, selectedCategory, selectedStatus]);
+
+  useEffect(() => {
+    setMediaPage(1);
+  }, [mediaSearch]);
+
+  const BIZ_PAGE_SIZE = 25;
+  const bizTotalPages = Math.max(1, Math.ceil(filtered.length / BIZ_PAGE_SIZE));
+  const safeBizPage = Math.min(bizPage, bizTotalPages);
+  const paginatedBusinesses = filtered.slice((safeBizPage - 1) * BIZ_PAGE_SIZE, safeBizPage * BIZ_PAGE_SIZE);
+
   // Extract all agencies across all businesses
   const allAgenciesList: { biz: Business; agency: Agency }[] = [];
   businesses.forEach(b => {
@@ -434,6 +457,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       });
     }
   });
+
+  const AGENCY_PAGE_SIZE = 25;
+  const agencyTotalPages = Math.max(1, Math.ceil(allAgenciesList.length / AGENCY_PAGE_SIZE));
+  const safeAgencyPage = Math.min(agencyPage, agencyTotalPages);
+  const paginatedAgencies = allAgenciesList.slice((safeAgencyPage - 1) * AGENCY_PAGE_SIZE, safeAgencyPage * AGENCY_PAGE_SIZE);
+
+  const mediaFilteredBusinesses = mediaSearch.trim()
+    ? businesses.filter(b => {
+        const q = mediaSearch.toLowerCase();
+        return b.name.toLowerCase().includes(q) || b.location.city.toLowerCase().includes(q);
+      })
+    : businesses;
+  const MEDIA_PAGE_SIZE = 18;
+  const mediaTotalPages = Math.max(1, Math.ceil(mediaFilteredBusinesses.length / MEDIA_PAGE_SIZE));
+  const safeMediaPage = Math.min(mediaPage, mediaTotalPages);
+  const paginatedMediaBusinesses = mediaFilteredBusinesses.slice((safeMediaPage - 1) * MEDIA_PAGE_SIZE, safeMediaPage * MEDIA_PAGE_SIZE);
 
   // Export to CSV
   const handleExportCSV = () => {
@@ -549,6 +588,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap w-full md:w-auto shrink-0">
+          <button
+            onClick={() => setIsImportModalOpen(true)}
+            className="flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] md:min-h-0 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 border border-indigo-500 rounded-xl transition-all shadow-sm cursor-pointer"
+            title="Importer des entreprises en masse depuis un fichier CSV"
+          >
+            <Upload className="w-4 h-4" />
+            <span>Importer CSV</span>
+          </button>
+
           <button
             onClick={handleExportCSV}
             className="flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] md:min-h-0 text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all shadow-sm cursor-pointer"
@@ -1001,14 +1049,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {filtered.length === 0 ? (
+                  {paginatedBusinesses.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500 font-medium">
                         Aucune entreprise ne correspond aux critères de recherche.
                       </td>
                     </tr>
                   ) : (
-                    filtered.map(b => (
+                    paginatedBusinesses.map(b => (
                       <tr key={b.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                         {/* Company Logo & Name */}
                         <td className="py-3.5 px-4">
@@ -1187,6 +1235,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </tbody>
               </table>
             </div>
+
+            {filtered.length > BIZ_PAGE_SIZE && (
+              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Affichage {(safeBizPage - 1) * BIZ_PAGE_SIZE + 1}–{Math.min(safeBizPage * BIZ_PAGE_SIZE, filtered.length)} sur <strong className="text-slate-800 dark:text-slate-200">{filtered.length}</strong> entreprises
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeBizPage <= 1}
+                    onClick={() => setBizPage(p => Math.max(1, p - 1))}
+                    className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Précédent</span>
+                  </button>
+                  <span className="px-2.5 font-mono font-bold text-slate-700 dark:text-slate-200">
+                    {safeBizPage} / {bizTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeBizPage >= bizTotalPages}
+                    onClick={() => setBizPage(p => Math.min(bizTotalPages, p + 1))}
+                    className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Suivant</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1227,7 +1306,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {allAgenciesList.map(({ biz, agency }) => (
+                  {paginatedAgencies.map(({ biz, agency }) => (
                     <tr key={agency.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-900 dark:text-white">
@@ -1288,6 +1367,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </tbody>
               </table>
             </div>
+
+            {allAgenciesList.length > AGENCY_PAGE_SIZE && (
+              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Affichage {(safeAgencyPage - 1) * AGENCY_PAGE_SIZE + 1}–{Math.min(safeAgencyPage * AGENCY_PAGE_SIZE, allAgenciesList.length)} sur <strong className="text-slate-800 dark:text-slate-200">{allAgenciesList.length}</strong> agences
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeAgencyPage <= 1}
+                    onClick={() => setAgencyPage(p => Math.max(1, p - 1))}
+                    className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Précédent</span>
+                  </button>
+                  <span className="px-2.5 font-mono font-bold text-slate-700 dark:text-slate-200">
+                    {safeAgencyPage} / {agencyTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeAgencyPage >= agencyTotalPages}
+                    onClick={() => setAgencyPage(p => Math.min(agencyTotalPages, p + 1))}
+                    className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Suivant</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1390,7 +1500,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
          ========================================================================= */}
       {activeTab === 'media' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Audit des Médias & Photos Publiées
@@ -1399,13 +1509,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 Inspectez, remplacez ou supprimez les logos et photos non conformes ou de mauvaise résolution.
               </p>
             </div>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-              {businesses.length} entreprises auditées
-            </span>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={mediaSearch}
+                  onChange={e => setMediaSearch(e.target.value)}
+                  placeholder="Filtrer par entreprise..."
+                  className="w-full sm:w-56 pl-9 pr-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl text-center">
+                {mediaFilteredBusinesses.length} entreprise(s)
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {businesses.map(b => (
+            {paginatedMediaBusinesses.map(b => (
               <div key={b.id} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
                 <div>
                   <div className="relative h-36 bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -1473,6 +1595,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             ))}
           </div>
+
+          {mediaFilteredBusinesses.length > MEDIA_PAGE_SIZE && (
+            <div className="bg-white dark:bg-slate-900 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <span className="text-slate-500 dark:text-slate-400 font-medium">
+                Page {safeMediaPage} / {mediaTotalPages} ({mediaFilteredBusinesses.length} fiches)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safeMediaPage <= 1}
+                  onClick={() => setMediaPage(p => Math.max(1, p - 1))}
+                  className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Précédent</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={safeMediaPage >= mediaTotalPages}
+                  onClick={() => setMediaPage(p => Math.min(mediaTotalPages, p + 1))}
+                  className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
+                >
+                  <span>Suivant</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -2484,6 +2634,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             showNotice('Images de l’entreprise enregistrées dans Supabase Storage.');
             fetchAuditLogs();
             setMediaModalBiz(null);
+          }}
+        />
+      )}
+
+      {/* =========================================================================
+          MODAL 4: IMPORTATION EN MASSE CSV (ANNUAIRE GABON)
+         ========================================================================= */}
+      {isImportModalOpen && (
+        <CsvImportModal
+          authToken={authToken}
+          onClose={() => setIsImportModalOpen(false)}
+          onImportCompleted={async (summary) => {
+            showNotice(
+              `Importation terminée : ${summary.importedCount} ajoutée(s), ${summary.skippedCount} doublon(s) ignoré(s).`
+            );
+            await onRefreshBusinesses?.();
+            fetchAuditLogs();
           }}
         />
       )}
@@ -3553,6 +3720,287 @@ const MediaReplaceModal: React.FC<MediaReplaceModalProps> = ({
             className="px-5 py-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md cursor-pointer transition-colors"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer les Modifications'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------
+   SUBCOMPONENT: CsvImportModal
+------------------------------------------------------------------------- */
+interface CsvImportSummary {
+  importedCount: number;
+  skippedCount: number;
+  errorCount: number;
+  totalProcessed: number;
+  agenciesCreated: number;
+  errors?: string[];
+}
+
+interface CsvImportModalProps {
+  authToken?: string | null;
+  onClose: () => void;
+  onImportCompleted: (summary: CsvImportSummary) => Promise<void> | void;
+}
+
+const CsvImportModal: React.FC<CsvImportModalProps> = ({
+  authToken,
+  onClose,
+  onImportCompleted
+}) => {
+  const [defaultStatus, setDefaultStatus] = useState<'verified' | 'pending'>('verified');
+  const [selectedFileName, setSelectedFileName] = useState<string>('');
+  const [csvText, setCsvText] = useState<string>('');
+  const [parsedPreview, setParsedPreview] = useState<CsvBusinessRowInput[]>([]);
+  const [importing, setImporting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resultSummary, setResultSummary] = useState<CsvImportSummary | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setErrorMsg(null);
+    setResultSummary(null);
+
+    try {
+      const text = await file.text();
+      const rows = parseCsvText(text);
+      if (rows.length === 0) {
+        setErrorMsg("Aucune entreprise valide détectée dans ce fichier CSV (colonne 'name' ou 'nom' requise).");
+        setSelectedFileName('');
+        setCsvText('');
+        setParsedPreview([]);
+        return;
+      }
+      setSelectedFileName(file.name);
+      setCsvText(text);
+      setParsedPreview(rows);
+    } catch {
+      setErrorMsg('Impossible de lire le fichier CSV sélectionné.');
+    }
+  };
+
+  const runImport = async (mode: 'bundled' | 'custom') => {
+    if (importing) return;
+    if (mode === 'custom' && !csvText.trim()) {
+      setErrorMsg('Veuillez sélectionner un fichier CSV valide.');
+      return;
+    }
+
+    try {
+      setImporting(true);
+      setErrorMsg(null);
+      setResultSummary(null);
+
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
+      const res = await fetch('/api/admin/businesses/import', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(
+          mode === 'bundled'
+            ? { useBundledDirectory: true, defaultStatus }
+            : { csvText, defaultStatus }
+        )
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(payload.error || 'Échec de l’importation CSV.');
+        return;
+      }
+
+      const summary: CsvImportSummary = {
+        importedCount: Number(payload.importedCount || 0),
+        skippedCount: Number(payload.skippedCount || 0),
+        errorCount: Number(payload.errorCount || 0),
+        totalProcessed: Number(payload.totalProcessed || 0),
+        agenciesCreated: Number(payload.agenciesCreated || 0),
+        errors: Array.isArray(payload.errors) ? payload.errors : []
+      };
+
+      setResultSummary(summary);
+      await onImportCompleted(summary);
+    } catch {
+      setErrorMsg('Erreur réseau lors de l’importation en masse.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2.5 md:p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[95vw] md:max-w-2xl p-4 md:p-8 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-4 md:my-8 max-h-[90dvh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div className="min-w-0">
+            <span className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 px-2 py-0.5 rounded">
+              Importation en masse Supabase
+            </span>
+            <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white mt-1">
+              Importer des Entreprises par Fichier CSV
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Statut par défaut */}
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <label className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+            Statut initial des entreprises importées
+          </label>
+          <select
+            value={defaultStatus}
+            onChange={e => setDefaultStatus(e.target.value as 'verified' | 'pending')}
+            className="w-full px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
+          >
+            <option value="verified">Publiées immédiatement (Vérifiées, non revendiquées)</option>
+            <option value="pending">En attente de validation administrateur</option>
+          </select>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Les doublons déjà présents dans Supabase (même nom, secteur et ville) sont automatiquement ignorés sans écraser les fiches existantes.
+          </p>
+        </div>
+
+        {/* Option A : Annuaire officiel intégré */}
+        <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-black text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">
+                Annuaire CSV intégré (1 003 entreprises du Gabon)
+              </h3>
+              <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
+                Synchronise directement dans votre base PostgreSQL Supabase l’ensemble des 1 003 entreprises pré-analysées (catégories, villes, coordonnées GPS et agences multi-villes).
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={importing}
+              onClick={() => runImport('bundled')}
+              className="shrink-0 min-h-[44px] md:min-h-0 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <CheckCheck className="w-4 h-4" />
+              <span>{importing ? 'Importation...' : 'Synchroniser les 1 003 fiches'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Option B : Fichier CSV personnalisé */}
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                Importer un autre fichier .CSV
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Colonnes reconnues : name, category, subcategory, city, phone, email, website, bp_address.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={importing}
+              onClick={() => fileInputRef.current?.click()}
+              className="shrink-0 min-h-[44px] md:min-h-0 px-4 py-2 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>Choisir un fichier CSV</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+          </div>
+
+          {parsedPreview.length > 0 && (
+            <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                  Fichier : {selectedFileName}
+                </span>
+                <span className="font-black text-indigo-600 dark:text-indigo-400 shrink-0">
+                  {parsedPreview.length} ligne(s) détectée(s)
+                </span>
+              </div>
+
+              <div className="max-h-36 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800 text-[11px]">
+                {parsedPreview.slice(0, 5).map((row, idx) => (
+                  <div key={idx} className="px-3 py-1.5 flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{row.name}</span>
+                    <span className="text-slate-500 dark:text-slate-400 shrink-0 truncate max-w-[180px]">
+                      {row.city || 'Libreville'} • {row.category || 'Services'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => runImport('custom')}
+                className="w-full min-h-[44px] md:min-h-0 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md transition-colors cursor-pointer"
+              >
+                {importing ? 'Importation en cours...' : `Importer les ${parsedPreview.length} entreprises dans Supabase`}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {errorMsg && (
+          <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 rounded-xl text-xs text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {resultSummary && (
+          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 rounded-2xl text-xs text-emerald-900 dark:text-emerald-200 space-y-1.5">
+            <div className="font-black flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>Rapport d'importation</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
+              <div className="p-2 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                <span className="text-slate-500 block">Ajoutées</span>
+                <strong className="text-sm text-emerald-700 dark:text-emerald-400">{resultSummary.importedCount}</strong>
+              </div>
+              <div className="p-2 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                <span className="text-slate-500 block">Doublons ignorés</span>
+                <strong className="text-sm text-amber-600 dark:text-amber-400">{resultSummary.skippedCount}</strong>
+              </div>
+              <div className="p-2 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                <span className="text-slate-500 block">Agences créées</span>
+                <strong className="text-sm text-blue-600 dark:text-blue-400">{resultSummary.agenciesCreated}</strong>
+              </div>
+              <div className="p-2 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                <span className="text-slate-500 block">Erreurs</span>
+                <strong className="text-sm text-rose-600 dark:text-rose-400">{resultSummary.errorCount}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+          <button
+            type="button"
+            disabled={importing}
+            onClick={onClose}
+            className="min-h-[44px] md:min-h-0 px-5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl cursor-pointer transition-colors"
+          >
+            Fermer
           </button>
         </div>
       </div>

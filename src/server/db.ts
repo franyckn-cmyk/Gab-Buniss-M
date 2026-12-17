@@ -20,6 +20,12 @@ import {
   INITIAL_REVIEWS, 
   INITIAL_PROMOTIONS 
 } from '../data/gabonData.ts';
+import {
+  parseCsvText,
+  normalizeCsvRowToBusiness,
+  type CsvBusinessRowInput
+} from '../utils/businessCsvImport.ts';
+import { IMPORTED_CSV_RECORDS } from '../data/importedDirectory.ts';
 
 export class DatabaseError extends Error {
   code?: string;
@@ -114,6 +120,49 @@ function handleDbError(err: any, contextMsg: string): never {
     throw new ConflictError(msg);
   }
   throw new DatabaseError(`${contextMsg} : ${msg}`, code);
+}
+
+/**
+ * PostgREST / Supabase tronque par défaut à 1 000 lignes par requête.
+ * Cette fonction pagine automatiquement par tranches de 1 000 lignes via `.range()`.
+ */
+async function fetchAllPaginatedRows<T = any>(
+  client: any,
+  table: string,
+  selectColumns: string,
+  configureQuery?: (query: any) => any
+): Promise<{ data: T[]; error: any }> {
+  const pageSize = 1000;
+  const allRows: T[] = [];
+  let from = 0;
+
+  while (true) {
+    let query = client.from(table).select(selectColumns);
+    if (configureQuery) {
+      query = configureQuery(query);
+    }
+
+    if (typeof query?.range === 'function') {
+      const { data, error } = await query.range(from, from + pageSize - 1);
+      if (error) {
+        return { data: allRows, error };
+      }
+      const batch = Array.isArray(data) ? data : [];
+      allRows.push(...batch);
+      if (batch.length < pageSize) {
+        break;
+      }
+      from += pageSize;
+    } else {
+      const { data, error } = await query;
+      if (error) {
+        return { data: allRows, error };
+      }
+      return { data: Array.isArray(data) ? data : [], error: null };
+    }
+  }
+
+  return { data: allRows, error: null };
 }
 
 export function filterBusinesses(list: Business[], filters?: {
@@ -683,12 +732,18 @@ export async function dbGetAllBusinesses(filters?: {
 }): Promise<Business[]> {
   try {
     const client = getAuthoritativeClient();
+    await ensureImportedCsvDirectorySeeded(client);
 
-    const { data: bRows, error: bError } = await client
-      .from('businesses')
-      .select('*')
-      .order('featured', { ascending: false })
-      .order('created_at', { ascending: false });
+    const { data: bRows, error: bError } = await fetchAllPaginatedRows(
+      client,
+      'businesses',
+      '*',
+      (q) =>
+        q
+          .order('featured', { ascending: false })
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+    );
 
     if (bError) {
       if (isTableMissingError(bError)) {
@@ -701,8 +756,13 @@ export async function dbGetAllBusinesses(filters?: {
       return filters?.excludeFallback ? [] : filterBusinesses(INITIAL_BUSINESSES, filters);
     }
 
-    // Charger les agences
-    const { data: aRows, error: aError } = await client.from('agencies').select('*');
+    // Charger les agences (paginées au-delà de 1 000 lignes)
+    const { data: aRows, error: aError } = await fetchAllPaginatedRows(
+      client,
+      'agencies',
+      '*',
+      (q) => q.order('id', { ascending: true })
+    );
     if (aError && !isTableMissingError(aError)) {
       handleDbError(aError, 'Chargement des agences des entreprises');
     }
@@ -1183,9 +1243,12 @@ export async function dbDeleteBusiness(
 export async function dbGetAllAgencies(): Promise<(Agency & { businessName: string; businessCategory: string; businessLogo: string })[]> {
   try {
     const client = getAuthoritativeClient();
-    const { data, error } = await client
-      .from('agencies')
-      .select('*, businesses(name, category, logo)');
+    const { data, error } = await fetchAllPaginatedRows(
+      client,
+      'agencies',
+      '*, businesses(name, category, logo)',
+      (q) => q.order('id', { ascending: true })
+    );
 
     if (error) {
       if (isTableMissingError(error)) {
@@ -1431,11 +1494,18 @@ export async function dbIsUserPrimaryOwner(userId: string, businessId: string): 
 export async function dbGetAllReviews(includeUnpublished = false): Promise<Review[]> {
   try {
     const client = getAuthoritativeClient();
-    let query = client.from('reviews').select('*');
-    if (!includeUnpublished) {
-      query = query.eq('status', 'published');
-    }
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await fetchAllPaginatedRows(
+      client,
+      'reviews',
+      '*',
+      (q) => {
+        let next = q;
+        if (!includeUnpublished) {
+          next = next.eq('status', 'published');
+        }
+        return next.order('created_at', { ascending: false }).order('id', { ascending: true });
+      }
+    );
     if (error) {
       if (isTableMissingError(error)) {
         return INITIAL_REVIEWS.filter(
@@ -1824,7 +1894,12 @@ export async function dbUpdatePlatformSettings(
 export async function dbGetUsers(user: { role: string }): Promise<UserAccount[]> {
   if (user.role !== 'admin') throw new DatabaseError('Accès réservé aux administrateurs.');
   const client = getAuthoritativeClient();
-  const { data: profiles, error } = await client.from('profiles').select('*').order('created_at', { ascending: false });
+  const { data: profiles, error } = await fetchAllPaginatedRows(
+    client,
+    'profiles',
+    '*',
+    (q) => q.order('created_at', { ascending: false }).order('id', { ascending: true })
+  );
   if (error) {
     handleDbError(error, 'Chargement des utilisateurs');
   }
@@ -2412,5 +2487,227 @@ export async function dbReviewClaimRequest(
     businessClaimed
   };
 }
+
+export interface BulkImportBusinessesResult {
+  importedCount: number;
+  skippedCount: number;
+  errorCount: number;
+  totalProcessed: number;
+  agenciesCreated: number;
+  importedBusinesses: Business[];
+  errors: string[];
+}
+
+export async function dbImportBusinesses(
+  payload: {
+    csvText?: string;
+    rows?: CsvBusinessRowInput[];
+    defaultStatus?: Business['status'];
+  },
+  user: { id: string; role: string; email: string; status?: string } | null,
+  clientOverride?: any
+): Promise<BulkImportBusinessesResult> {
+  if (!user || user.role !== 'admin' || (user.status && user.status !== 'active')) {
+    throw new ForbiddenError('Action réservée aux administrateurs actifs.');
+  }
+
+  let inputRows: CsvBusinessRowInput[] = [];
+  if (typeof payload.csvText === 'string' && payload.csvText.trim()) {
+    inputRows = parseCsvText(payload.csvText);
+  } else if (Array.isArray(payload.rows)) {
+    inputRows = payload.rows;
+  }
+
+  if (!inputRows.length) {
+    throw new ValidationError('Aucune ligne d’entreprise valide trouvée dans les données importées.');
+  }
+  if (inputRows.length > 5000) {
+    throw new ValidationError('Import limité à 5 000 entreprises par envoi.');
+  }
+
+  const validStatuses: Business['status'][] = ['verified', 'pending', 'unverified'];
+  const defaultStatus: Business['status'] =
+    payload.defaultStatus && validStatuses.includes(payload.defaultStatus)
+      ? payload.defaultStatus
+      : 'verified';
+
+  const client = clientOverride || getAuthoritativeClient();
+
+  const { data: existingRows, error: existingErr } = await fetchAllPaginatedRows(
+    client,
+    'businesses',
+    'id, slug, name, city, category',
+    (q) => q.order('id', { ascending: true })
+  );
+
+  if (existingErr) {
+    handleDbError(existingErr, 'Vérification des doublons avant importation');
+  }
+
+  const usedIds = new Set<string>();
+  const usedSlugs = new Set<string>();
+  const existingFingerprints = new Set<string>();
+
+  for (const r of existingRows || []) {
+    if (r.id) usedIds.add(String(r.id));
+    if (r.slug) usedSlugs.add(String(r.slug));
+    const fp = `${String(r.name || '').trim().toLowerCase()}::${String(r.category || '').trim().toLowerCase()}::${String(r.city || '').trim().toLowerCase()}`;
+    existingFingerprints.add(fp);
+  }
+
+  const toInsert: Business[] = [];
+  const errors: string[] = [];
+  let skippedCount = 0;
+
+  for (let i = 0; i < inputRows.length; i++) {
+    const raw = inputRows[i];
+    const cleanName = String(raw?.name || '').trim();
+    if (!cleanName) {
+      errors.push(`Ligne ${i + 1} ignorée : nom manquant.`);
+      continue;
+    }
+
+    const normalized = normalizeCsvRowToBusiness(raw, i, {
+      usedIds,
+      usedSlugs,
+      defaultStatus,
+      idPrefix: 'imp'
+    });
+
+    const fp = `${normalized.name.trim().toLowerCase()}::${normalized.category.trim().toLowerCase()}::${normalized.location.city.trim().toLowerCase()}`;
+    if (existingFingerprints.has(fp)) {
+      skippedCount++;
+      continue;
+    }
+
+    existingFingerprints.add(fp);
+    toInsert.push(normalized);
+  }
+
+  const chunkSize = 100;
+  const importedBusinesses: Business[] = [];
+  let agenciesCreated = 0;
+
+  for (let start = 0; start < toInsert.length; start += chunkSize) {
+    const chunk = toInsert.slice(start, start + chunkSize);
+    const dbRows = chunk.map(b => ({
+      ...businessToRow(b),
+      claimed: false,
+      claimed_by_email: null
+    }));
+
+    const { error: insertErr } = await client.from('businesses').insert(dbRows);
+    if (insertErr) {
+      handleDbError(insertErr, `Importation du lot ${Math.floor(start / chunkSize) + 1}`);
+    }
+
+    const branchRows: Record<string, any>[] = [];
+    for (const b of chunk) {
+      if (b.branches && b.branches.length > 0) {
+        for (const br of b.branches) {
+          branchRows.push(agencyToRow(br));
+        }
+      }
+    }
+
+    if (branchRows.length > 0) {
+      for (let bStart = 0; bStart < branchRows.length; bStart += chunkSize) {
+        const bChunk = branchRows.slice(bStart, bStart + chunkSize);
+        const { error: brErr } = await client.from('agencies').insert(bChunk);
+        if (!brErr) {
+          agenciesCreated += bChunk.length;
+        }
+      }
+    }
+
+    importedBusinesses.push(...chunk);
+  }
+
+  return {
+    importedCount: importedBusinesses.length,
+    skippedCount,
+    errorCount: errors.length,
+    totalProcessed: inputRows.length,
+    agenciesCreated,
+    importedBusinesses,
+    errors: errors.slice(0, 20)
+  };
+}
+
+let csvDirectorySeedPromise: Promise<void> | null = null;
+let csvDirectorySeedCompleted = false;
+
+export async function ensureImportedCsvDirectorySeeded(clientOverride?: any): Promise<void> {
+  if (csvDirectorySeedCompleted) return;
+  if (csvDirectorySeedPromise) return csvDirectorySeedPromise;
+
+  csvDirectorySeedPromise = (async () => {
+    try {
+      const client = clientOverride || getAuthoritativeClient();
+
+      // 1. Vérifier rapidement si la synchronisation CSV a déjà été complétée en base
+      const { data: settingRow, error: settingErr } = await client
+        .from('platform_settings')
+        .select('key, value')
+        .eq('key', 'csv_v2_directory_seeded')
+        .maybeSingle();
+
+      if (!settingErr && settingRow?.value === true) {
+        csvDirectorySeedCompleted = true;
+        return;
+      }
+
+      if (settingErr && isTableMissingError(settingErr)) {
+        return;
+      }
+
+      // 2. Sinon, importer les 1 003 fiches de l'annuaire CSV (déduplication automatique avec l'existant)
+      const rowsInput: CsvBusinessRowInput[] = IMPORTED_CSV_RECORDS.map((rec) => ({
+        name: rec.n,
+        category: rec.c,
+        subcategory: rec.sc,
+        city: rec.ct,
+        phone: rec.p,
+        email: rec.e,
+        website: rec.w,
+        bp_address: rec.a,
+        status: 'verified'
+      }));
+
+      const result = await dbImportBusinesses(
+        {
+          rows: rowsInput,
+          defaultStatus: 'verified'
+        },
+        {
+          id: 'system-csv-seed',
+          role: 'admin',
+          email: 'system@gabonbusinessmap.ga',
+          status: 'active'
+        },
+        client
+      );
+
+      console.log(
+        `[Directory Seed] Annuaire CSV synchronisé dans Supabase : ${result.importedCount} entreprises importées, ${result.agenciesCreated} agences créées, ${result.skippedCount} doublons ignorés.`
+      );
+
+      await client.from('platform_settings').upsert({
+        key: 'csv_v2_directory_seeded',
+        value: true,
+        updated_at: new Date().toISOString()
+      });
+
+      csvDirectorySeedCompleted = true;
+    } catch (err: any) {
+      console.warn('[Directory Seed] Synchronisation CSV ignorée:', sanitizeDbErrorMessage(err));
+    } finally {
+      csvDirectorySeedPromise = null;
+    }
+  })();
+
+  return csvDirectorySeedPromise;
+}
+
 
 
